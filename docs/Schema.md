@@ -1,5 +1,5 @@
 # RelaxBoss - Database Schema
-Version: 1.16 | Status: Draft | Last updated: 2026-11-27
+Version: 1.17 | Status: Draft | Last updated: 2026-12-06
 Depends on: PRD v1.5, Architecture v1.44 | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Kedalaman: **Lite**. Segmen pengguna: mahasiswa saja.
@@ -279,6 +279,25 @@ Status cooldown API key Groq disimpan di tabel `cache` (tanpa tabel khusus).
 
 **Implementasi (TASK-015):** empat migration, satu berkas per tabel: `2026_10_05_000009_create_conversations_table`, `..._000010_create_messages_table`, `..._000011_create_crisis_events_table`, `..._000012_create_ai_usage_daily_table` (semua dengan `down()`). `conversations.id` memakai `uuid('id')->primary()`; `messages.conversation_id` memakai `foreignUuid` dengan `ON DELETE CASCADE`. `messages` hanya punya `created_at` (`Message::UPDATED_AT = null`); `crisis_events` hanya punya `created_at` (default waktu sekarang); `ai_usage_daily` tanpa timestamps. Model `Conversation` (`HasUuids` dengan `newUniqueId()` dikembalikan ke UUID v4 sesuai Schema, bukan v7 bawaan trait; relasi `messages()` terurut `turn_number`), `Message` (`content` terenkripsi; cast `role`, `suggestion_type`, `detection_confidence` `decimal:4`), `CrisisEvent`, `AiUsageDaily` (`$table = 'ai_usage_daily'` karena nama jamak tebakan Laravel berbeda). Enum baru: `ConversationStatus`, `MessageRole`, `SuggestionType`, `CrisisLayer`, `AiFeature`. `detected_intent` dan `initial_intent` tetap `string` sampai enum `Intent` dibuat di TASK-017. Relasi pemilik: `User::conversations()`; `Message` tidak punya `user_id`, pemiliknya dicapai lewat `conversation` (RULE-033). `DemoConversationSeeder` (lokal saja, idempotent): demo-a punya satu percakapan aktif (2 turn) dan satu terarsip (1 turn), demo-b satu percakapan bertanda `[DEMO B]`; tanpa krisis dan tanpa intent. Konstanta batas (`chat_per_day`, `message_max_chars`, `context_max_messages`) sudah ada di `config/relaxboss.php`; penegakannya di TASK-016 sampai TASK-020.
 
+### Tabel Relaxplan (TASK-P010)
+Tujuh tabel `relaxplan_*` untuk aplikasi Relaxplan; rancangan kolom lengkap ada di Schema Relaxplan Mobile (ENT-P01 s.d. P06 dan P10). Hanya kolom Fase 1 yang ada; kolom Fase 2 sampai 4 ditambahkan pada task fasenya.
+
+| Tabel | Entitas | Catatan |
+|---|---|---|
+| `relaxplan_categories` | ENT-P01 | Kategori bawaan dibuat server (`SeedDefaultCategories`, TASK-P012) |
+| `relaxplan_plans` | ENT-P02 | Satu baris per pembagian AI yang diterapkan |
+| `relaxplan_tasks` | ENT-P03 | Tenggat `due_date` (date) dan `due_time` (time) mengambang, tanpa zona waktu; `completed_at` UTC |
+| `relaxplan_subtasks` | ENT-P04 | `user_id` disimpan juga agar sinkron per pengguna tanpa gabungan tabel |
+| `relaxplan_settings` | ENT-P05 | Satu baris per pengguna; PK `user_id` |
+| `relaxplan_mutations` | ENT-P06 | Idempotensi mutasi; PK gabungan `(user_id, mutation_id)`; dibersihkan setelah 30 hari |
+| `relaxplan_split_requests` | ENT-P10 | Hanya kuota dan pemantauan teknis; tanpa judul, catatan, atau keluaran AI |
+
+Penyimpangan terhadap konvensi tabel web (bagian 1), sengaja dan khusus tabel `relaxplan_*`, karena sinkron offline-first: (1) PK `uuid` dibuat klien, bukan bigint; (2) **soft delete** lewat `deleted_at` (tombstone, dibersihkan setelah 90 hari oleh `relaxplan:prune-tombstones`, TASK-P016) karena klien perlu tahu apa yang dihapus; (3) `created_at`, `updated_at`, `deleted_at`, `applied_at` memakai presisi 6 digit (kursor sinkron `(user_id, updated_at, id)`); (4) teks pribadi (`title`, `description`, nama kategori) **tidak** memakai cast `encrypted` (keputusan OQ-S1, 2026-12-06), sehingga RULE-032 tidak berlaku untuk tabel ini dan klaim publik tidak boleh menyebut enkripsi data tugas (RULE-049).
+
+Catatan untuk TASK-P012 dan P013: model harus memakai `$dateFormat = 'Y-m-d H:i:s.u'` (format bawaan Eloquent membuang pecahan detik); `user_id` tabel anak harus sama dengan induknya dan `id` dari klien yang sudah dimiliki pengguna lain harus ditolak, bukan ditimpa (FK hanya menjamin keberadaan, bukan kepemilikan); FK `category_id` dan `plan_id` pada tugas, serta `category_id` pada rencana, `ON DELETE SET NULL`, dan `task_id` pada subtugas `ON DELETE CASCADE` (praktis hanya berlaku saat tombstone dibersihkan, karena menghapus kategori atau rencana sudah memindahkan tugasnya lebih dulu); `title` memakai `varchar(255)` meski batas isi 120 karakter (validasi dan config), agar batas bisa naik tanpa migration.
+
+**Implementasi (TASK-P010):** tujuh migration, satu berkas per tabel dan masing-masing punya `down()`: `2026_12_06_000018_create_relaxplan_categories_table`, `..._000019_create_relaxplan_plans_table`, `..._000020_create_relaxplan_tasks_table`, `..._000021_create_relaxplan_subtasks_table`, `..._000022_create_relaxplan_settings_table`, `..._000023_create_relaxplan_mutations_table`, `..._000024_create_relaxplan_split_requests_table`. Tanpa model (model ditulis di TASK-P012 dan P013). Hapus akun: semua tabel ber-FK `user_id` `ON DELETE CASCADE`, sehingga `DeleteUserAccount` menghapus barisnya; berkas lampiran (Fase 3) ditangani TASK-P016.
+
 ---
 
 ## 4. Akses Data
@@ -366,6 +385,7 @@ OQ-1 (sumber dan izin Instrumen asli, termasuk memeriksa perilaku pembalikan sko
 
 | Versi | Tanggal | Ringkasan |
 |---|---|---|
+| 1.17 | 2026-12-06 | TASK-P010: tujuh tabel `relaxplan_*` (bagian 3, Tabel Relaxplan); tanpa cast `encrypted` untuk tabel ini (OQ-S1). |
 | 1.16 | 2026-11-27 | ENT-011: `resource_type` bertambah `ai_export` (unduhan ekspor Excel, TASK-057). Tanpa migration (kolom string). |
 | 1.15 | 2026-11-21 | ENT-006: batas `note` 500 menjadi 1.500 karakter (config saja, tanpa migration; kolom `text` cukup untuk nilai terenkripsi). Entri boleh diubah dan dihapus pemiliknya lewat API mobile (TASK-M078); `updated_at` dipakai sebagai penanda "diedit". |
 | 1.14 | 2026-10-28 | ENT-013 preferensi notifikasi dan ENT-014 pengumuman; migration dan model dicatat. |
