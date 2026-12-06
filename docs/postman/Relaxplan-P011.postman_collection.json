@@ -1,0 +1,1183 @@
+{
+  "info": {
+    "name": "Relaxplan Backend - TASK-P011",
+    "description": "Uji manual X-App-Id, token per aplikasi, dan kemampuan token (TASK-P011, ADR-P02). Jalankan berurutan (Collection Runner). Variabel koleksi: baseUrl dan password; sisanya diisi otomatis.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api/v1"
+    },
+    {
+      "key": "password",
+      "value": "Sandi-P011-aman1"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 Persiapan",
+      "item": [
+        {
+          "name": "00.1 Mulai putaran uji baru (GET /config)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/config",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Menghapus token lama. Email uji memakai domain example.test (RULE-008)."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const runId = Date.now().toString(36);",
+                  "pm.collectionVariables.set(\"runId\", runId);",
+                  "pm.collectionVariables.set(\"emailA\", `a-${runId}@example.test`);",
+                  "pm.collectionVariables.set(\"emailC\", `c-${runId}@example.test`);",
+                  "pm.collectionVariables.set(\"emailD\", `d-${runId}@example.test`);",
+                  "[\"tokenRm\",\"tokenRp\",\"tokenRp_old\",\"tokenRp2\",\"tokenD\"].forEach(k => pm.collectionVariables.unset(k));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Variabel siap\", () => pm.expect(pm.collectionVariables.get(\"emailA\")).to.include(\"@example.test\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 RelaxMate tanpa X-App-Id (regresi)",
+      "item": [
+        {
+          "name": "01.1 Daftar A tanpa X-App-Id -> 201, token RelaxMate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Uji P011 A\",\n  \"email\": \"{{emailA}}\",\n  \"password\": \"{{password}}\",\n  \"terms\": true,\n  \"major\": \"Informatika\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Token terbit\", () => pm.expect(d.token).to.be.a(\"string\").and.not.empty);",
+                  "pm.collectionVariables.set(\"tokenRm\", d.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.2 /me dengan token RelaxMate -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRm}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01.3 /relaxmate/today lolos kemampuan, berhenti di unverified -> 403 unverified (bukan forbidden)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxmate/today",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRm}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Akun belum terverifikasi: kemampuan relaxmate diterima, lalu api.verified menolak."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403 dengan galat unverified\", () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.error, \"amplop error\").to.be.an(\"object\");",
+                  "  pm.expect(j.error.code).to.eql(\"unverified\");",
+                  "  pm.expect(j.error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.text()).to.not.include(\"vendor/laravel\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Relaxplan dengan X-App-Id: relaxplan",
+      "item": [
+        {
+          "name": "02.1 Login A dengan X-App-Id relaxplan -> 200, token Relaxplan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-App-Id",
+                "value": "relaxplan"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailA}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Token terbit\", () => pm.expect(d.token).to.be.a(\"string\").and.not.empty);",
+                  "pm.collectionVariables.set(\"tokenRp\", d.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.2 Token RelaxMate masih berlaku (tidak dicabut) -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRm}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.3 /me dengan token Relaxplan -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRp}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.4 /consent token Relaxplan -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consent",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRp}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.5 /crisis-contacts token Relaxplan -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/crisis-contacts",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRp}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.6 /relaxmate/today token Relaxplan -> 403 forbidden",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxmate/today",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRp}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403 dengan galat forbidden\", () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.error, \"amplop error\").to.be.an(\"object\");",
+                  "  pm.expect(j.error.code).to.eql(\"forbidden\");",
+                  "  pm.expect(j.error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.text()).to.not.include(\"vendor/laravel\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.7 GET /mood-entries token Relaxplan -> 403 forbidden",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/mood-entries",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRp}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403 dengan galat forbidden\", () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.error, \"amplop error\").to.be.an(\"object\");",
+                  "  pm.expect(j.error.code).to.eql(\"forbidden\");",
+                  "  pm.expect(j.error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.text()).to.not.include(\"vendor/laravel\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.8 POST /relaxmate/consent token Relaxplan -> 403 forbidden",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxmate/consent",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRp}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403 dengan galat forbidden\", () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.error, \"amplop error\").to.be.an(\"object\");",
+                  "  pm.expect(j.error.code).to.eql(\"forbidden\");",
+                  "  pm.expect(j.error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.text()).to.not.include(\"vendor/laravel\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.9 POST /account/training-consent token Relaxplan -> 403 forbidden (lihat OQ-P13)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/account/training-consent",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRp}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403 dengan galat forbidden\", () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.error, \"amplop error\").to.be.an(\"object\");",
+                  "  pm.expect(j.error.code).to.eql(\"forbidden\");",
+                  "  pm.expect(j.error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.text()).to.not.include(\"vendor/laravel\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.10 Login Relaxplan lagi -> token baru",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-App-Id",
+                "value": "relaxplan"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailA}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"tokenRp_old\", pm.collectionVariables.get(\"tokenRp\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Token terbit\", () => pm.expect(d.token).to.be.a(\"string\").and.not.empty);",
+                  "pm.collectionVariables.set(\"tokenRp2\", d.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.11 Token Relaxplan lama dicabut -> 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRp_old}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401 dengan galat unauthenticated\", () => {",
+                  "  pm.response.to.have.status(401);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.error, \"amplop error\").to.be.an(\"object\");",
+                  "  pm.expect(j.error.code).to.eql(\"unauthenticated\");",
+                  "  pm.expect(j.error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.text()).to.not.include(\"vendor/laravel\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.12 Token RelaxMate tetap berlaku -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRm}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Validasi X-App-Id",
+      "item": [
+        {
+          "name": "03.1 X-App-Id huruf besar (Relaxplan) -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-App-Id",
+                "value": "Relaxplan"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailA}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.2 Login dengan X-App-Id tak dikenal -> 422, tanpa token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-App-Id",
+                "value": "aplikasi-lain"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailA}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422 dengan galat validation_failed\", () => {",
+                  "  pm.response.to.have.status(422);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.error, \"amplop error\").to.be.an(\"object\");",
+                  "  pm.expect(j.error.code).to.eql(\"validation_failed\");",
+                  "  pm.expect(j.error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.text()).to.not.include(\"vendor/laravel\");",
+                  "});",
+                  "pm.test(\"Tanpa token\", () => pm.expect(pm.response.json().data).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.3 Daftar C dengan X-App-Id tak dikenal -> 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-App-Id",
+                "value": "aplikasi-lain"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Uji P011 C\",\n  \"email\": \"{{emailC}}\",\n  \"password\": \"{{password}}\",\n  \"terms\": true,\n  \"major\": \"Informatika\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422 dengan galat validation_failed\", () => {",
+                  "  pm.response.to.have.status(422);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.error, \"amplop error\").to.be.an(\"object\");",
+                  "  pm.expect(j.error.code).to.eql(\"validation_failed\");",
+                  "  pm.expect(j.error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.text()).to.not.include(\"vendor/laravel\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.4 Akun C tidak terbentuk: login C -> 401 invalid_credentials",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailC}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Bukti penolakan terjadi sebelum akun dibuat."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401 dengan galat invalid_credentials\", () => {",
+                  "  pm.response.to.have.status(401);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.error, \"amplop error\").to.be.an(\"object\");",
+                  "  pm.expect(j.error.code).to.eql(\"invalid_credentials\");",
+                  "  pm.expect(j.error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.text()).to.not.include(\"vendor/laravel\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.5 Daftar D dengan X-App-Id relaxplan -> 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-App-Id",
+                "value": "relaxplan"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Uji P011 D\",\n  \"email\": \"{{emailD}}\",\n  \"password\": \"{{password}}\",\n  \"terms\": true,\n  \"major\": \"Informatika\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Token terbit\", () => pm.expect(d.token).to.be.a(\"string\").and.not.empty);",
+                  "pm.collectionVariables.set(\"tokenD\", d.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.6 /me token D -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenD}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.7 /relaxmate/today token D -> 403 forbidden",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxmate/today",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenD}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403 dengan galat forbidden\", () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.error, \"amplop error\").to.be.an(\"object\");",
+                  "  pm.expect(j.error.code).to.eql(\"forbidden\");",
+                  "  pm.expect(j.error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.text()).to.not.include(\"vendor/laravel\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Keluar",
+      "item": [
+        {
+          "name": "04.1 Logout dengan token Relaxplan -> 204",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/logout",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRp2}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.2 Token Relaxplan setelah logout -> 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRp2}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401 dengan galat unauthenticated\", () => {",
+                  "  pm.response.to.have.status(401);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.error, \"amplop error\").to.be.an(\"object\");",
+                  "  pm.expect(j.error.code).to.eql(\"unauthenticated\");",
+                  "  pm.expect(j.error.message).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(pm.response.text()).to.not.include(\"vendor/laravel\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.3 Token RelaxMate tetap berlaku -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRm}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.4 Resend verification dengan token RelaxMate -> bukan 403 forbidden",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/resend-verification",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRm}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Tidak ditolak karena kemampuan\", () => { const j = pm.response.json(); pm.expect((j.error||{}).code).to.not.eql(\"forbidden\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

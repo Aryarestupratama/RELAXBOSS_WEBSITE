@@ -118,9 +118,20 @@ return [
 
     // API mobile (Architecture-M bagian 7 dan 9). Semua angka asumsi (RULE-026).
     'mobile' => [
-        // Token Sanctum: satu per perangkat, bernama sama, kemampuan terbatas pada fitur RelaxMate (A-MA2).
-        'token_name' => 'mobile-android',
-        'token_abilities' => ['relaxmate'],
+        // Token Sanctum: satu per perangkat per aplikasi, bernama sama, kemampuan terbatas pada aplikasinya
+        // (A-MA2, ADR-P02). Aplikasi dipilih lewat header `X-App-Id`; tanpa header dianggap `default_app`
+        // agar RelaxMate yang sudah beredar tidak berubah. Nilai tak dikenal ditolak 422 oleh middleware `mobile.app`.
+        'default_app' => 'relaxmate',
+        'apps' => [
+            'relaxmate' => [
+                'token_name' => 'mobile-android',
+                'token_abilities' => ['relaxmate'],
+            ],
+            'relaxplan' => [
+                'token_name' => 'mobile-relaxplan-android',
+                'token_abilities' => ['relaxplan'],
+            ],
+        ],
         'token_expiration_days' => 60,
         // Batas kasar per IP untuk rute tamu (login, lupa sandi) sebagai pelapis batas per akun di Action.
         'guest_per_minute' => 20,

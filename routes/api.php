@@ -31,16 +31,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     // Auth (TASK-M013). Batas per akun+IP untuk login ada di Action `LoginUser`.
     Route::prefix('auth')->name('auth.')->group(function (): void {
         Route::post('register', ApiAuth\RegisterController::class)
-            ->middleware('throttle:api-register')
+            ->middleware(['throttle:api-register', 'mobile.app'])
             ->name('register');
         Route::post('login', ApiAuth\LoginController::class)
-            ->middleware('throttle:api-guest')
+            ->middleware(['throttle:api-guest', 'mobile.app'])
             ->name('login');
         Route::post('forgot-password', ApiAuth\ForgotPasswordController::class)
             ->middleware('throttle:api-guest')
             ->name('forgot');
 
-        Route::middleware('auth:sanctum')->group(function (): void {
+        // Kemampuan token (ADR-P02, TASK-P011): keluar dan kirim ulang verifikasi dipakai kedua aplikasi.
+        Route::middleware(['auth:sanctum', 'ability:relaxmate,relaxplan'])->group(function (): void {
             Route::post('logout', ApiAuth\LogoutController::class)->name('logout');
             Route::post('resend-verification', ApiAuth\ResendVerificationController::class)->name('resend');
         });
@@ -54,16 +55,22 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     // Ringkasan akun, consent, dan kontak bantuan (API-M006, M008 s.d. M011, TASK-M014).
     // `api.active` (TASK-M016): akun nonaktif dijawab 403 `account_inactive` dan token-nya dicabut.
     Route::middleware(['auth:sanctum', 'api.active', 'throttle:api-user'])->group(function (): void {
-        Route::get('me', MeController::class)->name('me');
-        Route::get('consent', ConsentController::class)->name('consent');
-        Route::get('crisis-contacts', CrisisContactsController::class)->name('crisis-contacts');
+        // Rute akun bersama: token dengan kemampuan `relaxmate` atau `relaxplan` (ADR-P02, TASK-P011).
+        // Rute lain di grup ini hanya `relaxmate`; rute `/relaxplan/*` nanti memakai `ability:relaxplan`.
+        Route::get('me', MeController::class)->middleware('ability:relaxmate,relaxplan')->name('me');
+        Route::get('consent', ConsentController::class)->middleware('ability:relaxmate,relaxplan')->name('consent');
+        Route::get('crisis-contacts', CrisisContactsController::class)
+            ->middleware('ability:relaxmate,relaxplan')
+            ->name('crisis-contacts');
 
         // Hapus akun (API-M017, TASK-M016): konfirmasi kata sandi di Action. Sengaja tanpa `api.verified`
         // agar pengguna yang salah mengetik email tetap bisa menghapus datanya.
-        Route::delete('account', DeleteAccountController::class)->name('account.destroy');
+        Route::delete('account', DeleteAccountController::class)
+            ->middleware('ability:relaxmate,relaxplan')
+            ->name('account.destroy');
 
         // Aksi tulis butuh email terverifikasi (403 `unverified`).
-        Route::middleware('api.verified')->group(function (): void {
+        Route::middleware(['ability:relaxmate', 'api.verified'])->group(function (): void {
             Route::post('relaxmate/consent', AiConsentController::class)->name('relaxmate.consent');
             Route::post('account/training-consent', TrainingConsentController::class)->name('account.training-consent');
 
@@ -92,7 +99,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         // Chat (API-M012, M013, M015, M016, TASK-M015): email terverifikasi, consent AI lengkap, akun milik sendiri.
         // Kirim pesan memakai limiter `chat` (5/menit) selain batas harian di Action; rute baca memakai `api-user`.
-        Route::middleware(['api.verified', 'ai.consent'])->prefix('relaxmate')->name('relaxmate.')->group(function (): void {
+        Route::middleware(['ability:relaxmate', 'api.verified', 'ai.consent'])->prefix('relaxmate')->name('relaxmate.')->group(function (): void {
             Route::get('today', ApiChat\TodayController::class)->name('today');
             Route::get('days', ApiChat\DaysController::class)->name('days');
             Route::get('conversations/{conversation}/messages', ApiChat\MessagesController::class)

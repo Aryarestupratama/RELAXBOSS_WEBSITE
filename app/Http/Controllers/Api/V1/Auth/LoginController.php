@@ -9,6 +9,7 @@ use App\Actions\Auth\LoginUser;
 use App\Exceptions\LoginFailedException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Middleware\ResolveMobileApp;
 use App\Http\Resources\Api\V1\AuthSessionResource;
 use App\Support\ApiError;
 use Illuminate\Http\JsonResponse;
@@ -34,7 +35,7 @@ final class LoginController extends Controller
         }
 
         return (new AuthSessionResource([
-            'token' => $issueToken->handle($user),
+            'token' => $issueToken->handle($user, $request->attributes->get(ResolveMobileApp::ATTRIBUTE)),
             'user' => $user,
         ]))->response();
     }

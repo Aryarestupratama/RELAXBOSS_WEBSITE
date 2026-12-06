@@ -27,6 +27,10 @@ return Application::configure(basePath: dirname(__DIR__))
             // Varian API dari `active`: mencabut token dan 403 `account_inactive` (TASK-M016).
             'api.active' => \App\Http\Middleware\EnsureApiUserIsActive::class,
             'api.verified' => \App\Http\Middleware\EnsureEmailVerifiedApi::class,
+            // Aplikasi mobile pemanggil dari `X-App-Id` pada rute penerbit token (ADR-P02, TASK-P011).
+            'mobile.app' => \App\Http\Middleware\ResolveMobileApp::class,
+            // Kemampuan token Sanctum: `ability:a,b` lolos bila token punya salah satunya; selain itu 403 `forbidden`.
+            'ability' => \Laravel\Sanctum\Http\Middleware\CheckForAnyAbility::class,
         ]);
 
         $middleware->web(append: [
