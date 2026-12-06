@@ -1,5 +1,5 @@
 # RelaxBoss - Database Schema
-Version: 1.17 | Status: Draft | Last updated: 2026-12-06
+Version: 1.18 | Status: Draft | Last updated: 2026-12-06
 Depends on: PRD v1.5, Architecture v1.44 | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Kedalaman: **Lite**. Segmen pengguna: mahasiswa saja.
@@ -296,7 +296,7 @@ Penyimpangan terhadap konvensi tabel web (bagian 1), sengaja dan khusus tabel `r
 
 Catatan untuk TASK-P012 dan P013: model harus memakai `$dateFormat = 'Y-m-d H:i:s.u'` (format bawaan Eloquent membuang pecahan detik); `user_id` tabel anak harus sama dengan induknya dan `id` dari klien yang sudah dimiliki pengguna lain harus ditolak, bukan ditimpa (FK hanya menjamin keberadaan, bukan kepemilikan); FK `category_id` dan `plan_id` pada tugas, serta `category_id` pada rencana, `ON DELETE SET NULL`, dan `task_id` pada subtugas `ON DELETE CASCADE` (praktis hanya berlaku saat tombstone dibersihkan, karena menghapus kategori atau rencana sudah memindahkan tugasnya lebih dulu); `title` memakai `varchar(255)` meski batas isi 120 karakter (validasi dan config), agar batas bisa naik tanpa migration.
 
-**Implementasi (TASK-P010):** tujuh migration, satu berkas per tabel dan masing-masing punya `down()`: `2026_12_06_000018_create_relaxplan_categories_table`, `..._000019_create_relaxplan_plans_table`, `..._000020_create_relaxplan_tasks_table`, `..._000021_create_relaxplan_subtasks_table`, `..._000022_create_relaxplan_settings_table`, `..._000023_create_relaxplan_mutations_table`, `..._000024_create_relaxplan_split_requests_table`. Tanpa model (model ditulis di TASK-P012 dan P013). Hapus akun: semua tabel ber-FK `user_id` `ON DELETE CASCADE`, sehingga `DeleteUserAccount` menghapus barisnya; berkas lampiran (Fase 3) ditangani TASK-P016.
+**Implementasi (TASK-P010):** tujuh migration, satu berkas per tabel dan masing-masing punya `down()`: `2026_12_06_000018_create_relaxplan_categories_table`, `..._000019_create_relaxplan_plans_table`, `..._000020_create_relaxplan_tasks_table`, `..._000021_create_relaxplan_subtasks_table`, `..._000022_create_relaxplan_settings_table`, `..._000023_create_relaxplan_mutations_table`, `..._000024_create_relaxplan_split_requests_table`. Tanpa model (model ditulis di TASK-P012 dan P013). Hapus akun: semua tabel ber-FK `user_id` `ON DELETE CASCADE`, sehingga `DeleteUserAccount` menghapus barisnya; berkas lampiran (Fase 3) ditangani TASK-P016. **Terverifikasi:** `migrate`, `migrate:rollback`, dan `migrate` ulang lulus di lokal (dikonfirmasi founder, 2026-12-06).
 
 ---
 
@@ -385,6 +385,7 @@ OQ-1 (sumber dan izin Instrumen asli, termasuk memeriksa perilaku pembalikan sko
 
 | Versi | Tanggal | Ringkasan |
 |---|---|---|
+| 1.18 | 2026-12-06 | TASK-P010 Done: migration `relaxplan_*` terverifikasi (`migrate` dan `migrate:rollback` lulus di lokal). Tidak ada perubahan skema. |
 | 1.17 | 2026-12-06 | TASK-P010: tujuh tabel `relaxplan_*` (bagian 3, Tabel Relaxplan); tanpa cast `encrypted` untuk tabel ini (OQ-S1). |
 | 1.16 | 2026-11-27 | ENT-011: `resource_type` bertambah `ai_export` (unduhan ekspor Excel, TASK-057). Tanpa migration (kolom string). |
 | 1.15 | 2026-11-21 | ENT-006: batas `note` 500 menjadi 1.500 karakter (config saja, tanpa migration; kolom `text` cukup untuk nilai terenkripsi). Entri boleh diubah dan dihapus pemiliknya lewat API mobile (TASK-M078); `updated_at` dipakai sebagai penanda "diedit". |
