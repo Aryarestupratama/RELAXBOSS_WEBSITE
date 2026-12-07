@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\MoodEntryDestroyController;
 use App\Http\Controllers\Api\V1\MoodEntryIndexController;
 use App\Http\Controllers\Api\V1\MoodEntryUpdateController;
 use App\Http\Controllers\Api\V1\MoodJournalController;
+use App\Http\Controllers\Api\V1\Relaxplan as ApiRelaxplan;
 use App\Http\Controllers\Api\V1\TrainingConsentController;
 use Illuminate\Support\Facades\Route;
 
@@ -95,6 +96,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::delete('mood-entries/{entry}', MoodEntryDestroyController::class)
                 ->whereNumber('entry')
                 ->name('mood-entries.destroy');
+        });
+
+        // Relaxplan (API-P001, P002, TASK-P012): hanya token berkemampuan `relaxplan` dengan email terverifikasi.
+        // Kirim antrean memakai limiter `relaxplan-sync` (30/menit); tarik perubahan memakai `api-user` dari grup induk.
+        // Tanpa `ai.consent`: sinkron tidak memanggil AI. Isi tugas tidak masuk log (RULE-040).
+        Route::middleware(['ability:relaxplan', 'api.verified'])->prefix('relaxplan')->name('relaxplan.')->group(function (): void {
+            Route::get('sync/pull', ApiRelaxplan\SyncPullController::class)->name('sync.pull');
+            Route::post('sync/push', ApiRelaxplan\SyncPushController::class)
+                ->middleware('throttle:relaxplan-sync')
+                ->name('sync.push');
         });
 
         // Chat (API-M012, M013, M015, M016, TASK-M015): email terverifikasi, consent AI lengkap, akun milik sendiri.

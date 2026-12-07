@@ -149,6 +149,30 @@ return [
         ],
     ],
 
+    // Relaxplan (aplikasi mobile to-do; Architecture-P bagian 5 dan 9). Semua angka asumsi (RULE-026).
+    // Batas isi sama dengan nilai cadangan di aplikasi (`AppConstants`) dan dipakai validasi sinkron (API-P002).
+    'relaxplan' => [
+        'title_max_chars' => 120,
+        'description_max_chars' => 2000,
+        'subtasks_max' => 20,
+        'split_max_days' => 31,
+        'sync' => [
+            // API-P002: batas per permintaan dan batas per menit per pengguna (limiter `relaxplan-sync`).
+            'max_mutations' => 100,
+            'max_body_bytes' => 262144,
+            'push_per_minute' => 30,
+            // API-P001: jumlah perubahan per halaman. `limit` di luar rentang dijawab 422.
+            'pull_default_limit' => 200,
+            'pull_max_limit' => 500,
+            // Tombstone disimpan segini lama; kursor yang lebih tua dijawab 410 `cursor_expired`.
+            'tombstone_days' => 90,
+            // Pull tidak mengirim baris yang baru ditulis kurang dari segini detik lalu. Transaksi yang baru
+            // commit dapat memuat `updated_at` lebih tua dari kursor yang sudah diberikan ke perangkat lain;
+            // jeda ini mencegah baris itu terlewat selamanya.
+            'settle_seconds' => 2,
+        ],
+    ],
+
     // Foto profil (FR-033). Berkas ada di disk privat dan hanya disajikan kepada pemiliknya (RULE-042).
     'avatar' => [
         'max_kb' => 2048,

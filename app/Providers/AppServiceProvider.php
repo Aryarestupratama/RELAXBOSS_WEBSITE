@@ -129,6 +129,13 @@ class AppServiceProvider extends ServiceProvider
                 ->response(fn (Request $request, array $headers) => ApiError::rateLimited($headers, 'Terlalu banyak permintaan.'));
         });
 
+        // API-P002 (RULE-044): batas kirim antrean sinkron Relaxplan per pengguna. Pull memakai `api-user`.
+        RateLimiter::for('relaxplan-sync', function (Request $request): Limit {
+            return Limit::perMinute((int) config('relaxboss.relaxplan.sync.push_per_minute'))
+                ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip()))
+                ->response(fn (Request $request, array $headers) => ApiError::rateLimited($headers, 'Terlalu banyak sinkron.'));
+        });
+
         // API-015 (RULE-044): batas pesan per menit per pengguna. Respons JSON karena chat memakai fetch.
         RateLimiter::for('chat', function (Request $request): Limit {
             return Limit::perMinute((int) config('relaxboss.limits.chat_per_minute'))

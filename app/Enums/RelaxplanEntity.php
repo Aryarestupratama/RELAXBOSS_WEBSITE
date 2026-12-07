@@ -1,0 +1,230 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Enums;
+
+use Carbon\CarbonImmutable;
+
+/**
+ * Entitas Relaxplan yang disinkron (API-P001, API-P002; Schema Relaxplan ENT-P01 s.d. ENT-P05, Fase 1).
+ *
+ * Satu tempat untuk: tabel, kolom yang boleh ditulis klien, tipe kolom (untuk normalisasi dan keluaran pull),
+ * kolom yang menunjuk induk, dan aturan validasi `data` mutasi. Kolom Fase 2 sampai 4 sengaja belum ada.
+ * Nama kolom sama dengan kunci JSON.
+ */
+enum RelaxplanEntity: string
+{
+    case Category = 'category';
+    case Plan = 'plan';
+    case Task = 'task';
+    case Subtask = 'subtask';
+    case Settings = 'settings';
+
+    /** ID tetap baris `settings` (satu baris per pengguna; OQ-P12 pilihan B). */
+    public const SETTINGS_ID = 'me';
+
+    public function table(): string
+    {
+        return match ($this) {
+            self::Category => 'relaxplan_categories',
+            self::Plan => 'relaxplan_plans',
+            self::Task => 'relaxplan_tasks',
+            self::Subtask => 'relaxplan_subtasks',
+            self::Settings => 'relaxplan_settings',
+        };
+    }
+
+    /** `settings` tidak punya `id` dan tidak punya tombstone (kuncinya `user_id`). */
+    public function isSettings(): bool
+    {
+        return $this === self::Settings;
+    }
+
+    /**
+     * Kolom yang ditulis klien dan dikirim kembali lewat pull, beserta tipenya:
+     * `string`, `int`, `bool`, `date`, `time`, `timestamp`.
+     *
+     * @return array<string, string>
+     */
+    public function columns(): array
+    {
+        return match ($this) {
+            self::Category => [
+                'name' => 'string',
+                'color_key' => 'string',
+                'icon_key' => 'string',
+                'sort_order' => 'int',
+                'is_default' => 'bool',
+            ],
+            self::Plan => [
+                'title' => 'string',
+                'category_id' => 'string',
+                'start_date' => 'date',
+                'end_date' => 'date',
+                'minutes_per_day' => 'int',
+                'skip_weekdays' => 'string',
+                'method_key' => 'string',
+                'ai_text' => 'bool',
+            ],
+            self::Task => [
+                'category_id' => 'string',
+                'plan_id' => 'string',
+                'plan_part' => 'int',
+                'portion_percent' => 'int',
+                'source' => 'string',
+                'title' => 'string',
+                'description' => 'string',
+                'priority' => 'int',
+                'status' => 'int',
+                'due_date' => 'date',
+                'due_time' => 'time',
+                'estimate_minutes' => 'int',
+                'completed_at' => 'timestamp',
+            ],
+            self::Subtask => [
+                'task_id' => 'string',
+                'title' => 'string',
+                'done' => 'bool',
+                'sort_order' => 'int',
+            ],
+            self::Settings => [
+                'bedtime' => 'time',
+                'sleep_target_minutes' => 'int',
+                'sleep_reminder_enabled' => 'bool',
+                'midsleep_affirmation_enabled' => 'bool',
+                'sleep_conflict_hint_enabled' => 'bool',
+                'reminder_offsets' => 'string',
+                'hide_title_on_lockscreen' => 'bool',
+                'day_start_hour' => 'int',
+                'default_view' => 'string',
+                'priority_method' => 'string',
+            ],
+        };
+    }
+
+    /**
+     * Kolom yang menunjuk entitas induk milik pengguna yang sama.
+     *
+     * @return array<string, self>
+     */
+    public function references(): array
+    {
+        return match ($this) {
+            self::Plan => ['category_id' => self::Category],
+            self::Task => ['category_id' => self::Category, 'plan_id' => self::Plan],
+            self::Subtask => ['task_id' => self::Task],
+            default => [],
+        };
+    }
+
+    /**
+     * Aturan validasi `data` untuk op `upsert`. Kunci yang tidak tercantum di sini diabaikan (tidak pernah
+     * ditulis). `client_updated_at` hanya informasi (ADR-P03) dan tidak disimpan.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, list<mixed>>
+     */
+    public function rules(array $data): array
+    {
+        $titleMax = (int) config('relaxboss.relaxplan.title_max_chars');
+        $descriptionMax = (int) config('relaxboss.relaxplan.description_max_chars');
+        $splitMaxDays = (int) config('relaxboss.relaxplan.split_max_days');
+        $info = ['client_updated_at' => ['sometimes', 'nullable', 'date']];
+
+        return $info + match ($this) {
+            self::Category => [
+                'name' => ['required', 'string', 'max:60'],
+                'color_key' => ['required', 'string', 'in:lavender,sky,mint,peach'],
+                'icon_key' => ['required', 'string', 'max:32', 'regex:/^[a-z0-9-]+$/'],
+                'sort_order' => ['sometimes', 'integer', 'between:0,65535'],
+                // Diterima agar klien lama tidak ditolak, tetapi tidak pernah dipakai: hanya server yang membuat bawaan.
+                'is_default' => ['sometimes', 'boolean'],
+            ],
+            self::Plan => [
+                'title' => ['required', 'string', "max:{$titleMax}"],
+                'category_id' => ['sometimes', 'nullable', 'uuid'],
+                'start_date' => ['required', 'date_format:Y-m-d'],
+                'end_date' => [
+                    'required',
+                    'date_format:Y-m-d',
+                    'after_or_equal:start_date',
+                    function (string $attribute, mixed $value, \Closure $fail) use ($data, $splitMaxDays): void {
+                        $start = $data['start_date'] ?? null;
+
+                        if (! is_string($start) || ! is_string($value)) {
+                            return;
+                        }
+
+                        $days = (int) CarbonImmutable::parse($start)->diffInDays(CarbonImmutable::parse($value)) + 1;
+
+                        if ($days > $splitMaxDays) {
+                            $fail("Rentang rencana maksimal {$splitMaxDays} hari.");
+                        }
+                    },
+                ],
+                'minutes_per_day' => ['required', 'integer', 'between:15,720'],
+                'skip_weekdays' => ['sometimes', 'nullable', 'string', 'max:20', 'regex:/^[1-7](,[1-7]){0,6}$/'],
+                'method_key' => ['required', 'string', 'max:32', 'regex:/^[a-z0-9_]+$/'],
+                'ai_text' => ['sometimes', 'boolean'],
+            ],
+            self::Task => [
+                'category_id' => ['sometimes', 'nullable', 'uuid'],
+                'plan_id' => ['sometimes', 'nullable', 'uuid'],
+                'plan_part' => ['sometimes', 'nullable', 'integer', 'between:1,255'],
+                'portion_percent' => ['sometimes', 'nullable', 'integer', 'between:1,100'],
+                'source' => ['sometimes', 'string', 'in:manual,ai'],
+                'title' => ['required', 'string', "max:{$titleMax}"],
+                'description' => ['sometimes', 'nullable', 'string', "max:{$descriptionMax}"],
+                'priority' => ['sometimes', 'integer', 'between:1,3'],
+                'status' => ['sometimes', 'integer', 'between:0,2'],
+                'due_date' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+                'due_time' => ['sometimes', 'nullable', 'date_format:H:i,H:i:s'],
+                'estimate_minutes' => ['sometimes', 'nullable', 'integer', 'between:1,1440'],
+                'completed_at' => ['sometimes', 'nullable', 'date'],
+            ],
+            self::Subtask => [
+                'task_id' => ['required', 'uuid'],
+                'title' => ['required', 'string', "max:{$titleMax}"],
+                'done' => ['sometimes', 'boolean'],
+                'sort_order' => ['sometimes', 'integer', 'between:0,65535'],
+            ],
+            self::Settings => [
+                'bedtime' => ['sometimes', 'date_format:H:i,H:i:s'],
+                'sleep_target_minutes' => ['sometimes', 'integer', 'between:240,720'],
+                'sleep_reminder_enabled' => ['sometimes', 'boolean'],
+                'midsleep_affirmation_enabled' => ['sometimes', 'boolean'],
+                'sleep_conflict_hint_enabled' => ['sometimes', 'boolean'],
+                // Kosong berarti tanpa pengingat; disimpan sebagai teks kosong.
+                'reminder_offsets' => ['sometimes', 'nullable', 'string', 'max:40', 'regex:/^\d{1,4}(,\d{1,4}){0,9}$/'],
+                'hide_title_on_lockscreen' => ['sometimes', 'boolean'],
+                'day_start_hour' => ['sometimes', 'integer', 'between:0,6'],
+                'default_view' => ['sometimes', 'string', 'in:list,schedule,matrix,kanban'],
+                'priority_method' => ['sometimes', 'string', 'in:level,matrix'],
+            ],
+        };
+    }
+
+    /**
+     * Pesan galat validasi `data` (Bahasa Indonesia, tanpa nama kolom mentah). Dipakai bersama semua entitas.
+     *
+     * @return array<string, string>
+     */
+    public static function messages(): array
+    {
+        return [
+            'required' => 'Isian ini wajib diisi.',
+            'string' => 'Isian harus berupa teks.',
+            'integer' => 'Isian harus berupa angka bulat.',
+            'boolean' => 'Isian harus benar atau salah.',
+            'in' => 'Pilihan tidak dikenal.',
+            'uuid' => 'ID tidak valid.',
+            'date' => 'Format waktu tidak valid.',
+            'date_format' => 'Format tanggal atau jam tidak valid.',
+            'regex' => 'Format isian tidak valid.',
+            'between' => 'Nilai harus di antara :min dan :max.',
+            'max' => 'Isian terlalu panjang atau terlalu besar (maksimal :max).',
+            'after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal mulai.',
+        ];
+    }
+}
