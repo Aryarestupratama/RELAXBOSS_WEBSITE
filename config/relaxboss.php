@@ -166,6 +166,9 @@ return [
             'pull_max_limit' => 500,
             // Tombstone disimpan segini lama; kursor yang lebih tua dijawab 410 `cursor_expired`.
             'tombstone_days' => 90,
+            // Catatan idempotensi mutasi (`relaxplan_mutations`) disimpan segini lama. Keduanya dibersihkan oleh
+            // `relaxplan:prune-tombstones` (TASK-P016).
+            'mutation_days' => 30,
             // Pull tidak mengirim baris yang baru ditulis kurang dari segini detik lalu. Transaksi yang baru
             // commit dapat memuat `updated_at` lebih tua dari kursor yang sudah diberikan ke perangkat lain;
             // jeda ini mencegah baris itu terlewat selamanya.

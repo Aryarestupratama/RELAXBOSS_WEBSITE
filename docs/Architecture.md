@@ -1,5 +1,5 @@
 # RelaxBoss - Architecture
-Version: 1.80 | Status: Draft | Last updated: 2026-11-27
+Version: 1.81 | Status: Draft | Last updated: 2026-12-08
 Depends on: PRD v1.7, Schema v1.12 | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Inference]` kesimpulan, `[Assumption]` asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -99,7 +99,7 @@ resources/
 public/{favicon.ico, manifest.webmanifest}                # identitas tab dan web app (TASK-049)
 public/images/{logo-relaxboss.png, icons/*.png, landing/*.webp, about/*.webp, asesmen/*.webp, konsultasi/*.webp, legal/*.webp, auth/*.webp, mood/*.webp}   # aset ilustrasi halaman Publik dan logo (bagian 11)
 routes/{web.php, public.php}
-routes/console.php                                     # jadwal: cadangan harian 02:00 WIB, auth:clear-resets 03:00 WIB
+routes/console.php                                     # jadwal: cadangan harian 02:00 WIB, auth:clear-resets 03:00 WIB, relaxplan:prune-tombstones 03:30 WIB
 .env.production.example                                # contoh .env produksi tanpa rahasia (TASK-031)
 README.md                                            # ringkas; dokumen proyek ada di luar repo (RULE-014)
 ```
@@ -541,6 +541,7 @@ Pertanyaan tingkat produk (OQ-1 sampai OQ-10) ada di PRD.
 
 | Versi | Tanggal | Ringkasan |
 |---|---|---|
+| 1.81 | 2026-12-08 | TASK-P016 (Relaxplan): perintah `relaxplan:prune-tombstones` (`App\Console\Commands\PruneRelaxplanTombstones`, logika di `App\Actions\Relaxplan\PruneSyncData`) dijadwalkan harian 03:30 WIB di `routes/console.php`; `config/relaxboss.php` blok `relaxplan.sync` mendapat `mutation_days` (30). `DeleteUserAccount` tidak berubah perilaku (cascade FK sudah mencakup `relaxplan_*`); hanya docblock. |
 | 1.80 | 2026-11-27 | TASK-057: ekspor Excel dari Admin (bagian 9). Revisi TASK-056: efek mengetik tidak lagi reset di tiap render (`useTypewriter` memakai kunci isi, `Result` memoize `texts`). |
 | 1.79 | 2026-11-24 | TASK-056 (kotak Rekomendasi AI tetap, SCR-014): hanya frontend. `AiRecommendationCard` ditulis ulang menjadi kotak berfase (`consent`, `context`, `loading`, `error`, `ready`); `lib/typewriter.ts` (jadwal ketikan murni dan `useTypewriter` berbasis `requestAnimationFrame`, per titik kode); `resources/css/ai.css`; `useAiRecommendation` menambah `fresh` pada hasil yang baru tiba; `Riwayat/Show.tsx` menghitung fase tunggal dan menampilkan rekomendasi statis sebagai cadangan di bawah kotak AI. API-010 dan perilaku server tidak berubah. Tanpa migration dan tanpa paket baru. `[Unverified: kode 2026-11-24 (TASK-056), menunggu uji manual di browser dengan AI sungguhan]` |
 | 1.78 | 2026-11-23 | TASK-053 (Buku harian, SCR-030): `MoodJournalController` (`index`, `edit`, `update`, `destroy`) memakai `MoodJournal` dan `UpdateMoodEntry` yang sama dengan API mobile; rute `GET /app/mood/buku` (`app.mood.journal`), `GET /app/mood/{entry}/ubah` (`app.mood.entries.edit`), `PATCH /app/mood/{entry}` (`throttle:mood`) dan `DELETE /app/mood/{entry}`, semua `whereNumber`, entri dicari lewat relasi pemilik (RULE-033, 404 bila bukan miliknya); `App\Http\Requests\App\UpdateMoodEntryRequest` (catatan wajib); `IndexMoodJournalRequest` dipakai bersama API; status toast `mood-updated` dan `mood-deleted`; `Mood/Write` menerima `editing`. TASK-055: `GET /api/v1/config` (API-M007) mengirim `limits.mood_note_max_chars`. Frontend: `Pages/App/Mood/Journal.tsx`, `Components/shared/JournalSheet.tsx` (CMP-050), tipe `JournalEntryData` di `lib/mood.ts`, `monthLabel` di `lib/writing.ts`, `WritingPaper` menggeser kertas dengan roda dan jari (`panBy`, pointer events, `touch-action: none`). Tanpa migration dan tanpa paket baru. `[Unverified: kode 2026-11-23 (TASK-053, TASK-055 dan geser kertas), menunggu `npm install` dan uji manual di browser]` |

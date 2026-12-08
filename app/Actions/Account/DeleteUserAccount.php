@@ -14,9 +14,12 @@ use Illuminate\Validation\ValidationException;
 /**
  * API-016 (FR-019): hapus akun dan seluruh data pribadi setelah konfirmasi kata sandi.
  *
- * Satu transaksi. Token API mobile dihapus lebih dulu (tanpa FK). `DELETE users` memicu cascade FK ke sessions, assessment_attempts, mood_entries,
- * conversations, dan messages (Schema bagian 5). `crisis_events`, `ai_usage_daily`, dan
- * `admin_access_logs` tidak punya identitas pengguna sehingga tidak terpengaruh.
+ * Satu transaksi. Token API mobile (RelaxMate dan Relaxplan) dihapus lebih dulu (tanpa FK). `DELETE users` memicu cascade FK ke sessions,
+ * assessment_attempts, mood_entries, conversations, messages (Schema bagian 5), dan seluruh tabel `relaxplan_*`
+ * (categories, plans, tasks, subtasks, settings, mutations, split_requests; Schema bagian 4, TASK-P016). Cascade itulah
+ * mekanismenya, jadi tabel Relaxplan baru wajib ber-FK `user_id` `ON DELETE CASCADE`. Berkas lampiran Relaxplan (Fase 3)
+ * belum ada; task yang membuatnya MUST menghapus berkasnya di sini, seperti foto profil. `crisis_events`, `ai_usage_daily`,
+ * dan `admin_access_logs` tidak punya identitas pengguna sehingga tidak terpengaruh.
  *
  * Galat dikembalikan sebagai galat form (bukan 409/429), sejalan dengan pola Auth dan Mood:
  * `password` (sandi salah atau terlalu banyak percobaan) dan `account` (admin terakhir).

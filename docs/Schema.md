@@ -1,5 +1,5 @@
 # RelaxBoss - Database Schema
-Version: 1.18 | Status: Draft | Last updated: 2026-12-06
+Version: 1.19 | Status: Draft | Last updated: 2026-12-08
 Depends on: PRD v1.5, Architecture v1.44 | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Kedalaman: **Lite**. Segmen pengguna: mahasiswa saja.
@@ -296,7 +296,9 @@ Penyimpangan terhadap konvensi tabel web (bagian 1), sengaja dan khusus tabel `r
 
 Catatan untuk TASK-P012 dan P013: model harus memakai `$dateFormat = 'Y-m-d H:i:s.u'` (format bawaan Eloquent membuang pecahan detik); `user_id` tabel anak harus sama dengan induknya dan `id` dari klien yang sudah dimiliki pengguna lain harus ditolak, bukan ditimpa (FK hanya menjamin keberadaan, bukan kepemilikan); FK `category_id` dan `plan_id` pada tugas, serta `category_id` pada rencana, `ON DELETE SET NULL`, dan `task_id` pada subtugas `ON DELETE CASCADE` (praktis hanya berlaku saat tombstone dibersihkan, karena menghapus kategori atau rencana sudah memindahkan tugasnya lebih dulu); `title` memakai `varchar(255)` meski batas isi 120 karakter (validasi dan config), agar batas bisa naik tanpa migration.
 
-**Implementasi (TASK-P010):** tujuh migration, satu berkas per tabel dan masing-masing punya `down()`: `2026_12_06_000018_create_relaxplan_categories_table`, `..._000019_create_relaxplan_plans_table`, `..._000020_create_relaxplan_tasks_table`, `..._000021_create_relaxplan_subtasks_table`, `..._000022_create_relaxplan_settings_table`, `..._000023_create_relaxplan_mutations_table`, `..._000024_create_relaxplan_split_requests_table`. Tanpa model (model ditulis di TASK-P012 dan P013). Hapus akun: semua tabel ber-FK `user_id` `ON DELETE CASCADE`, sehingga `DeleteUserAccount` menghapus barisnya; berkas lampiran (Fase 3) ditangani TASK-P016. **Terverifikasi:** `migrate`, `migrate:rollback`, dan `migrate` ulang lulus di lokal (dikonfirmasi founder, 2026-12-06).
+**Implementasi (TASK-P010):** tujuh migration, satu berkas per tabel dan masing-masing punya `down()`: `2026_12_06_000018_create_relaxplan_categories_table`, `..._000019_create_relaxplan_plans_table`, `..._000020_create_relaxplan_tasks_table`, `..._000021_create_relaxplan_subtasks_table`, `..._000022_create_relaxplan_settings_table`, `..._000023_create_relaxplan_mutations_table`, `..._000024_create_relaxplan_split_requests_table`. Tanpa model (model ditulis di TASK-P012 dan P013). Hapus akun: semua tabel ber-FK `user_id` `ON DELETE CASCADE`, sehingga `DeleteUserAccount` menghapus barisnya; berkas lampiran (Fase 3) belum ada, jadi belum ada yang dihapus (lihat TASK-P016 di bawah). **Terverifikasi:** `migrate`, `migrate:rollback`, dan `migrate` ulang lulus di lokal (dikonfirmasi founder, 2026-12-06).
+
+**Pembersihan dan hapus akun (TASK-P016):** perintah `php artisan relaxplan:prune-tombstones` (jadwal harian 03:30 WIB; boleh manual, aman diulang) membuang baris `relaxplan_subtasks`, `relaxplan_tasks`, `relaxplan_plans`, dan `relaxplan_categories` yang `deleted_at`-nya lebih tua dari `relaxboss.relaxplan.sync.tombstone_days` (90), dan baris `relaxplan_mutations` yang `applied_at`-nya lebih tua dari `relaxplan.sync.mutation_days` (30). Urutan anak dulu. Penjaga agar perangkat lain tidak kehilangan data diam-diam lewat aksi FK: subtugas hidup di bawah tugas yang tombstone-nya kedaluwarsa ditandai hapus dan tugasnya ditunda dibuang sampai subtugas itu juga kedaluwarsa; tugas hidup yang masih menunjuk rencana atau kategori yang akan dibuang dikosongkan rujukannya dan `updated_at`-nya dinaikkan (ikut pull). Baris yang dihidupkan lagi (`deleted_at` null) tidak tersentuh. Log dan keluaran hanya jumlah baris. Konsekuensi: mutasi yang diulang klien setelah lebih dari 30 hari tidak lagi dikenali sebagai duplikat. Hapus akun: mekanismenya cascade FK `user_id` (`DELETE users`); `DeleteUserAccount` tidak punya kode khusus Relaxplan, jadi tabel `relaxplan_*` baru MUST ber-FK `user_id` `ON DELETE CASCADE`, dan task Fase 3 yang menambah berkas lampiran MUST menghapus berkasnya di Action itu (seperti foto profil).
 
 ---
 
@@ -323,11 +325,12 @@ Agregat admin untuk kelompok < 5 orang ditampilkan sebagai "<5". Query admin dil
 |---|---|---|
 | Profil, hasil Asesmen, Mood Entry, Percakapan | Selama akun aktif | Seketika saat akun dihapus (FR-019): `DELETE users` memicu cascade; sesi ikut dihapus |
 | `crisis_events`, `ai_usage_daily`, `admin_access_logs` | Tanpa batas (tanpa identitas) | Tidak perlu |
+| Data `relaxplan_*` (tugas, subtugas, rencana, kategori, pengaturan, catatan mutasi, catatan kuota) | Selama akun aktif | Seketika saat akun dihapus (cascade `DELETE users`). Tombstone (`deleted_at`) dibuang setelah 90 hari dan `relaxplan_mutations` setelah 30 hari oleh `relaxplan:prune-tombstones` |
 | Berkas ekspor data AI | Hanya selama dipakai | Dihapus manual oleh founder setelah dipakai. Data yang sudah diekspor **tidak ikut terhapus** saat akun dihapus; ini dijelaskan di halaman Privasi dan teks persetujuan pelatihan |
 | Cadangan database | 14 hari `[Assumption]` | Otomatis; data akun yang dihapus masih ada di cadangan sampai masa retensi habis (ditulis jujur di halaman Privasi) |
 | Log aplikasi | 14 hari | Otomatis; tidak berisi data pribadi |
 
-**Hapus akun (API-016):** satu transaksi; ditolak bila pengguna adalah admin terakhir.
+**Hapus akun (API-016):** satu transaksi; ditolak bila pengguna adalah admin terakhir. Cascade mencakup tabel `relaxplan_*` (TASK-P016).
 **Reset sandi (API-005):** mengganti `users.password` dan `remember_token`, serta menghapus semua baris `sessions` pengguna itu. `password_reset_tokens` menyimpan token ber-hash, satu baris per email.
 **Pemulihan data terenkripsi:** salin `APP_KEY` terpisah dari cadangan database.
 
@@ -385,6 +388,7 @@ OQ-1 (sumber dan izin Instrumen asli, termasuk memeriksa perilaku pembalikan sko
 
 | Versi | Tanggal | Ringkasan |
 |---|---|---|
+| 1.19 | 2026-12-08 | TASK-P016 (Relaxplan): retensi `relaxplan_*` dan hapus akun ditulis di bagian 4 dan 5 (`relaxplan:prune-tombstones`, cascade `DELETE users`). Tanpa migration. |
 | 1.18 | 2026-12-06 | TASK-P010 Done: migration `relaxplan_*` terverifikasi (`migrate` dan `migrate:rollback` lulus di lokal). Tidak ada perubahan skema. |
 | 1.17 | 2026-12-06 | TASK-P010: tujuh tabel `relaxplan_*` (bagian 3, Tabel Relaxplan); tanpa cast `encrypted` untuk tabel ini (OQ-S1). |
 | 1.16 | 2026-11-27 | ENT-011: `resource_type` bertambah `ai_export` (unduhan ekspor Excel, TASK-057). Tanpa migration (kolom string). |

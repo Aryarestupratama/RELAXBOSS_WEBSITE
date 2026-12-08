@@ -16,3 +16,9 @@ Schedule::command('auth:clear-resets')
     ->dailyAt('03:00')
     ->timezone((string) config('relaxboss.timezone'))
     ->withoutOverlapping();
+
+// Bersihkan tombstone Relaxplan (> `relaxplan.sync.tombstone_days`) dan catatan mutasi (> `mutation_days`).
+Schedule::command('relaxplan:prune-tombstones')
+    ->dailyAt('03:30')
+    ->timezone((string) config('relaxboss.timezone'))
+    ->withoutOverlapping();
