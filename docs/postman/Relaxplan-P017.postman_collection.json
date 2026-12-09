@@ -1,0 +1,223 @@
+{
+  "info": {
+    "name": "Relaxplan Backend - TASK-P017",
+    "description": "Uji manual min_app_version per aplikasi (TASK-P017). Isi .env lokal lebih dulu: MOBILE_MIN_APP_VERSION=1.0.0 dan RELAXPLAN_MIN_APP_VERSION=0.1.0 (sama dengan variabel koleksi minRelaxmate dan minRelaxplan), lalu php artisan config:clear dan mulai ulang server. Kembalikan ke 0.0.0 setelah selesai.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api/v1"
+    },
+    {
+      "key": "minRelaxmate",
+      "value": "1.0.0"
+    },
+    {
+      "key": "minRelaxplan",
+      "value": "0.1.0"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Tanpa X-App-Id (RelaxMate lama)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/config",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const d = pm.response.json().data;",
+              "pm.test(\"min_app_version sesuai minRelaxmate\", () => pm.expect(d.min_app_version).to.eql(pm.collectionVariables.get(\"minRelaxmate\")));",
+              "pm.test(\"kunci lain tetap ada\", () => pm.expect(d).to.include.all.keys(\"crisis_contacts_version\", \"features\", \"limits\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 X-App-Id relaxmate",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxmate"
+          }
+        ],
+        "url": "{{baseUrl}}/config",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const d = pm.response.json().data;",
+              "pm.test(\"min_app_version sesuai minRelaxmate\", () => pm.expect(d.min_app_version).to.eql(pm.collectionVariables.get(\"minRelaxmate\")));",
+              "pm.test(\"kunci lain tetap ada\", () => pm.expect(d).to.include.all.keys(\"crisis_contacts_version\", \"features\", \"limits\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 X-App-Id relaxplan",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          }
+        ],
+        "url": "{{baseUrl}}/config",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const d = pm.response.json().data;",
+              "pm.test(\"min_app_version sesuai minRelaxplan\", () => pm.expect(d.min_app_version).to.eql(pm.collectionVariables.get(\"minRelaxplan\")));",
+              "pm.test(\"kunci lain tetap ada\", () => pm.expect(d).to.include.all.keys(\"crisis_contacts_version\", \"features\", \"limits\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 X-App-Id huruf besar",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "RELAXPLAN"
+          }
+        ],
+        "url": "{{baseUrl}}/config",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const d = pm.response.json().data;",
+              "pm.test(\"min_app_version sesuai minRelaxplan\", () => pm.expect(d.min_app_version).to.eql(pm.collectionVariables.get(\"minRelaxplan\")));",
+              "pm.test(\"kunci lain tetap ada\", () => pm.expect(d).to.include.all.keys(\"crisis_contacts_version\", \"features\", \"limits\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 X-App-Id tidak dikenal tetap dijawab",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "aplikasi-lain"
+          }
+        ],
+        "url": "{{baseUrl}}/config",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const d = pm.response.json().data;",
+              "pm.test(\"min_app_version sesuai minRelaxmate\", () => pm.expect(d.min_app_version).to.eql(pm.collectionVariables.get(\"minRelaxmate\")));",
+              "pm.test(\"kunci lain tetap ada\", () => pm.expect(d).to.include.all.keys(\"crisis_contacts_version\", \"features\", \"limits\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 X-App-Id bertitik tidak menembus config",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan.token_name"
+          }
+        ],
+        "url": "{{baseUrl}}/config",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const d = pm.response.json().data;",
+              "pm.test(\"min_app_version sesuai minRelaxmate\", () => pm.expect(d.min_app_version).to.eql(pm.collectionVariables.get(\"minRelaxmate\")));",
+              "pm.test(\"kunci lain tetap ada\", () => pm.expect(d).to.include.all.keys(\"crisis_contacts_version\", \"features\", \"limits\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

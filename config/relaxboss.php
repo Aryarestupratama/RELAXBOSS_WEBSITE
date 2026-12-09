@@ -122,14 +122,18 @@ return [
         // (A-MA2, ADR-P02). Aplikasi dipilih lewat header `X-App-Id`; tanpa header dianggap `default_app`
         // agar RelaxMate yang sudah beredar tidak berubah. Nilai tak dikenal ditolak 422 oleh middleware `mobile.app`.
         'default_app' => 'relaxmate',
+        // `min_app_version`: versi paling lama yang masih diizinkan (API-M007, TASK-P017), per aplikasi karena
+        // nomor versinya terpisah. Naikkan lewat .env bila API berubah tidak kompatibel untuk aplikasi itu.
         'apps' => [
             'relaxmate' => [
                 'token_name' => 'mobile-android',
                 'token_abilities' => ['relaxmate'],
+                'min_app_version' => env('MOBILE_MIN_APP_VERSION', '0.0.0'),
             ],
             'relaxplan' => [
                 'token_name' => 'mobile-relaxplan-android',
                 'token_abilities' => ['relaxplan'],
+                'min_app_version' => env('RELAXPLAN_MIN_APP_VERSION', '0.0.0'),
             ],
         ],
         'token_expiration_days' => 60,
@@ -141,8 +145,6 @@ return [
         // Jam (WIB) pergantian "hari percakapan" untuk API mobile (FR-M004): 00.00-03.59 masih dihitung hari sebelumnya.
         // Kuota harian `limits.chat_per_day` tetap reset 00.00 WIB (OQ-MA7, opsi A).
         'day_cutoff_hour' => 4,
-        // Versi aplikasi paling lama yang masih diizinkan (API-M007). Naikkan lewat .env bila API berubah tidak kompatibel.
-        'min_app_version' => env('MOBILE_MIN_APP_VERSION', '0.0.0'),
         // Penanda fitur yang dapat dimatikan dari server tanpa rilis aplikasi (PRD-M risiko R-M4).
         'features' => [
             'overlay' => true,

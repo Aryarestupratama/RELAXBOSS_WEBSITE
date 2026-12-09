@@ -1,5 +1,5 @@
 # RelaxBoss - Architecture
-Version: 1.81 | Status: Draft | Last updated: 2026-12-08
+Version: 1.82 | Status: Draft | Last updated: 2026-12-09
 Depends on: PRD v1.7, Schema v1.12 | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Inference]` kesimpulan, `[Assumption]` asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -374,6 +374,8 @@ Variabel `.env` utama: `APP_ENV`, `APP_DEBUG`, `APP_KEY`, `APP_URL`, `APP_TIMEZO
 
 Bentuk `crisis_contacts` `[Assumption]`: daftar `['name' => string, 'phone' => ?string, 'url' => ?string, 'note' => ?string, 'dummy' => bool]`; `url` hanya dirender bila diawali `https://`. `umb` adalah satu kalimat final yang sudah dikonfirmasi tertulis; bila kosong, bagian UMB tidak dirender (RULE-049).
 
+Versi minimum aplikasi mobile (API-M007 `GET /api/v1/config`, TASK-P017) disimpan per aplikasi di `relaxboss.mobile.apps.<app>.min_app_version` dan dipilih menurut header `X-App-Id`: `MOBILE_MIN_APP_VERSION` untuk RelaxMate (juga bila header kosong atau tak dikenal) dan `RELAXPLAN_MIN_APP_VERSION` untuk Relaxplan; bawaan `0.0.0`.
+
 `APP_KEY` mengunci semua data terenkripsi. Simpan salinannya terpisah dari cadangan database.
 
 ---
@@ -541,6 +543,7 @@ Pertanyaan tingkat produk (OQ-1 sampai OQ-10) ada di PRD.
 
 | Versi | Tanggal | Ringkasan |
 |---|---|---|
+| 1.82 | 2026-12-09 | TASK-P017 (Relaxplan): `min_app_version` di `GET /api/v1/config` dipilih per aplikasi lewat `X-App-Id` (bagian 10). |
 | 1.81 | 2026-12-08 | TASK-P016 (Relaxplan): perintah `relaxplan:prune-tombstones` (`App\Console\Commands\PruneRelaxplanTombstones`, logika di `App\Actions\Relaxplan\PruneSyncData`) dijadwalkan harian 03:30 WIB di `routes/console.php`; `config/relaxboss.php` blok `relaxplan.sync` mendapat `mutation_days` (30). `DeleteUserAccount` tidak berubah perilaku (cascade FK sudah mencakup `relaxplan_*`); hanya docblock. |
 | 1.80 | 2026-11-27 | TASK-057: ekspor Excel dari Admin (bagian 9). Revisi TASK-056: efek mengetik tidak lagi reset di tiap render (`useTypewriter` memakai kunci isi, `Result` memoize `texts`). |
 | 1.79 | 2026-11-24 | TASK-056 (kotak Rekomendasi AI tetap, SCR-014): hanya frontend. `AiRecommendationCard` ditulis ulang menjadi kotak berfase (`consent`, `context`, `loading`, `error`, `ready`); `lib/typewriter.ts` (jadwal ketikan murni dan `useTypewriter` berbasis `requestAnimationFrame`, per titik kode); `resources/css/ai.css`; `useAiRecommendation` menambah `fresh` pada hasil yang baru tiba; `Riwayat/Show.tsx` menghitung fase tunggal dan menampilkan rekomendasi statis sebagai cadangan di bawah kotak AI. API-010 dan perilaku server tidak berubah. Tanpa migration dan tanpa paket baru. `[Unverified: kode 2026-11-24 (TASK-056), menunggu uji manual di browser dengan AI sungguhan]` |

@@ -7,18 +7,22 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Services\Chat\CrisisContactList;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /**
  * API-M007. Publik (tanpa token): dibaca aplikasi saat dibuka. Hanya konfigurasi, tanpa data pengguna.
  * Klien memeriksa `min_app_version` dengan gagal-terbuka (ADR-M13). `limits.mood_note_max_chars` memberi batas panjang
  * catatan buku harian ke klien; server tetap yang memvalidasi.
+ *
+ * `min_app_version` dipilih menurut header `X-App-Id` (TASK-P017). Berbeda dari rute penerbit token, ID tak dikenal
+ * tidak ditolak: pemeriksaan versi harus selalu terjawab, jadi dipakai nilai aplikasi bawaan.
  */
 final class ConfigController extends Controller
 {
-    public function __invoke(CrisisContactList $contacts): JsonResponse
+    public function __invoke(Request $request, CrisisContactList $contacts): JsonResponse
     {
         return response()->json(['data' => [
-            'min_app_version' => (string) config('relaxboss.mobile.min_app_version'),
+            'min_app_version' => $this->minAppVersion($request),
             'crisis_contacts_version' => $contacts->version(),
             'features' => [
                 'overlay' => (bool) config('relaxboss.mobile.features.overlay'),
@@ -28,5 +32,17 @@ final class ConfigController extends Controller
                 'mood_note_max_chars' => (int) config('relaxboss.limits.mood_note_max_chars'),
             ],
         ]]);
+    }
+
+    private function minAppVersion(Request $request): string
+    {
+        $apps = (array) config('relaxboss.mobile.apps');
+        $app = strtolower(trim((string) $request->header('X-App-Id', '')));
+
+        if (! array_key_exists($app, $apps)) {
+            $app = (string) config('relaxboss.mobile.default_app');
+        }
+
+        return (string) $apps[$app]['min_app_version'];
     }
 }
