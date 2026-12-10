@@ -100,12 +100,21 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         // Relaxplan (API-P001, P002, TASK-P012): hanya token berkemampuan `relaxplan` dengan email terverifikasi.
         // Kirim antrean memakai limiter `relaxplan-sync` (30/menit); tarik perubahan memakai `api-user` dari grup induk.
-        // Tanpa `ai.consent`: sinkron tidak memanggil AI. Isi tugas tidak masuk log (RULE-040).
+        // Sinkron tidak memanggil AI, jadi tanpa `ai.consent`; hanya `split` yang memakainya. Isi tugas tidak masuk log (RULE-040).
         Route::middleware(['ability:relaxplan', 'api.verified'])->prefix('relaxplan')->name('relaxplan.')->group(function (): void {
             Route::get('sync/pull', ApiRelaxplan\SyncPullController::class)->name('sync.pull');
             Route::post('sync/push', ApiRelaxplan\SyncPushController::class)
                 ->middleware('throttle:relaxplan-sync')
                 ->name('sync.push');
+
+            // Bagi dengan AI (API-P003, TASK-P013): usulan pembagian tugas per hari; tidak membuat tugas dan tidak menyimpan isi.
+            // `ai.consent` di sini memakai consent AI yang ada (RelaxMate) sebagai penahan sementara: pengguna yang hanya
+            // memakai Relaxplan belum bisa memenuhinya, jadi gagal tertutup (403 `consent_required`). TASK-P022 menggantinya
+            // dengan consent Relaxplan yang terpisah (ADR-P16, OQ-P31). Batas per menit: limiter `relaxplan-split` (kode `busy`);
+            // kuota harian dan teks cadangan ada di Action `SplitTask`.
+            Route::post('split', ApiRelaxplan\SplitController::class)
+                ->middleware(['ai.consent', 'throttle:relaxplan-split'])
+                ->name('split');
         });
 
         // Chat (API-M012, M013, M015, M016, TASK-M015): email terverifikasi, consent AI lengkap, akun milik sendiri.

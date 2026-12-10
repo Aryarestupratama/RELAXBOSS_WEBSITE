@@ -1,5 +1,5 @@
 # RelaxBoss - Database Schema
-Version: 1.19 | Status: Draft | Last updated: 2026-12-08
+Version: 1.20 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD v1.5, Architecture v1.44 | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Kedalaman: **Lite**. Segmen pengguna: mahasiswa saja.
@@ -290,7 +290,7 @@ Tujuh tabel `relaxplan_*` untuk aplikasi Relaxplan; rancangan kolom lengkap ada 
 | `relaxplan_subtasks` | ENT-P04 | `user_id` disimpan juga agar sinkron per pengguna tanpa gabungan tabel |
 | `relaxplan_settings` | ENT-P05 | Satu baris per pengguna; PK `user_id` |
 | `relaxplan_mutations` | ENT-P06 | Idempotensi mutasi; PK gabungan `(user_id, mutation_id)`; dibersihkan setelah 30 hari |
-| `relaxplan_split_requests` | ENT-P10 | Hanya kuota dan pemantauan teknis; tanpa judul, catatan, atau keluaran AI |
+| `relaxplan_split_requests` | ENT-P10 | Hanya kuota dan pemantauan teknis; tanpa judul, catatan, atau keluaran AI. Sejak TASK-P013 satu baris per permintaan `POST /relaxplan/split` yang dijawab 200: `success` true, `ai_text` true bila teks dari AI; kuota harian = baris `ai_text = true` sejak 00.00 WIB |
 
 Penyimpangan terhadap konvensi tabel web (bagian 1), sengaja dan khusus tabel `relaxplan_*`, karena sinkron offline-first: (1) PK `uuid` dibuat klien, bukan bigint; (2) **soft delete** lewat `deleted_at` (tombstone, dibersihkan setelah 90 hari oleh `relaxplan:prune-tombstones`, TASK-P016) karena klien perlu tahu apa yang dihapus; (3) `created_at`, `updated_at`, `deleted_at`, `applied_at` memakai presisi 6 digit (kursor sinkron `(user_id, updated_at, id)`); (4) teks pribadi (`title`, `description`, nama kategori) **tidak** memakai cast `encrypted` (keputusan OQ-S1, 2026-12-06), sehingga RULE-032 tidak berlaku untuk tabel ini dan klaim publik tidak boleh menyebut enkripsi data tugas (RULE-049).
 
@@ -388,6 +388,7 @@ OQ-1 (sumber dan izin Instrumen asli, termasuk memeriksa perilaku pembalikan sko
 
 | Versi | Tanggal | Ringkasan |
 |---|---|---|
+| 1.20 | 2026-12-10 | TASK-P013: arti kolom `relaxplan_split_requests` dan cara kuota dihitung. Tanpa migration. |
 | 1.19 | 2026-12-08 | TASK-P016 (Relaxplan): retensi `relaxplan_*` dan hapus akun ditulis di bagian 4 dan 5 (`relaxplan:prune-tombstones`, cascade `DELETE users`). Tanpa migration. |
 | 1.18 | 2026-12-06 | TASK-P010 Done: migration `relaxplan_*` terverifikasi (`migrate` dan `migrate:rollback` lulus di lokal). Tidak ada perubahan skema. |
 | 1.17 | 2026-12-06 | TASK-P010: tujuh tabel `relaxplan_*` (bagian 3, Tabel Relaxplan); tanpa cast `encrypted` untuk tabel ini (OQ-S1). |

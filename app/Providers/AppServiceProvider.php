@@ -136,6 +136,23 @@ class AppServiceProvider extends ServiceProvider
                 ->response(fn (Request $request, array $headers) => ApiError::rateLimited($headers, 'Terlalu banyak sinkron.'));
         });
 
+        // API-P003 (RULE-044): batas Bagi dengan AI per menit per pengguna. Kuota harian ada di Action `SplitTask`.
+        // Kode `busy` (bukan `rate_limited`) agar klien menampilkan "tunggu sebentar", bukan "jatah habis" (`daily_limit`).
+        RateLimiter::for('relaxplan-split', function (Request $request): Limit {
+            return Limit::perMinute((int) config('relaxboss.relaxplan.split_per_minute'))
+                ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip()))
+                ->response(function (Request $request, array $headers) {
+                    $seconds = max(1, (int) ($headers['Retry-After'] ?? 60));
+
+                    return ApiError::response(
+                        'busy',
+                        "Bagi dengan AI sedang dipakai terlalu sering. Coba lagi dalam {$seconds} detik.",
+                        429,
+                        ['Retry-After' => $seconds],
+                    );
+                });
+        });
+
         // API-015 (RULE-044): batas pesan per menit per pengguna. Respons JSON karena chat memakai fetch.
         RateLimiter::for('chat', function (Request $request): Limit {
             return Limit::perMinute((int) config('relaxboss.limits.chat_per_minute'))

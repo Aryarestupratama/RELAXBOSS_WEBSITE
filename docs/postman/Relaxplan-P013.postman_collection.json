@@ -1,0 +1,1065 @@
+{
+ "info": {
+  "name": "Relaxplan Backend - TASK-P013",
+  "description": "Uji manual POST /api/v1/relaxplan/split (API-P003). Jalankan docs/postman/p013-seed.php di tinker, salin token dan ID kategori ke Variables, lalu Run koleksi tanpa jeda dan berurutan. Tanggal dihitung otomatis. Selama prompt `todo` masih placeholder dan GROQ_KEYS_TODO kosong, ai_text bernilai false (teks cadangan) dan semua tes tetap hijau; tes AI sungguhan hanya bila founder sudah mengisinya. Tunggu 1 menit sebelum menjalankan ulang (batas per menit 3 per akun).",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "event": [
+  {
+   "listen": "prerequest",
+   "script": {
+    "type": "text/javascript",
+    "exec": [
+     "const add = n => { const d = new Date(); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };",
+     "pm.collectionVariables.set('dToday', add(0));",
+     "pm.collectionVariables.set('dPast5', add(-5));",
+     "pm.collectionVariables.set('dPast3', add(-3));",
+     "pm.collectionVariables.set('dP1', add(1));",
+     "pm.collectionVariables.set('dP3', add(3));",
+     "pm.collectionVariables.set('dP7', add(7));",
+     "pm.collectionVariables.set('dP41', add(41));"
+    ]
+   }
+  }
+ ],
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://127.0.0.1:8000/api/v1"
+  },
+  {
+   "key": "tokenA1",
+   "value": ""
+  },
+  {
+   "key": "tokenA2",
+   "value": ""
+  },
+  {
+   "key": "tokenA3",
+   "value": ""
+  },
+  {
+   "key": "tokenA4",
+   "value": ""
+  },
+  {
+   "key": "tokenQ",
+   "value": ""
+  },
+  {
+   "key": "tokenF",
+   "value": ""
+  },
+  {
+   "key": "tokenB",
+   "value": ""
+  },
+  {
+   "key": "tokenC",
+   "value": ""
+  },
+  {
+   "key": "tokenRm",
+   "value": ""
+  },
+  {
+   "key": "categoryA3",
+   "value": ""
+  },
+  {
+   "key": "categoryB",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "01 Tanpa token",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"401\", () => pm.response.to.have.status(401));",
+       "const e = pm.response.json().error;",
+       "pm.test(\"kode galat unauthenticated\", () => pm.expect(e.code).to.eql(\"unauthenticated\"));",
+       "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "02 Token RelaxMate (kemampuan salah)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenRm}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"403\", () => pm.response.to.have.status(403));",
+       "const e = pm.response.json().error;",
+       "pm.test(\"kode galat forbidden\", () => pm.expect(e.code).to.eql(\"forbidden\"));",
+       "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "03 Email belum terverifikasi",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenC}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"403\", () => pm.response.to.have.status(403));",
+       "const e = pm.response.json().error;",
+       "pm.test(\"kode galat unverified\", () => pm.expect(e.code).to.eql(\"unverified\"));",
+       "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "04 Tanpa consent AI",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenB}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"403\", () => pm.response.to.have.status(403));",
+       "const e = pm.response.json().error;",
+       "pm.test(\"kode galat consent_required\", () => pm.expect(e.code).to.eql(\"consent_required\"));",
+       "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "05 Berhasil: 7 hari, Minggu dilewati (a1)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA1}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"200\", () => pm.response.to.have.status(200));",
+       "const d = pm.response.json().data;",
+       "pm.test(\"bentuk data lengkap\", () => pm.expect(d).to.have.all.keys(\"method\", \"ai_text\", \"total_days\", \"items\", \"skipped\", \"remaining_today\"));",
+       "pm.test(\"metode even_spread\", () => pm.expect(d.method).to.eql(\"even_spread\"));",
+       "pm.test(\"total_days sama dengan jumlah item\", () => pm.expect(d.total_days).to.eql(d.items.length));",
+       "pm.test(\"tujuh hari kalender, satu Minggu dilewati = 6 hari\", () => pm.expect(d.items.length).to.eql(6));",
+       "pm.test(\"porsi berjumlah tepat 100 dan selisih antar hari paling banyak 1\", () => { const p = d.items.map(i => i.portion_percent); pm.expect(p.reduce((s, x) => s + x, 0)).to.eql(100); pm.expect(Math.max(...p) - Math.min(...p)).to.be.at.most(1); });",
+       "pm.test(\"sisa porsi diberikan ke hari-hari awal (urutan menurun)\", () => { const p = d.items.map(i => i.portion_percent); pm.expect(p).to.eql([...p].sort((a, b) => b - a)); });",
+       "pm.test(\"tiap item lengkap dan menit 120\", () => d.items.forEach(i => { pm.expect(i).to.have.all.keys(\"date\", \"portion_percent\", \"minutes\", \"title\", \"description\"); pm.expect(i.minutes).to.eql(120); pm.expect(i.title).to.be.a(\"string\").and.not.empty; }));",
+       "pm.test(\"tanggal urut naik\", () => { const t = d.items.map(i => i.date); pm.expect(t).to.eql([...t].sort()); });",
+       "pm.test(\"tidak ada item pada hari Minggu\", () => d.items.forEach(i => pm.expect(new Date(i.date + \"T00:00:00Z\").getUTCDay()).to.not.eql(0)));",
+       "pm.test(\"satu hari Minggu tercatat dilewati (skip_weekday)\", () => { pm.expect(d.skipped.length).to.eql(1); pm.expect(d.skipped[0].reason).to.eql(\"skip_weekday\"); pm.expect(new Date(d.skipped[0].date + \"T00:00:00Z\").getUTCDay()).to.eql(0); });",
+       "pm.test(\"ai_text boolean; bila false: judul \\\"Bagian n dari N\\\" dan deskripsi kosong (prompt masih placeholder = false)\", () => { pm.expect(d.ai_text).to.be.a(\"boolean\"); if (!d.ai_text) d.items.forEach((i, k) => { pm.expect(i.title).to.eql(\"Bagian \" + (k + 1) + \" dari \" + d.items.length); pm.expect(i.description).to.eql(\"\"); }); });",
+       "pm.test(\"sisa kuota: 10 bila teks cadangan, 9 bila teks AI\", () => pm.expect(d.remaining_today).to.eql(d.ai_text ? 9 : 10));",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "06 Judul kosong (a1)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA1}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"422\", () => pm.response.to.have.status(422));",
+       "const e = pm.response.json().error;",
+       "pm.test(\"kode galat validation_failed\", () => pm.expect(e.code).to.eql(\"validation_failed\"));",
+       "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+       "pm.test(\"kesalahan ada di kolom title\", () => pm.expect(pm.response.json().errors).to.have.property(\"title\"));",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "07 Tenggat sudah lewat (a1)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA1}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dPast5}}\",\n  \"deadline\": \"{{dPast3}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"422\", () => pm.response.to.have.status(422));",
+       "const e = pm.response.json().error;",
+       "pm.test(\"kode galat validation_failed\", () => pm.expect(e.code).to.eql(\"validation_failed\"));",
+       "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+       "pm.test(\"kesalahan ada di kolom deadline\", () => pm.expect(pm.response.json().errors).to.have.property(\"deadline\"));",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "08 Rentang 41 hari melebihi 31 (a2)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA2}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP41}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"422\", () => pm.response.to.have.status(422));",
+       "const e = pm.response.json().error;",
+       "pm.test(\"kode galat validation_failed\", () => pm.expect(e.code).to.eql(\"validation_failed\"));",
+       "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+       "pm.test(\"kesalahan di deadline menyebut batas 31\", () => pm.expect(pm.response.json().errors.deadline).to.match(/31/));",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "09 Semua hari dilewati (a2)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA2}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP1}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    1,\n    2,\n    3,\n    4,\n    5,\n    6,\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"422\", () => pm.response.to.have.status(422));",
+       "const e = pm.response.json().error;",
+       "pm.test(\"kode galat validation_failed\", () => pm.expect(e.code).to.eql(\"validation_failed\"));",
+       "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+       "pm.test(\"kesalahan ada di kolom skip_weekdays\", () => pm.expect(pm.response.json().errors).to.have.property(\"skip_weekdays\"));",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "10 Nomor hari tidak valid (a2)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA2}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    8\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"422\", () => pm.response.to.have.status(422));",
+       "const e = pm.response.json().error;",
+       "pm.test(\"kode galat validation_failed\", () => pm.expect(e.code).to.eql(\"validation_failed\"));",
+       "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+       "pm.test(\"kesalahan ada di skip_weekdays.0\", () => pm.expect(pm.response.json().errors).to.have.property(\"skip_weekdays.0\"));",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "11 Kategori milik pengguna lain (a3)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA3}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": \"{{categoryB}}\",\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"422\", () => pm.response.to.have.status(422));",
+       "const e = pm.response.json().error;",
+       "pm.test(\"kode galat validation_failed\", () => pm.expect(e.code).to.eql(\"validation_failed\"));",
+       "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+       "pm.test(\"kesalahan ada di kolom category_id\", () => pm.expect(pm.response.json().errors).to.have.property(\"category_id\"));",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "12 Kategori milik sendiri (a3)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA3}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": \"{{categoryA3}}\",\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"200\", () => pm.response.to.have.status(200));",
+       "pm.test(\"ada data pembagian\", () => pm.expect(pm.response.json().data.items.length).to.be.above(0));",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "13 Mulai di masa lalu dipotong ke hari ini (a3)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA3}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dPast5}}\",\n  \"deadline\": \"{{dP3}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"200\", () => pm.response.to.have.status(200));",
+       "const d = pm.response.json().data;",
+       "pm.test(\"tidak ada item pada tanggal yang sudah lewat\", () => d.items.forEach(i => pm.expect(i.date >= pm.collectionVariables.get(\"dToday\")).to.be.true));",
+       "pm.test(\"porsi tetap berjumlah 100\", () => pm.expect(d.items.reduce((s, i) => s + i.portion_percent, 0)).to.eql(100));",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "14a Batas per menit: permintaan 1 (a4)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA4}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"200 (di bawah batas per menit)\", () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "14b Batas per menit: permintaan 2 (a4)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA4}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"200 (di bawah batas per menit)\", () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "14c Batas per menit: permintaan 3 (a4)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA4}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"200 (di bawah batas per menit)\", () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "14d Batas per menit: permintaan 4 ditolak (a4)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA4}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"429\", () => pm.response.to.have.status(429));",
+       "const e = pm.response.json().error;",
+       "pm.test(\"kode galat busy\", () => pm.expect(e.code).to.eql(\"busy\"));",
+       "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+       "pm.test(\"header Retry-After berupa detik positif\", () => pm.expect(Number(pm.response.headers.get(\"Retry-After\"))).to.be.within(1, 60));",
+       "pm.test(\"pesan menyebut detik\", () => pm.expect(pm.response.json().error.message).to.match(/detik/));",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "15 Kuota harian habis (q)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenQ}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"429\", () => pm.response.to.have.status(429));",
+       "const e = pm.response.json().error;",
+       "pm.test(\"kode galat daily_limit\", () => pm.expect(e.code).to.eql(\"daily_limit\"));",
+       "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+       "pm.test(\"header Retry-After berupa detik sampai tengah malam WIB\", () => pm.expect(Number(pm.response.headers.get(\"Retry-After\"))).to.be.within(1, 86400));",
+       "pm.test(\"pesan menyebut jatah 10 kali\", () => pm.expect(pm.response.json().error.message).to.match(/10/));",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "16 Catatan cadangan tidak mengurangi kuota (f)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenF}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"200 walau ada 10 catatan cadangan hari ini\", () => pm.response.to.have.status(200));",
+       "pm.test(\"sisa kuota masih penuh bila teks cadangan, sisa 9 bila AI\", () => { const d = pm.response.json().data; pm.expect(d.remaining_today).to.eql(d.ai_text ? 9 : 10); });",
+       "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

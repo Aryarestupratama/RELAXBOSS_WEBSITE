@@ -163,6 +163,10 @@ return [
         'split_note_max_chars' => 500,
         'split_per_day' => 10,
         'split_per_minute' => 3,
+        // Waktu per hari pada formulir Bagi dengan AI: 1 sampai segini menit (sama dengan batas estimasi tugas, Schema ENT-P03).
+        'split_minutes_max' => 1440,
+        // Jam awal hari bawaan (kolom `relaxplan_settings.day_start_hour`, rentang 0..6) bila pengguna belum punya baris pengaturan.
+        'default_day_start_hour' => 4,
         'sync' => [
             // API-P002: batas per permintaan dan batas per menit per pengguna (limiter `relaxplan-sync`).
             'max_mutations' => 100,
@@ -233,6 +237,8 @@ return [
             // Keluaran bisa sampai `split_max_days` bagian, jadi batas token lebih besar dari fitur lain.
             'todo' => [
                 'prompt' => 'todo-split.system.md',
+                // Keluaran terstruktur (json_schema) untuk judul dan deskripsi per hari. Matikan lewat .env bila Groq menolaknya.
+                'structured_output' => filter_var(env('AI_TODO_STRUCTURED_OUTPUT', true), FILTER_VALIDATE_BOOL),
                 'model' => env('GROQ_MODEL_PRIMARY', 'openai/gpt-oss-120b'),
                 'fallback_model' => env('GROQ_MODEL_FALLBACK', 'openai/gpt-oss-20b'),
                 'max_completion_tokens' => (int) env('AI_TODO_MAX_OUTPUT_TOKENS', 1600),
