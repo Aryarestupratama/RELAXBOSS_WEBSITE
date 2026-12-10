@@ -1,5 +1,5 @@
 # RelaxBoss - Architecture
-Version: 1.82 | Status: Draft | Last updated: 2026-12-09
+Version: 1.83 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD v1.7, Schema v1.12 | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Inference]` kesimpulan, `[Assumption]` asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -93,7 +93,7 @@ resources/
   css/motion.css                                       # pendamping gerak halaman Publik (diimpor app.css)
   js/{app.tsx, public.ts, Pages/{Auth,App,Admin}, Components/{ui,shared}, Layouts, lib, types}   # public.ts: gerak halaman Publik (paket motion)
   views/{layouts/public.blade.php, layouts/partials/head-icons.blade.php, public/, emails/, errors/}   # head-icons: ikon, manifest, theme-color; dipakai layout Publik dan app.blade.php
-  prompts/{relaxmate,assessment-recommendation}.system.md   # satu prompt per fitur AI; isi milik founder (bagian 6.5)
+  prompts/{relaxmate,assessment-recommendation,todo-split}.system.md   # satu prompt per fitur AI; isi milik founder (bagian 6.5)
   crisis/keywords.id.php                               # daftar pemicu krisis
   crisis/cases.json                                    # daftar kasus uji krisis (diperiksa manual, RULE-047)
 public/{favicon.ico, manifest.webmanifest}                # identitas tab dan web app (TASK-049)
@@ -174,7 +174,7 @@ Semua panggilan Groq lewat `ChatCompletionClient` (RULE-030), yang memanggil `Gr
 
 | Bagian | Keputusan |
 |---|---|
-| Pool | `chat` dan `assessment`; masing-masing daftar key dipisah koma di `.env` (`GROQ_KEYS_CHAT`, `GROQ_KEYS_ASSESSMENT`). Semua akun milik founder |
+| Pool | `chat`, `assessment`, dan `todo` (Relaxplan, TASK-P014, ADR-P14); masing-masing daftar key dipisah koma di `.env` (`GROQ_KEYS_CHAT`, `GROQ_KEYS_ASSESSMENT`, `GROQ_KEYS_TODO`). Semua akun milik founder |
 | Pemilihan | Round-robin; lewati key yang sedang cooldown. Penghitung di cache `database` (`groq:index:{feature}`) |
 | Cooldown 429 | Per `fitur:model:indeks key`, lamanya dari header `retry-after` (cadangan 60 detik). Satu key bisa cooldown di model A tetapi dipakai di model B |
 | Semua key cooldown | **Tidak** me-reset cooldown atau memaksa key pertama. Beralih ke model cadangan; bila semuanya terbatas, respons statis (Asesmen: `static_recommendation`; chat: pesan "sedang sibuk") |
@@ -372,6 +372,8 @@ Variabel `.env` utama: `APP_ENV`, `APP_DEBUG`, `APP_KEY`, `APP_URL`, `APP_TIMEZO
 
 `config/relaxboss.php`: `admin_seed` (`email` dan `password` dari `ADMIN_SEED_EMAIL` dan `ADMIN_SEED_PASSWORD`; seeder membaca lewat config, bukan `env()`, agar aman dari `config:cache`), `timezone` (`Asia/Jakarta`), `ai_consent_version` (1), `ai_training_consent_version` (1), `limits` (`chat_per_day` 20, `chat_per_minute` 5, `message_max_chars` 2000, `context_max_messages` 10, `context_max_chars` 9000, `mood_per_day` 5, `mood_note_max_chars` 1500, `mood_journal_per_page` 10, `mood_per_minute` 10 `[Assumption]`, `assessment_ai_per_day` 5, `pfa_answer_max_chars` 1000 `[Assumption]`, `history_per_page` 15, `articles_search_max_chars`, `articles_search_max_terms`), `notifications` (`default_mood_hour`, `mood_hour_min`, `mood_hour_max`, `assessment_idle_days`, `article_recent_days`, `max_visible`), `auth` (`password_min_length` 8, `verification_expire_minutes` 60, `register_per_minute` 5, `resend_per_hour` 3, `resend_window_seconds` 3600, `login_per_minute` 5, `login_window_seconds` 60, `reset_expire_minutes` 60), `ai.features` (per fitur `chat` dan `assessment`: berkas prompt, model, `max_completion_tokens`, `reasoning_effort`, timeout), `backup` (`retention_days` 14, `path` `app/private/backups`, `max_age_hours` 26, `timeout_seconds` 300, `mysqldump_path` dan `mysqldump_extra` dari `BACKUP_MYSQLDUMP_PATH` dan `BACKUP_MYSQLDUMP_EXTRA`), `crisis_contacts` (Healing119.id sejak TASK-030; verifikasi dengan menelepon sebelum go-live), `umb` (kosong sampai OQ-2 terjawab), `exporters`.
 
+**Relaxplan AI (TASK-P014) `[Unverified: sintaks dan config dicek di sandbox; belum dijalankan di Laravel oleh founder]`:** `AiFeature::Todo` (`'todo'`); `ai.keys.todo` dari `GROQ_KEYS_TODO`; `ai.features.todo` (prompt `todo-split.system.md`, model dan cadangan sama dengan fitur lain, `max_completion_tokens` dari `AI_TODO_MAX_OUTPUT_TOKENS` bawaan 1600 karena keluaran sampai 31 bagian, `reasoning_effort` low, timeout `GROQ_TIMEOUT_SECONDS`). Berkas prompt `todo-split.system.md` adalah `[PLACEHOLDER]` sampai founder mengisinya (RULE-036): `relaxboss:preflight` menandai `prompt_todo` merah (blocking) dan `ai_keys_todo` kuning (tidak blocking) sampai itu; gerbang boot `isSafeToServe()` hanya memeriksa `bootChecks()`, jadi situs tetap melayani. `ProductionReadiness` dan `AdminStatsService` ikut mencakup fitur baru lewat `AiFeature::cases()` (label statistik "Relaxplan (Bagi tugas)"). `ai_usage_daily.feature` (varchar 20) menampung `todo` tanpa migration. Blok `relaxplan` bertambah `split_note_max_chars` (500), `split_per_day` (10), `split_per_minute` (3) yang dipakai TASK-P013. `GET /api/v1/config` mengirim `limits.relaxplan` (`title_max_chars`, `description_max_chars`, `subtasks_max`, `split_max_days`, `split_note_max_chars`, `split_per_day`) ke semua klien; batas Fase 3 (catatan, lampiran) belum dikirim.
+
 Bentuk `crisis_contacts` `[Assumption]`: daftar `['name' => string, 'phone' => ?string, 'url' => ?string, 'note' => ?string, 'dummy' => bool]`; `url` hanya dirender bila diawali `https://`. `umb` adalah satu kalimat final yang sudah dikonfirmasi tertulis; bila kosong, bagian UMB tidak dirender (RULE-049).
 
 Versi minimum aplikasi mobile (API-M007 `GET /api/v1/config`, TASK-P017) disimpan per aplikasi di `relaxboss.mobile.apps.<app>.min_app_version` dan dipilih menurut header `X-App-Id`: `MOBILE_MIN_APP_VERSION` untuk RelaxMate (juga bila header kosong atau tak dikenal) dan `RELAXPLAN_MIN_APP_VERSION` untuk Relaxplan; bawaan `0.0.0`.
@@ -543,6 +545,7 @@ Pertanyaan tingkat produk (OQ-1 sampai OQ-10) ada di PRD.
 
 | Versi | Tanggal | Ringkasan |
 |---|---|---|
+| 1.83 | 2026-12-10 | TASK-P014 (Relaxplan): `AiFeature::Todo`, pool `GROQ_KEYS_TODO`, `ai.features.todo`, berkas prompt placeholder, `limits.relaxplan` di `GET /config`, label statistik admin. |
 | 1.82 | 2026-12-09 | TASK-P017 (Relaxplan): `min_app_version` di `GET /api/v1/config` dipilih per aplikasi lewat `X-App-Id` (bagian 10). |
 | 1.81 | 2026-12-08 | TASK-P016 (Relaxplan): perintah `relaxplan:prune-tombstones` (`App\Console\Commands\PruneRelaxplanTombstones`, logika di `App\Actions\Relaxplan\PruneSyncData`) dijadwalkan harian 03:30 WIB di `routes/console.php`; `config/relaxboss.php` blok `relaxplan.sync` mendapat `mutation_days` (30). `DeleteUserAccount` tidak berubah perilaku (cascade FK sudah mencakup `relaxplan_*`); hanya docblock. |
 | 1.80 | 2026-11-27 | TASK-057: ekspor Excel dari Admin (bagian 9). Revisi TASK-056: efek mengetik tidak lagi reset di tiap render (`useTypewriter` memakai kunci isi, `Result` memoize `texts`). |

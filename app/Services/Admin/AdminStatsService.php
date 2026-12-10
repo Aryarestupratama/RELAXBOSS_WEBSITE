@@ -33,6 +33,7 @@ final class AdminStatsService
     private const AI_FEATURE_LABELS = [
         'chat' => 'RelaxMate',
         'assessment' => 'Rekomendasi Asesmen',
+        'todo' => 'Relaxplan (Bagi tugas)',
     ];
 
     /**

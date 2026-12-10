@@ -158,6 +158,11 @@ return [
         'description_max_chars' => 2000,
         'subtasks_max' => 20,
         'split_max_days' => 31,
+        // API-P003 (TASK-P013 memakainya; TASK-P014 hanya menyediakan angkanya). Kuota harian dihitung per permintaan
+        // pembagian, terpisah dari kuota chat (OQ-P3); batas per menit dipakai limiter `relaxplan-split`.
+        'split_note_max_chars' => 500,
+        'split_per_day' => 10,
+        'split_per_minute' => 3,
         'sync' => [
             // API-P002: batas per permintaan dan batas per menit per pengguna (limiter `relaxplan-sync`).
             'max_mutations' => 100,
@@ -193,6 +198,8 @@ return [
         'keys' => [
             'chat' => array_values(array_filter(array_map('trim', explode(',', (string) env('GROQ_KEYS_CHAT', ''))))),
             'assessment' => array_values(array_filter(array_map('trim', explode(',', (string) env('GROQ_KEYS_ASSESSMENT', ''))))),
+            // Relaxplan (pembagian tugas). Pool sendiri agar kuota satu produk tidak menghabiskan produk lain (ADR-P14).
+            'todo' => array_values(array_filter(array_map('trim', explode(',', (string) env('GROQ_KEYS_TODO', ''))))),
         ],
 
         // Model yang mendukung `strict: true` pada json_schema (constrained decoding). Model lain: best-effort.
@@ -219,6 +226,16 @@ return [
                 'model' => env('GROQ_MODEL_PRIMARY', 'openai/gpt-oss-120b'),
                 'fallback_model' => env('GROQ_MODEL_FALLBACK', 'openai/gpt-oss-20b'),
                 'max_completion_tokens' => (int) env('AI_MAX_OUTPUT_TOKENS', 800),
+                'reasoning_effort' => 'low',
+                'timeout' => (int) env('GROQ_TIMEOUT_SECONDS', 20),
+            ],
+            // Relaxplan: AI hanya menulis judul dan deskripsi per hari; porsi dihitung server (ADR-P04, ADR-P17).
+            // Keluaran bisa sampai `split_max_days` bagian, jadi batas token lebih besar dari fitur lain.
+            'todo' => [
+                'prompt' => 'todo-split.system.md',
+                'model' => env('GROQ_MODEL_PRIMARY', 'openai/gpt-oss-120b'),
+                'fallback_model' => env('GROQ_MODEL_FALLBACK', 'openai/gpt-oss-20b'),
+                'max_completion_tokens' => (int) env('AI_TODO_MAX_OUTPUT_TOKENS', 1600),
                 'reasoning_effort' => 'low',
                 'timeout' => (int) env('GROQ_TIMEOUT_SECONDS', 20),
             ],

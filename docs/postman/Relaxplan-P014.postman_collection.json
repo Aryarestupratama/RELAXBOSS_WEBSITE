@@ -1,0 +1,128 @@
+{
+  "info": {
+    "name": "Relaxplan Backend - TASK-P014",
+    "description": "Uji manual blok limits.relaxplan di GET /api/v1/config (TASK-P014). Nilai yang diharapkan adalah bawaan config/relaxboss.php; bila kamu mengubah angka di config, sesuaikan tes 'nilai bawaan'. Setelah mengganti config jalankan php artisan config:clear. Pemeriksaan sisi AI (enum, pool key, prompt, preflight) ada di docs/postman/p014-check.php (tinker).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api/v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Tanpa X-App-Id",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/config",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const d = pm.response.json().data;",
+              "pm.test(\"kunci lama tetap ada\", () => pm.expect(d).to.include.all.keys(\"min_app_version\", \"crisis_contacts_version\", \"features\", \"limits\"));",
+              "pm.test(\"mood_note_max_chars tetap angka\", () => pm.expect(d.limits.mood_note_max_chars).to.be.a(\"number\"));",
+              "const r = d.limits.relaxplan;",
+              "pm.test(\"limits.relaxplan memuat enam batas Fase 1\", () => pm.expect(r).to.have.all.keys(\"title_max_chars\", \"description_max_chars\", \"subtasks_max\", \"split_max_days\", \"split_note_max_chars\", \"split_per_day\"));",
+              "pm.test(\"semua batas berupa bilangan bulat positif\", () => Object.values(r).forEach(v => pm.expect(v).to.be.a(\"number\").and.to.be.above(0)));",
+              "pm.test(\"nilai bawaan sesuai config\", () => pm.expect(r).to.eql({title_max_chars: 120, description_max_chars: 2000, subtasks_max: 20, split_max_days: 31, split_note_max_chars: 500, split_per_day: 10}));",
+              "pm.test(\"tidak ada rahasia atau kunci AI di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 X-App-Id relaxplan",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          }
+        ],
+        "url": "{{baseUrl}}/config",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const d = pm.response.json().data;",
+              "pm.test(\"kunci lama tetap ada\", () => pm.expect(d).to.include.all.keys(\"min_app_version\", \"crisis_contacts_version\", \"features\", \"limits\"));",
+              "pm.test(\"mood_note_max_chars tetap angka\", () => pm.expect(d.limits.mood_note_max_chars).to.be.a(\"number\"));",
+              "const r = d.limits.relaxplan;",
+              "pm.test(\"limits.relaxplan memuat enam batas Fase 1\", () => pm.expect(r).to.have.all.keys(\"title_max_chars\", \"description_max_chars\", \"subtasks_max\", \"split_max_days\", \"split_note_max_chars\", \"split_per_day\"));",
+              "pm.test(\"semua batas berupa bilangan bulat positif\", () => Object.values(r).forEach(v => pm.expect(v).to.be.a(\"number\").and.to.be.above(0)));",
+              "pm.test(\"nilai bawaan sesuai config\", () => pm.expect(r).to.eql({title_max_chars: 120, description_max_chars: 2000, subtasks_max: 20, split_max_days: 31, split_note_max_chars: 500, split_per_day: 10}));",
+              "pm.test(\"tidak ada rahasia atau kunci AI di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 X-App-Id relaxmate (regresi)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxmate"
+          }
+        ],
+        "url": "{{baseUrl}}/config",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const d = pm.response.json().data;",
+              "pm.test(\"kunci lama tetap ada\", () => pm.expect(d).to.include.all.keys(\"min_app_version\", \"crisis_contacts_version\", \"features\", \"limits\"));",
+              "pm.test(\"mood_note_max_chars tetap angka\", () => pm.expect(d.limits.mood_note_max_chars).to.be.a(\"number\"));",
+              "const r = d.limits.relaxplan;",
+              "pm.test(\"limits.relaxplan memuat enam batas Fase 1\", () => pm.expect(r).to.have.all.keys(\"title_max_chars\", \"description_max_chars\", \"subtasks_max\", \"split_max_days\", \"split_note_max_chars\", \"split_per_day\"));",
+              "pm.test(\"semua batas berupa bilangan bulat positif\", () => Object.values(r).forEach(v => pm.expect(v).to.be.a(\"number\").and.to.be.above(0)));",
+              "pm.test(\"nilai bawaan sesuai config\", () => pm.expect(r).to.eql({title_max_chars: 120, description_max_chars: 2000, subtasks_max: 20, split_max_days: 31, split_note_max_chars: 500, split_per_day: 10}));",
+              "pm.test(\"tidak ada rahasia atau kunci AI di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

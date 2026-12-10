@@ -30,6 +30,16 @@ final class ConfigController extends Controller
             // Batas yang ikut menentukan isian di klien (TASK-055): klien tidak menggandakan angkanya (RULE-M026).
             'limits' => [
                 'mood_note_max_chars' => (int) config('relaxboss.limits.mood_note_max_chars'),
+                // Relaxplan (TASK-P014). Dikirim ke semua klien (publik, hanya angka); klien memakai nilai ini dan
+                // menyimpan konstanta sendiri hanya sebagai cadangan (RULE-P026).
+                'relaxplan' => [
+                    'title_max_chars' => (int) config('relaxboss.relaxplan.title_max_chars'),
+                    'description_max_chars' => (int) config('relaxboss.relaxplan.description_max_chars'),
+                    'subtasks_max' => (int) config('relaxboss.relaxplan.subtasks_max'),
+                    'split_max_days' => (int) config('relaxboss.relaxplan.split_max_days'),
+                    'split_note_max_chars' => (int) config('relaxboss.relaxplan.split_note_max_chars'),
+                    'split_per_day' => (int) config('relaxboss.relaxplan.split_per_day'),
+                ],
             ],
         ]]);
     }
