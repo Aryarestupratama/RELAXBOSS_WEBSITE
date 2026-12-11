@@ -75,7 +75,7 @@ try {
     $p013check('rute: api.v1.relaxplan.split ada', $route !== null);
     $p013check('rute: POST api/v1/relaxplan/split', $route !== null && $route->uri() === 'api/v1/relaxplan/split' && in_array('POST', $route->methods(), true));
     $middleware = $route?->gatherMiddleware() ?? [];
-    foreach (['ability:relaxplan', 'api.verified', 'ai.consent', 'throttle:relaxplan-split'] as $m) {
+    foreach (['ability:relaxplan', 'api.verified', 'relaxplan.consent', 'throttle:relaxplan-split'] as $m) {
         $p013check("rute: middleware {$m}", in_array($m, $middleware, true));
     }
     $p013check('limiter: relaxplan-split terdaftar', RateLimiter::limiter('relaxplan-split') !== null);

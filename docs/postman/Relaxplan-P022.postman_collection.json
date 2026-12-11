@@ -1,0 +1,701 @@
+{
+  "info": {
+    "name": "Relaxplan Backend - TASK-P022",
+    "description": "Uji consent AI Relaxplan (API-P010: GET dan POST /api/v1/relaxplan/consent) dan gerbang consent di POST /relaxplan/split (ADR-P16). Jalankan docs/postman/p022-seed.php di tinker, salin token ke Variables, lalu Run koleksi berurutan tanpa jeda. Tanggal dihitung otomatis. Akun r punya consent RelaxMate lengkap tetapi TIDAK consent Relaxplan: harus tetap ditolak. Selama prompt `todo` masih placeholder, ai_text bernilai false dan semua tes tetap hijau. Seed membuat ulang akun, jadi koleksi dapat dijalankan ulang setelah seed dijalankan ulang (tunggu 1 menit karena batas per menit split).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const add = n => { const d = new Date(); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };",
+          "pm.collectionVariables.set('dP1', add(1));",
+          "pm.collectionVariables.set('dP7', add(7));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api/v1"
+    },
+    {
+      "key": "tokenA",
+      "value": ""
+    },
+    {
+      "key": "tokenR",
+      "value": ""
+    },
+    {
+      "key": "tokenRm",
+      "value": ""
+    },
+    {
+      "key": "tokenC",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 GET consent tanpa token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          }
+        ],
+        "url": "{{baseUrl}}/relaxplan/consent",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"401\", () => pm.response.to.have.status(401));",
+              "const e = pm.response.json().error;",
+              "pm.test(\"kode galat unauthenticated\", () => pm.expect(e.code).to.eql(\"unauthenticated\"));",
+              "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+              "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 GET consent dengan token RelaxMate (kemampuan salah)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenRm}}"
+          }
+        ],
+        "url": "{{baseUrl}}/relaxplan/consent",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"403\", () => pm.response.to.have.status(403));",
+              "const e = pm.response.json().error;",
+              "pm.test(\"kode galat forbidden\", () => pm.expect(e.code).to.eql(\"forbidden\"));",
+              "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+              "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 GET consent, email belum terverifikasi",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenC}}"
+          }
+        ],
+        "url": "{{baseUrl}}/relaxplan/consent",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"403\", () => pm.response.to.have.status(403));",
+              "const e = pm.response.json().error;",
+              "pm.test(\"kode galat unverified\", () => pm.expect(e.code).to.eql(\"unverified\"));",
+              "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+              "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 GET consent (a, belum setuju): teks, versi, status; tanpa pilihan pelatihan",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/relaxplan/consent",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const d = pm.response.json().data;",
+              "pm.test(\"bentuk: ai dan state saja (tanpa training)\", () => pm.expect(d).to.have.all.keys(\"ai\", \"state\"));",
+              "pm.test(\"ai: title, text, version\", () => { pm.expect(d.ai).to.have.all.keys(\"title\", \"text\", \"version\"); pm.expect(d.ai.title).to.be.a(\"string\").and.not.empty; pm.expect(d.ai.text).to.be.a(\"string\").and.not.empty; pm.expect(d.ai.version).to.be.a(\"number\").and.to.be.at.least(1); });",
+              "pm.test(\"teks menyebut penyedia AI pihak ketiga, tidak menyebut RelaxMate\", () => { pm.expect(d.ai.text).to.include(\"pihak ketiga\"); pm.expect(d.ai.text + d.ai.title).to.not.match(/RelaxMate/i); });",
+              "pm.test(\"state: belum setuju\", () => { pm.expect(d.state).to.have.all.keys(\"granted\", \"accepted_version\", \"required_version\"); pm.expect(d.state.granted).to.eql(false); pm.expect(d.state.accepted_version).to.eql(null); pm.expect(d.state.required_version).to.eql(d.ai.version); });",
+              "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Split sebelum setuju (a): 403 consent_required",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/relaxplan/split",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"403\", () => pm.response.to.have.status(403));",
+              "const e = pm.response.json().error;",
+              "pm.test(\"kode galat consent_required\", () => pm.expect(e.code).to.eql(\"consent_required\"));",
+              "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+              "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Split dengan consent RelaxMate saja (r): tetap 403 consent_required (ADR-P16)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenR}}"
+          }
+        ],
+        "url": "{{baseUrl}}/relaxplan/split",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"403\", () => pm.response.to.have.status(403));",
+              "const e = pm.response.json().error;",
+              "pm.test(\"kode galat consent_required\", () => pm.expect(e.code).to.eql(\"consent_required\"));",
+              "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+              "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 POST consent dengan token RelaxMate (kemampuan salah)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenRm}}"
+          }
+        ],
+        "url": "{{baseUrl}}/relaxplan/consent",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"403\", () => pm.response.to.have.status(403));",
+              "const e = pm.response.json().error;",
+              "pm.test(\"kode galat forbidden\", () => pm.expect(e.code).to.eql(\"forbidden\"));",
+              "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+              "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 POST consent, email belum terverifikasi",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenC}}"
+          }
+        ],
+        "url": "{{baseUrl}}/relaxplan/consent",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"403\", () => pm.response.to.have.status(403));",
+              "const e = pm.response.json().error;",
+              "pm.test(\"kode galat unverified\", () => pm.expect(e.code).to.eql(\"unverified\"));",
+              "pm.test(\"ada pesan yang aman ditampilkan\", () => pm.expect(e.message).to.be.a(\"string\").and.not.empty);",
+              "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 POST consent (a): setuju",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/relaxplan/consent",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const c = pm.response.json().data.consent;",
+              "pm.test(\"granted true, versi diterima sama dengan versi wajib\", () => { pm.expect(c.granted).to.eql(true); pm.expect(c.accepted_version).to.be.a(\"number\"); pm.expect(c.accepted_version).to.eql(c.required_version); });",
+              "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 POST consent lagi (a): idempoten",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/relaxplan/consent",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const c = pm.response.json().data.consent;",
+              "pm.test(\"tetap granted true dengan versi sama\", () => { pm.expect(c.granted).to.eql(true); pm.expect(c.accepted_version).to.eql(c.required_version); });",
+              "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 GET consent (a): status berubah",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/relaxplan/consent",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const s = pm.response.json().data.state;",
+              "pm.test(\"granted true\", () => { pm.expect(s.granted).to.eql(true); pm.expect(s.accepted_version).to.eql(s.required_version); });",
+              "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Split setelah setuju (a): lolos gerbang consent",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/relaxplan/split",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP7}}\",\n  \"minutes_per_day\": 120,\n  \"skip_weekdays\": [\n    7\n  ],\n  \"note\": \"butuh data dan 3 grafik\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const d = pm.response.json().data;",
+              "pm.test(\"hasil pembagian ada (6 hari, Minggu dilewati)\", () => { pm.expect(d.method).to.eql(\"even_spread\"); pm.expect(d.items.length).to.eql(6); pm.expect(d.items.map(i => i.portion_percent).reduce((s, x) => s + x, 0)).to.eql(100); });",
+              "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Regresi RelaxMate: GET /consent (a) tidak berubah oleh consent Relaxplan",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/consent",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const s = pm.response.json().data.state;",
+              "pm.test(\"consent RelaxMate milik a tetap belum diberikan\", () => { pm.expect(s.ai.granted).to.eql(false); pm.expect(s.complete).to.eql(false); });",
+              "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Regresi RelaxMate: GET /consent (r) tetap lengkap",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-App-Id",
+            "value": "relaxplan"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenR}}"
+          }
+        ],
+        "url": "{{baseUrl}}/consent",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "const s = pm.response.json().data.state;",
+              "pm.test(\"consent RelaxMate milik r tetap lengkap\", () => { pm.expect(s.ai.granted).to.eql(true); pm.expect(s.complete).to.eql(true); });",
+              "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

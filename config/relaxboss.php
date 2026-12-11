@@ -18,6 +18,9 @@ return [
     'timezone' => 'Asia/Jakarta',
     'ai_consent_version' => 1,
     'ai_training_consent_version' => 1,
+    // Consent AI Relaxplan (ADR-P16, TASK-P022): versi dan teks sendiri, terpisah dari RelaxMate.
+    // Mengubah teks `relaxplan_consent` berarti menaikkan versi ini (RULE-049).
+    'relaxplan_ai_consent_version' => 1,
 
     // Teks consent: sumber tunggal untuk web (prop bersama `consent.texts`) dan API mobile (`GET /consent`, OQ-MA8).
     // Mengubah teks berarti menaikkan versi di atas (RULE-049). Bank teks Design: "Consent AI" dan "Persetujuan pelatihan".
@@ -26,6 +29,13 @@ return [
         'ai_text' => 'RelaxMate adalah teman bicara berbasis AI, bukan psikolog atau layanan medis. Pesanmu dan jurusanmu (bila kamu isi) dikirim ke penyedia AI pihak ketiga untuk dibalas, tanpa nama, email, atau kampusmu. Pengelola RelaxBoss dapat meninjau isi percakapan tanpa identitasmu untuk menjaga kualitas dan keselamatan. Jangan bagikan data yang sangat pribadi seperti alamat atau nomor identitas. Dengan melanjutkan, kamu menyetujui hal ini.',
         'training_question' => 'Bolehkah percakapan dan hasil asesmenmu dipakai untuk melatih model AI di masa depan?',
         'training_text' => 'Datanya diekspor tanpa nama, email, jurusan, dan kampus, dan termasuk percakapan yang menyentuh topik sensitif seperti menyakiti diri. Pilihanmu tidak memengaruhi akses ke fitur apa pun dan bisa kamu ubah kapan saja di pengaturan akun. Data yang sudah diekspor tidak bisa ditarik kembali.',
+    ],
+
+    // Teks consent Bagi dengan AI (Relaxplan, FR-P002). Hanya yang benar: apa yang dikirim, ke siapa, dan apa yang
+    // tidak dilakukan (RULE-P049, RULE-P082, RULE-P083). Tanpa nama metode atau klaim ilmiah (RULE-P084).
+    'relaxplan_consent' => [
+        'title' => 'Sebelum memakai Bagi dengan AI',
+        'text' => 'Bagi dengan AI membantu menyusun judul dan deskripsi tiap bagian tugasmu. Untuk itu, nama tugas, kategori, tanggal mulai dan tenggat, waktu per hari, hari yang kamu lewati, dan catatan yang kamu isi di formulir dikirim ke penyedia AI pihak ketiga. Yang dikirim hanya isian formulir itu: tanpa namamu, emailmu, atau tugas dan catatanmu yang lain. Pembagian porsi per hari dihitung oleh server tanpa AI. Server tidak menyimpan isi permintaan maupun jawaban AI, dan hasilnya tidak diterapkan sebelum kamu menekan Terapkan. Jangan menulis data yang sangat pribadi di nama tugas atau catatan. Saran AI bukan layanan medis. Tugas dan pengingatmu tetap bisa dipakai tanpa fitur ini. Dengan melanjutkan, kamu menyetujui hal ini.',
     ],
 
     'limits' => [

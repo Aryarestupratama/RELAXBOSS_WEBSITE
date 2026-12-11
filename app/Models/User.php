@@ -57,6 +57,8 @@ class User extends Authenticatable implements MustVerifyEmail
             'ai_training_consent_choice' => TrainingConsentChoice::class,
             'ai_training_consent_at' => 'datetime',
             'ai_training_consent_version' => 'integer',
+            'relaxplan_ai_consent_at' => 'datetime',
+            'relaxplan_ai_consent_version' => 'integer',
         ];
     }
 
@@ -112,6 +114,13 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasCompletedAiConsent(): bool
     {
         return $this->hasAiConsent() && $this->hasTrainingChoice();
+    }
+
+    /** Consent AI Relaxplan versi terbaru sudah disetujui (FR-P002, ADR-P16). Terpisah dari consent RelaxMate. */
+    public function hasRelaxplanAiConsent(): bool
+    {
+        return $this->relaxplan_ai_consent_at !== null
+            && (int) $this->relaxplan_ai_consent_version >= (int) config('relaxboss.relaxplan_ai_consent_version');
     }
 
     public function isAdmin(): bool

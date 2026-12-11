@@ -8,17 +8,15 @@
 //
 // Batas per menit `relaxplan-split` adalah 3 per pengguna, dan setiap permintaan (juga yang ditolak 422) dihitung.
 // Karena itu koleksi memakai akun terpisah supaya tidak saling membatasi:
-//   a1, a2, a3 : akun terverifikasi dengan consent AI lengkap, masing-masing dipakai paling banyak tiga permintaan
+//   a1, a2, a3 : akun terverifikasi dengan consent AI Relaxplan, masing-masing dipakai paling banyak tiga permintaan
 //   a4         : akun khusus uji batas per menit (empat permintaan beruntun)
 //   q          : kuota harian sudah habis (10 catatan ai_text = true hari ini)
 //   f          : 10 catatan hari ini TANPA teks AI (cadangan); harus tetap boleh meminta
-//   b          : terverifikasi, TANPA consent AI (uji 403 consent_required)
+//   b          : terverifikasi, TANPA consent AI Relaxplan (uji 403 consent_required)
 //   c          : email belum terverifikasi (uji 403 unverified)
 // a3 punya satu kategori ("Kuliah"); b punya satu kategori ("Milik B") untuk uji kategori milik orang lain.
 
-use App\Actions\Consent\GrantAiConsent;
-use App\Actions\Consent\RecordTrainingConsent;
-use App\Enums\TrainingConsentChoice;
+use App\Actions\Relaxplan\GrantRelaxplanAiConsent;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -30,8 +28,8 @@ User::whereIn('id', $old)->delete();
 
 $consented = function (string $name): User {
     $user = User::factory()->create(['email' => "p013-{$name}@example.test"]);
-    app(GrantAiConsent::class)->handle($user);
-    app(RecordTrainingConsent::class)->handle($user, TrainingConsentChoice::Denied);
+    // TASK-P022: rute split memakai consent AI Relaxplan (ADR-P16), bukan consent RelaxMate.
+    app(GrantRelaxplanAiConsent::class)->handle($user);
 
     return $user;
 };
@@ -78,7 +76,7 @@ echo 'tokenA3 = '.$relaxplan($a3)."\n";
 echo 'tokenA4 = '.$relaxplan($a4)."\n";
 echo 'tokenQ  = '.$relaxplan($q)." (kuota habis)\n";
 echo 'tokenF  = '.$relaxplan($f)." (hanya catatan cadangan)\n";
-echo 'tokenB  = '.$relaxplan($b)." (tanpa consent AI)\n";
+echo 'tokenB  = '.$relaxplan($b)." (tanpa consent AI Relaxplan)\n";
 echo 'tokenC  = '.$relaxplan($c)." (email belum terverifikasi)\n";
 echo 'tokenRm = '.$relaxmate($a1)." (token RelaxMate milik a1)\n";
 echo 'categoryA3 = '.$categoryA3." (kategori milik a3)\n";

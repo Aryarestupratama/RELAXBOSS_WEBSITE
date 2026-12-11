@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
             'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
             'ai.consent' => \App\Http\Middleware\EnsureAiConsent::class,
+            // Consent AI Relaxplan (ADR-P16, TASK-P022): hanya untuk rute `/relaxplan/*` yang memakai AI.
+            'relaxplan.consent' => \App\Http\Middleware\EnsureRelaxplanAiConsent::class,
             // Varian API dari `verified`: 403 `unverified` dalam amplop galat seragam (TASK-M014).
             // Varian API dari `active`: mencabut token dan 403 `account_inactive` (TASK-M016).
             'api.active' => \App\Http\Middleware\EnsureApiUserIsActive::class,

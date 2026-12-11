@@ -226,7 +226,7 @@
    ]
   },
   {
-   "name": "04 Tanpa consent AI",
+   "name": "04 Tanpa consent AI Relaxplan",
    "request": {
     "method": "POST",
     "header": [

@@ -107,13 +107,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 ->middleware('throttle:relaxplan-sync')
                 ->name('sync.push');
 
+            // Consent AI Relaxplan (API-P010, TASK-P022, ADR-P16): terpisah dari consent RelaxMate, tanpa pilihan pelatihan
+            // (OQ-P13). Baca teks, versi, dan status; catat persetujuan (idempoten). Memakai `api-user` dari grup induk.
+            Route::get('consent', ApiRelaxplan\ConsentShowController::class)->name('consent.show');
+            Route::post('consent', ApiRelaxplan\ConsentStoreController::class)->name('consent.store');
+
             // Bagi dengan AI (API-P003, TASK-P013): usulan pembagian tugas per hari; tidak membuat tugas dan tidak menyimpan isi.
-            // `ai.consent` di sini memakai consent AI yang ada (RelaxMate) sebagai penahan sementara: pengguna yang hanya
-            // memakai Relaxplan belum bisa memenuhinya, jadi gagal tertutup (403 `consent_required`). TASK-P022 menggantinya
-            // dengan consent Relaxplan yang terpisah (ADR-P16, OQ-P31). Batas per menit: limiter `relaxplan-split` (kode `busy`);
-            // kuota harian dan teks cadangan ada di Action `SplitTask`.
+            // `relaxplan.consent` (TASK-P022) menahan sampai consent AI Relaxplan versi terbaru disetujui (403 `consent_required`);
+            // menggantikan penahan sementara `ai.consent` milik RelaxMate (OQ-P31). Batas per menit: limiter `relaxplan-split`
+            // (kode `busy`); kuota harian dan teks cadangan ada di Action `SplitTask`.
             Route::post('split', ApiRelaxplan\SplitController::class)
-                ->middleware(['ai.consent', 'throttle:relaxplan-split'])
+                ->middleware(['relaxplan.consent', 'throttle:relaxplan-split'])
                 ->name('split');
         });
 

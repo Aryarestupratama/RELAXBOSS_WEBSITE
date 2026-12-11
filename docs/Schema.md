@@ -1,5 +1,5 @@
 # RelaxBoss - Database Schema
-Version: 1.20 | Status: Draft | Last updated: 2026-12-10
+Version: 1.21 | Status: Draft | Last updated: 2026-12-11
 Depends on: PRD v1.5, Architecture v1.44 | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Kedalaman: **Lite**. Segmen pengguna: mahasiswa saja.
@@ -62,6 +62,8 @@ erDiagram
 | ai_training_consent_choice | varchar(10) | ya | null | `granted` / `denied`; null = belum ditanya |
 | ai_training_consent_at | timestamp | ya | null | Waktu pilihan terakhir |
 | ai_training_consent_version | smallint unsigned | ya | null | Versi teks persetujuan pelatihan |
+| relaxplan_ai_consent_at | timestamp | ya | null | Consent AI Relaxplan (TASK-P022, ADR-P16); terpisah dari `ai_consent_*` |
+| relaxplan_ai_consent_version | smallint unsigned | ya | null | Dibandingkan dengan `config('relaxboss.relaxplan_ai_consent_version')`; tanpa kolom pilihan pelatihan (OQ-P13) |
 | remember_token | varchar(100) | ya | | |
 | created_at, updated_at | timestamp | ya | | |
 
@@ -389,6 +391,7 @@ OQ-1 (sumber dan izin Instrumen asli, termasuk memeriksa perilaku pembalikan sko
 | Versi | Tanggal | Ringkasan |
 |---|---|---|
 | 1.20 | 2026-12-10 | TASK-P013: arti kolom `relaxplan_split_requests` dan cara kuota dihitung. Tanpa migration. |
+| 1.21 | 2026-12-11 | TASK-P022: migration `2026_12_11_000025` menambah `relaxplan_ai_consent_at` dan `relaxplan_ai_consent_version` (nullable) di `users`; `down()` menghapusnya. |
 | 1.19 | 2026-12-08 | TASK-P016 (Relaxplan): retensi `relaxplan_*` dan hapus akun ditulis di bagian 4 dan 5 (`relaxplan:prune-tombstones`, cascade `DELETE users`). Tanpa migration. |
 | 1.18 | 2026-12-06 | TASK-P010 Done: migration `relaxplan_*` terverifikasi (`migrate` dan `migrate:rollback` lulus di lokal). Tidak ada perubahan skema. |
 | 1.17 | 2026-12-06 | TASK-P010: tujuh tabel `relaxplan_*` (bagian 3, Tabel Relaxplan); tanpa cast `encrypted` untuk tabel ini (OQ-S1). |
