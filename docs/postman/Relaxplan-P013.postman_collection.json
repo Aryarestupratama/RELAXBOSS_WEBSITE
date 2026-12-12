@@ -1,7 +1,7 @@
 {
  "info": {
   "name": "Relaxplan Backend - TASK-P013",
-  "description": "Uji manual POST /api/v1/relaxplan/split (API-P003). Jalankan docs/postman/p013-seed.php di tinker, salin token dan ID kategori ke Variables, lalu Run koleksi tanpa jeda dan berurutan. Tanggal dihitung otomatis. Selama prompt `todo` masih placeholder dan GROQ_KEYS_TODO kosong, ai_text bernilai false (teks cadangan) dan semua tes tetap hijau; tes AI sungguhan hanya bila founder sudah mengisinya. Tunggu 1 menit sebelum menjalankan ulang (batas per menit 3 per akun).",
+  "description": "Uji manual POST /api/v1/relaxplan/split (API-P003). Jalankan docs/postman/p013-seed.php di tinker, salin token dan ID kategori ke Variables, lalu Run koleksi tanpa jeda dan berurutan. Tanggal dihitung otomatis. Prompt `todo` sudah terisi (TASK-P018): bila GROQ_KEYS_TODO terisi, ai_text bernilai true; bila kosong atau AI gagal, ai_text false (teks cadangan). Kedua hasil lolos semua tes. Tunggu 1 menit sebelum menjalankan ulang (batas per menit 3 per akun).",
   "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
  },
  "event": [
@@ -331,7 +331,7 @@
        "pm.test(\"tanggal urut naik\", () => { const t = d.items.map(i => i.date); pm.expect(t).to.eql([...t].sort()); });",
        "pm.test(\"tidak ada item pada hari Minggu\", () => d.items.forEach(i => pm.expect(new Date(i.date + \"T00:00:00Z\").getUTCDay()).to.not.eql(0)));",
        "pm.test(\"satu hari Minggu tercatat dilewati (skip_weekday)\", () => { pm.expect(d.skipped.length).to.eql(1); pm.expect(d.skipped[0].reason).to.eql(\"skip_weekday\"); pm.expect(new Date(d.skipped[0].date + \"T00:00:00Z\").getUTCDay()).to.eql(0); });",
-       "pm.test(\"ai_text boolean; bila false: judul \\\"Bagian n dari N\\\" dan deskripsi kosong (prompt masih placeholder = false)\", () => { pm.expect(d.ai_text).to.be.a(\"boolean\"); if (!d.ai_text) d.items.forEach((i, k) => { pm.expect(i.title).to.eql(\"Bagian \" + (k + 1) + \" dari \" + d.items.length); pm.expect(i.description).to.eql(\"\"); }); });",
+       "pm.test(\"ai_text boolean; bila false: judul \\\"Bagian n dari N\\\" dan deskripsi kosong (false bila kunci AI kosong atau AI gagal)\", () => { pm.expect(d.ai_text).to.be.a(\"boolean\"); if (!d.ai_text) d.items.forEach((i, k) => { pm.expect(i.title).to.eql(\"Bagian \" + (k + 1) + \" dari \" + d.items.length); pm.expect(i.description).to.eql(\"\"); }); });",
        "pm.test(\"sisa kuota: 10 bila teks cadangan, 9 bila teks AI\", () => pm.expect(d.remaining_today).to.eql(d.ai_text ? 9 : 10));",
        "pm.test(\"tidak ada rahasia, kunci, atau prompt di respons\", () => pm.expect(pm.response.text().toLowerCase()).to.not.match(/groq|api_key|gsk_|prompt/));"
       ]

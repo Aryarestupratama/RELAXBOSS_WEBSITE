@@ -1,5 +1,5 @@
 # RelaxBoss - Database Schema
-Version: 1.21 | Status: Draft | Last updated: 2026-12-11
+Version: 1.22 | Status: Draft | Last updated: 2026-12-12
 Depends on: PRD v1.5, Architecture v1.44 | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Kedalaman: **Lite**. Segmen pengguna: mahasiswa saja.
@@ -287,7 +287,7 @@ Tujuh tabel `relaxplan_*` untuk aplikasi Relaxplan; rancangan kolom lengkap ada 
 | Tabel | Entitas | Catatan |
 |---|---|---|
 | `relaxplan_categories` | ENT-P01 | Kategori bawaan dibuat server (`SeedDefaultCategories`, TASK-P012) |
-| `relaxplan_plans` | ENT-P02 | Satu baris per pembagian AI yang diterapkan |
+| `relaxplan_plans` | ENT-P02 | Satu baris per pembagian AI yang diterapkan. Validasi push: `minutes_per_day` 15..720 (berbeda dari `/split` yang menerima 1..1440; OQ-P34), rentang tanggal maks. 31 hari |
 | `relaxplan_tasks` | ENT-P03 | Tenggat `due_date` (date) dan `due_time` (time) mengambang, tanpa zona waktu; `completed_at` UTC |
 | `relaxplan_subtasks` | ENT-P04 | `user_id` disimpan juga agar sinkron per pengguna tanpa gabungan tabel |
 | `relaxplan_settings` | ENT-P05 | Satu baris per pengguna; PK `user_id` |
@@ -295,6 +295,8 @@ Tujuh tabel `relaxplan_*` untuk aplikasi Relaxplan; rancangan kolom lengkap ada 
 | `relaxplan_split_requests` | ENT-P10 | Hanya kuota dan pemantauan teknis; tanpa judul, catatan, atau keluaran AI. Sejak TASK-P013 satu baris per permintaan `POST /relaxplan/split` yang dijawab 200: `success` true, `ai_text` true bila teks dari AI; kuota harian = baris `ai_text = true` sejak 00.00 WIB |
 
 Penyimpangan terhadap konvensi tabel web (bagian 1), sengaja dan khusus tabel `relaxplan_*`, karena sinkron offline-first: (1) PK `uuid` dibuat klien, bukan bigint; (2) **soft delete** lewat `deleted_at` (tombstone, dibersihkan setelah 90 hari oleh `relaxplan:prune-tombstones`, TASK-P016) karena klien perlu tahu apa yang dihapus; (3) `created_at`, `updated_at`, `deleted_at`, `applied_at` memakai presisi 6 digit (kursor sinkron `(user_id, updated_at, id)`); (4) teks pribadi (`title`, `description`, nama kategori) **tidak** memakai cast `encrypted` (keputusan OQ-S1, 2026-12-06), sehingga RULE-032 tidak berlaku untuk tabel ini dan klaim publik tidak boleh menyebut enkripsi data tugas (RULE-049).
+
+Data pull (API-P001) hanya memuat kolom yang ditulis klien (`RelaxplanEntity::columns()`) ditambah `updated_at` dan `deleted`; `created_at` tidak dikirim (OQ-P20 di progress mobile).
 
 Catatan untuk TASK-P012 dan P013: model harus memakai `$dateFormat = 'Y-m-d H:i:s.u'` (format bawaan Eloquent membuang pecahan detik); `user_id` tabel anak harus sama dengan induknya dan `id` dari klien yang sudah dimiliki pengguna lain harus ditolak, bukan ditimpa (FK hanya menjamin keberadaan, bukan kepemilikan); FK `category_id` dan `plan_id` pada tugas, serta `category_id` pada rencana, `ON DELETE SET NULL`, dan `task_id` pada subtugas `ON DELETE CASCADE` (praktis hanya berlaku saat tombstone dibersihkan, karena menghapus kategori atau rencana sudah memindahkan tugasnya lebih dulu); `title` memakai `varchar(255)` meski batas isi 120 karakter (validasi dan config), agar batas bisa naik tanpa migration.
 
@@ -391,6 +393,7 @@ OQ-1 (sumber dan izin Instrumen asli, termasuk memeriksa perilaku pembalikan sko
 | Versi | Tanggal | Ringkasan |
 |---|---|---|
 | 1.20 | 2026-12-10 | TASK-P013: arti kolom `relaxplan_split_requests` dan cara kuota dihitung. Tanpa migration. |
+| 1.22 | 2026-12-12 | TASK-P015 (Doc Sync): catatan validasi `relaxplan_plans.minutes_per_day` (15..720) dan bahwa data pull tidak memuat `created_at` (OQ-P20). Tanpa migration. |
 | 1.21 | 2026-12-11 | TASK-P022: migration `2026_12_11_000025` menambah `relaxplan_ai_consent_at` dan `relaxplan_ai_consent_version` (nullable) di `users`; `down()` menghapusnya. |
 | 1.19 | 2026-12-08 | TASK-P016 (Relaxplan): retensi `relaxplan_*` dan hapus akun ditulis di bagian 4 dan 5 (`relaxplan:prune-tombstones`, cascade `DELETE users`). Tanpa migration. |
 | 1.18 | 2026-12-06 | TASK-P010 Done: migration `relaxplan_*` terverifikasi (`migrate` dan `migrate:rollback` lulus di lokal). Tidak ada perubahan skema. |

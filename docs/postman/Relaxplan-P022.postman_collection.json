@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Relaxplan Backend - TASK-P022",
-    "description": "Uji consent AI Relaxplan (API-P010: GET dan POST /api/v1/relaxplan/consent) dan gerbang consent di POST /relaxplan/split (ADR-P16). Jalankan docs/postman/p022-seed.php di tinker, salin token ke Variables, lalu Run koleksi berurutan tanpa jeda. Tanggal dihitung otomatis. Akun r punya consent RelaxMate lengkap tetapi TIDAK consent Relaxplan: harus tetap ditolak. Selama prompt `todo` masih placeholder, ai_text bernilai false dan semua tes tetap hijau. Seed membuat ulang akun, jadi koleksi dapat dijalankan ulang setelah seed dijalankan ulang (tunggu 1 menit karena batas per menit split).",
+    "description": "Uji consent AI Relaxplan (API-P010: GET dan POST /api/v1/relaxplan/consent) dan gerbang consent di POST /relaxplan/split (ADR-P16). Jalankan docs/postman/p022-seed.php di tinker, salin token ke Variables, lalu Run koleksi berurutan tanpa jeda. Tanggal dihitung otomatis. Akun r punya consent RelaxMate lengkap tetapi TIDAK consent Relaxplan: harus tetap ditolak. Bila GROQ_KEYS_TODO kosong atau AI gagal, ai_text bernilai false (teks cadangan); kedua hasil lolos semua tes. Seed membuat ulang akun, jadi koleksi dapat dijalankan ulang setelah seed dijalankan ulang (tunggu 1 menit karena batas per menit split).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
