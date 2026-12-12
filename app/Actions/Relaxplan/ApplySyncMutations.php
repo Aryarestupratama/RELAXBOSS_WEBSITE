@@ -295,6 +295,24 @@ final class ApplySyncMutations
             throw ValidationException::withMessages(['due_time' => ['Jam tenggat butuh tanggal tenggat.']]);
         }
 
+        // Fase 2 (ENT-P03, TASK-P070): blok jam Jadwal. Hari blok = `due_date`; jam mengambang dan tidak melewati
+        // tengah malam [Assumption, OQ-P36]. Nilai yang tidak dikirim memakai nilai lama, seperti `due_time` di atas.
+        $startTime = array_key_exists('start_time', $validated) ? $validated['start_time'] : ($existing->start_time ?? null);
+        $endTime = array_key_exists('end_time', $validated) ? $validated['end_time'] : ($existing->end_time ?? null);
+
+        if ($startTime !== null && $dueDate === null) {
+            throw ValidationException::withMessages(['start_time' => ['Jam mulai butuh tanggal tugas.']]);
+        }
+
+        if ($endTime !== null && $startTime === null) {
+            throw ValidationException::withMessages(['end_time' => ['Jam selesai butuh jam mulai.']]);
+        }
+
+        if ($startTime !== null && $endTime !== null
+            && strcmp($this->normalizeTime((string) $startTime), $this->normalizeTime((string) $endTime)) >= 0) {
+            throw ValidationException::withMessages(['end_time' => ['Jam selesai harus setelah jam mulai.']]);
+        }
+
         // ENT-P03: status 2 mengisi `completed_at`; kembali ke 0 atau 1 mengosongkannya.
         $status = array_key_exists('status', $validated) ? (int) $validated['status'] : (int) ($existing->status ?? 0);
 
@@ -306,6 +324,12 @@ final class ApplySyncMutations
         }
 
         return $validated;
+    }
+
+    /** `H:i` atau `H:i:s` menjadi `H:i:s`, supaya dua jam dapat dibandingkan sebagai teks. */
+    private function normalizeTime(string $value): string
+    {
+        return strlen($value) === 5 ? $value.':00' : $value;
     }
 
     /**

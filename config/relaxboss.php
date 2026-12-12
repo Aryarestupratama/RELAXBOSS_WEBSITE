@@ -177,6 +177,9 @@ return [
         'split_minutes_max' => 1440,
         // Jam awal hari bawaan (kolom `relaxplan_settings.day_start_hour`, rentang 0..6) bila pengguna belum punya baris pengaturan.
         'default_day_start_hour' => 4,
+        // Sesi fokus (ENT-P07, TASK-P070): batas `planned_seconds` dan `actual_seconds` pada mutasi `focus_session`,
+        // sehari penuh (86400 detik). Pengaturan Pomodoro tertinggi (90 menit) jauh di bawahnya. Angka asumsi (RULE-026).
+        'focus_max_seconds' => 86400,
         'sync' => [
             // API-P002: batas per permintaan dan batas per menit per pengguna (limiter `relaxplan-sync`).
             'max_mutations' => 100,

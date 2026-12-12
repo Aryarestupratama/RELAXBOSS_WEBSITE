@@ -2474,7 +2474,7 @@
           ]
         },
         {
-          "name": "11.5 Entitas Fase 2 (focus_session) belum diterima -> 422",
+          "name": "11.5 Entitas yang belum ada (note, Fase 3) -> 422",
           "request": {
             "method": "POST",
             "header": [
@@ -2500,7 +2500,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {}\n    }\n  ]\n}",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"note\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {}\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"

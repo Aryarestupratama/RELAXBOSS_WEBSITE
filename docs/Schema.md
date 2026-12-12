@@ -1,5 +1,5 @@
 # RelaxBoss - Database Schema
-Version: 1.22 | Status: Draft | Last updated: 2026-12-12
+Version: 1.23 | Status: Draft | Last updated: 2026-12-12
 Depends on: PRD v1.5, Architecture v1.44 | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Kedalaman: **Lite**. Segmen pengguna: mahasiswa saja.
@@ -282,16 +282,17 @@ Status cooldown API key Groq disimpan di tabel `cache` (tanpa tabel khusus).
 **Implementasi (TASK-015):** empat migration, satu berkas per tabel: `2026_10_05_000009_create_conversations_table`, `..._000010_create_messages_table`, `..._000011_create_crisis_events_table`, `..._000012_create_ai_usage_daily_table` (semua dengan `down()`). `conversations.id` memakai `uuid('id')->primary()`; `messages.conversation_id` memakai `foreignUuid` dengan `ON DELETE CASCADE`. `messages` hanya punya `created_at` (`Message::UPDATED_AT = null`); `crisis_events` hanya punya `created_at` (default waktu sekarang); `ai_usage_daily` tanpa timestamps. Model `Conversation` (`HasUuids` dengan `newUniqueId()` dikembalikan ke UUID v4 sesuai Schema, bukan v7 bawaan trait; relasi `messages()` terurut `turn_number`), `Message` (`content` terenkripsi; cast `role`, `suggestion_type`, `detection_confidence` `decimal:4`), `CrisisEvent`, `AiUsageDaily` (`$table = 'ai_usage_daily'` karena nama jamak tebakan Laravel berbeda). Enum baru: `ConversationStatus`, `MessageRole`, `SuggestionType`, `CrisisLayer`, `AiFeature`. `detected_intent` dan `initial_intent` tetap `string` sampai enum `Intent` dibuat di TASK-017. Relasi pemilik: `User::conversations()`; `Message` tidak punya `user_id`, pemiliknya dicapai lewat `conversation` (RULE-033). `DemoConversationSeeder` (lokal saja, idempotent): demo-a punya satu percakapan aktif (2 turn) dan satu terarsip (1 turn), demo-b satu percakapan bertanda `[DEMO B]`; tanpa krisis dan tanpa intent. Konstanta batas (`chat_per_day`, `message_max_chars`, `context_max_messages`) sudah ada di `config/relaxboss.php`; penegakannya di TASK-016 sampai TASK-020.
 
 ### Tabel Relaxplan (TASK-P010)
-Tujuh tabel `relaxplan_*` untuk aplikasi Relaxplan; rancangan kolom lengkap ada di Schema Relaxplan Mobile (ENT-P01 s.d. P06 dan P10). Hanya kolom Fase 1 yang ada; kolom Fase 2 sampai 4 ditambahkan pada task fasenya.
+Delapan tabel `relaxplan_*` untuk aplikasi Relaxplan; rancangan kolom lengkap ada di Schema Relaxplan Mobile (ENT-P01 s.d. P07 dan P10). Kolom Fase 1 dan Fase 2 (TASK-P070) sudah ada; kolom Fase 3 dan 4 ditambahkan pada task fasenya.
 
 | Tabel | Entitas | Catatan |
 |---|---|---|
 | `relaxplan_categories` | ENT-P01 | Kategori bawaan dibuat server (`SeedDefaultCategories`, TASK-P012) |
 | `relaxplan_plans` | ENT-P02 | Satu baris per pembagian AI yang diterapkan. Validasi push: `minutes_per_day` 15..720 (berbeda dari `/split` yang menerima 1..1440; OQ-P34), rentang tanggal maks. 31 hari |
-| `relaxplan_tasks` | ENT-P03 | Tenggat `due_date` (date) dan `due_time` (time) mengambang, tanpa zona waktu; `completed_at` UTC |
+| `relaxplan_tasks` | ENT-P03 | Tenggat `due_date` (date) dan `due_time` (time) mengambang, tanpa zona waktu; `completed_at` UTC. Sejak TASK-P070: `start_time` dan `end_time` (time nullable), blok pada Jadwal untuk hari `due_date` |
 | `relaxplan_subtasks` | ENT-P04 | `user_id` disimpan juga agar sinkron per pengguna tanpa gabungan tabel |
-| `relaxplan_settings` | ENT-P05 | Satu baris per pengguna; PK `user_id` |
+| `relaxplan_settings` | ENT-P05 | Satu baris per pengguna; PK `user_id`. Sejak TASK-P070: empat kolom Pomodoro (bawaan 25, 5, 15, 4) |
 | `relaxplan_mutations` | ENT-P06 | Idempotensi mutasi; PK gabungan `(user_id, mutation_id)`; dibersihkan setelah 30 hari |
+| `relaxplan_focus_sessions` | ENT-P07 | Sesi fokus dan jeda yang sudah berakhir (TASK-P070); angka dan cap waktu UTC saja, tanpa judul atau isi; `task_id` opsional, `ON DELETE SET NULL` |
 | `relaxplan_split_requests` | ENT-P10 | Hanya kuota dan pemantauan teknis; tanpa judul, catatan, atau keluaran AI. Sejak TASK-P013 satu baris per permintaan `POST /relaxplan/split` yang dijawab 200: `success` true, `ai_text` true bila teks dari AI; kuota harian = baris `ai_text = true` sejak 00.00 WIB |
 
 Penyimpangan terhadap konvensi tabel web (bagian 1), sengaja dan khusus tabel `relaxplan_*`, karena sinkron offline-first: (1) PK `uuid` dibuat klien, bukan bigint; (2) **soft delete** lewat `deleted_at` (tombstone, dibersihkan setelah 90 hari oleh `relaxplan:prune-tombstones`, TASK-P016) karena klien perlu tahu apa yang dihapus; (3) `created_at`, `updated_at`, `deleted_at`, `applied_at` memakai presisi 6 digit (kursor sinkron `(user_id, updated_at, id)`); (4) teks pribadi (`title`, `description`, nama kategori) **tidak** memakai cast `encrypted` (keputusan OQ-S1, 2026-12-06), sehingga RULE-032 tidak berlaku untuk tabel ini dan klaim publik tidak boleh menyebut enkripsi data tugas (RULE-049).
@@ -323,13 +324,15 @@ Agregat admin untuk kelompok < 5 orang ditampilkan sebagai "<5". Query admin dil
 
 ---
 
+**Implementasi Fase 2 (TASK-P070) `[Unverified: migration belum dijalankan founder]`:** tiga migration, masing-masing punya `down()`: `2026_12_12_000026_add_time_block_to_relaxplan_tasks_table` (`start_time`, `end_time` `time` nullable setelah `due_time`), `2026_12_12_000027_create_relaxplan_focus_sessions_table` (ENT-P07: `id` uuid PK, `user_id` FK cascade, `task_id` uuid nullable FK `ON DELETE SET NULL`, `kind` varchar(12), `planned_seconds` dan `actual_seconds` int unsigned, `started_at` dan `ended_at` timestamp(6) UTC, `completed` boolean bawaan false, `created_at`, `updated_at`, `deleted_at` presisi 6; indeks `(user_id, updated_at, id)`, `(user_id, started_at)`, `task_id`), dan `2026_12_12_000028_add_pomodoro_to_relaxplan_settings_table` (`pomodoro_focus_minutes` 25, `pomodoro_short_break_minutes` 5, `pomodoro_long_break_minutes` 15, `pomodoro_cycles` 4; tinyint unsigned dengan bawaan; baris yang sudah ada mendapat bawaan tanpa mengubah `updated_at`). Rentang nilai dan aturan antar-kolom (blok jam butuh `due_date`, `end_time` setelah `start_time`; sesi `ended_at` tidak sebelum `started_at`) divalidasi aplikasi di `RelaxplanEntity` dan `ApplySyncMutations`, bukan oleh basis data. Pembersihan: `PruneSyncData` membuang tombstone `relaxplan_focus_sessions` yang lebih tua dari 90 hari lebih dulu, dan mengosongkan `task_id` sesi hidup (menaikkan `updated_at`) sebelum tugas kedaluwarsa dibuang, sama seperti penjaga rencana dan kategori. Hapus akun: cascade FK `user_id`. Teks bebas tidak ada di tabel ini (hanya angka, jenis, dan cap waktu).
+
 ## 5. Siklus Hidup dan Retensi
 
 | Data | Disimpan | Dihapus |
 |---|---|---|
 | Profil, hasil Asesmen, Mood Entry, Percakapan | Selama akun aktif | Seketika saat akun dihapus (FR-019): `DELETE users` memicu cascade; sesi ikut dihapus |
 | `crisis_events`, `ai_usage_daily`, `admin_access_logs` | Tanpa batas (tanpa identitas) | Tidak perlu |
-| Data `relaxplan_*` (tugas, subtugas, rencana, kategori, pengaturan, catatan mutasi, catatan kuota) | Selama akun aktif | Seketika saat akun dihapus (cascade `DELETE users`). Tombstone (`deleted_at`) dibuang setelah 90 hari dan `relaxplan_mutations` setelah 30 hari oleh `relaxplan:prune-tombstones` |
+| Data `relaxplan_*` (tugas, subtugas, rencana, kategori, pengaturan, sesi fokus, catatan mutasi, catatan kuota) | Selama akun aktif | Seketika saat akun dihapus (cascade `DELETE users`). Tombstone (`deleted_at`) dibuang setelah 90 hari dan `relaxplan_mutations` setelah 30 hari oleh `relaxplan:prune-tombstones` |
 | Berkas ekspor data AI | Hanya selama dipakai | Dihapus manual oleh founder setelah dipakai. Data yang sudah diekspor **tidak ikut terhapus** saat akun dihapus; ini dijelaskan di halaman Privasi dan teks persetujuan pelatihan |
 | Cadangan database | 14 hari `[Assumption]` | Otomatis; data akun yang dihapus masih ada di cadangan sampai masa retensi habis (ditulis jujur di halaman Privasi) |
 | Log aplikasi | 14 hari | Otomatis; tidak berisi data pribadi |
@@ -392,6 +395,7 @@ OQ-1 (sumber dan izin Instrumen asli, termasuk memeriksa perilaku pembalikan sko
 
 | Versi | Tanggal | Ringkasan |
 |---|---|---|
+| 1.23 | 2026-12-12 | TASK-P070 (Relaxplan, Fase 2): tiga migration `2026_12_12_000026` sampai `000028` (`start_time`, `end_time` pada tugas; tabel `relaxplan_focus_sessions`, ENT-P07; kolom Pomodoro pada pengaturan). Belum dijalankan founder. |
 | 1.20 | 2026-12-10 | TASK-P013: arti kolom `relaxplan_split_requests` dan cara kuota dihitung. Tanpa migration. |
 | 1.22 | 2026-12-12 | TASK-P015 (Doc Sync): catatan validasi `relaxplan_plans.minutes_per_day` (15..720) dan bahwa data pull tidak memuat `created_at` (OQ-P20). Tanpa migration. |
 | 1.21 | 2026-12-11 | TASK-P022: migration `2026_12_11_000025` menambah `relaxplan_ai_consent_at` dan `relaxplan_ai_consent_version` (nullable) di `users`; `down()` menghapusnya. |

@@ -7,11 +7,12 @@ namespace App\Enums;
 use Carbon\CarbonImmutable;
 
 /**
- * Entitas Relaxplan yang disinkron (API-P001, API-P002; Schema Relaxplan ENT-P01 s.d. ENT-P05, Fase 1).
+ * Entitas Relaxplan yang disinkron (API-P001, API-P002; Schema Relaxplan ENT-P01 s.d. ENT-P05 dan ENT-P07).
  *
  * Satu tempat untuk: tabel, kolom yang boleh ditulis klien, tipe kolom (untuk normalisasi dan keluaran pull),
- * kolom yang menunjuk induk, dan aturan validasi `data` mutasi. Kolom Fase 2 sampai 4 sengaja belum ada.
- * Nama kolom sama dengan kunci JSON.
+ * kolom yang menunjuk induk, dan aturan validasi `data` mutasi. Fase 2 (TASK-P070) menambah entitas
+ * `focus_session`, kolom `start_time` dan `end_time` pada tugas, dan kolom Pomodoro pada pengaturan; kolom
+ * Fase 3 dan 4 sengaja belum ada. Nama kolom sama dengan kunci JSON.
  */
 enum RelaxplanEntity: string
 {
@@ -20,6 +21,7 @@ enum RelaxplanEntity: string
     case Task = 'task';
     case Subtask = 'subtask';
     case Settings = 'settings';
+    case FocusSession = 'focus_session';
 
     /** ID tetap baris `settings` (satu baris per pengguna; OQ-P12 pilihan B). */
     public const SETTINGS_ID = 'me';
@@ -32,6 +34,7 @@ enum RelaxplanEntity: string
             self::Task => 'relaxplan_tasks',
             self::Subtask => 'relaxplan_subtasks',
             self::Settings => 'relaxplan_settings',
+            self::FocusSession => 'relaxplan_focus_sessions',
         };
     }
 
@@ -79,6 +82,8 @@ enum RelaxplanEntity: string
                 'status' => 'int',
                 'due_date' => 'date',
                 'due_time' => 'time',
+                'start_time' => 'time',
+                'end_time' => 'time',
                 'estimate_minutes' => 'int',
                 'completed_at' => 'timestamp',
             ],
@@ -99,6 +104,19 @@ enum RelaxplanEntity: string
                 'day_start_hour' => 'int',
                 'default_view' => 'string',
                 'priority_method' => 'string',
+                'pomodoro_focus_minutes' => 'int',
+                'pomodoro_short_break_minutes' => 'int',
+                'pomodoro_long_break_minutes' => 'int',
+                'pomodoro_cycles' => 'int',
+            ],
+            self::FocusSession => [
+                'task_id' => 'string',
+                'kind' => 'string',
+                'planned_seconds' => 'int',
+                'actual_seconds' => 'int',
+                'started_at' => 'timestamp',
+                'ended_at' => 'timestamp',
+                'completed' => 'bool',
             ],
         };
     }
@@ -114,6 +132,7 @@ enum RelaxplanEntity: string
             self::Plan => ['category_id' => self::Category],
             self::Task => ['category_id' => self::Category, 'plan_id' => self::Plan],
             self::Subtask => ['task_id' => self::Task],
+            self::FocusSession => ['task_id' => self::Task],
             default => [],
         };
     }
@@ -130,6 +149,7 @@ enum RelaxplanEntity: string
         $titleMax = (int) config('relaxboss.relaxplan.title_max_chars');
         $descriptionMax = (int) config('relaxboss.relaxplan.description_max_chars');
         $splitMaxDays = (int) config('relaxboss.relaxplan.split_max_days');
+        $focusMaxSeconds = (int) config('relaxboss.relaxplan.focus_max_seconds');
         $info = ['client_updated_at' => ['sometimes', 'nullable', 'date']];
 
         return $info + match ($this) {
@@ -180,6 +200,10 @@ enum RelaxplanEntity: string
                 'status' => ['sometimes', 'integer', 'between:0,2'],
                 'due_date' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
                 'due_time' => ['sometimes', 'nullable', 'date_format:H:i,H:i:s'],
+                // Blok jam Jadwal (Fase 2). Keterkaitan antar-kolom (butuh `due_date`, `end_time` setelah
+                // `start_time`) diperiksa di `ApplySyncMutations::applyTaskRules()` karena memperhitungkan nilai lama.
+                'start_time' => ['sometimes', 'nullable', 'date_format:H:i,H:i:s'],
+                'end_time' => ['sometimes', 'nullable', 'date_format:H:i,H:i:s'],
                 'estimate_minutes' => ['sometimes', 'nullable', 'integer', 'between:1,1440'],
                 'completed_at' => ['sometimes', 'nullable', 'date'],
             ],
@@ -201,6 +225,19 @@ enum RelaxplanEntity: string
                 'day_start_hour' => ['sometimes', 'integer', 'between:0,6'],
                 'default_view' => ['sometimes', 'string', 'in:list,schedule,matrix,kanban'],
                 'priority_method' => ['sometimes', 'string', 'in:level,matrix'],
+                'pomodoro_focus_minutes' => ['sometimes', 'integer', 'between:5,90'],
+                'pomodoro_short_break_minutes' => ['sometimes', 'integer', 'between:1,30'],
+                'pomodoro_long_break_minutes' => ['sometimes', 'integer', 'between:5,60'],
+                'pomodoro_cycles' => ['sometimes', 'integer', 'between:2,8'],
+            ],
+            self::FocusSession => [
+                'task_id' => ['sometimes', 'nullable', 'uuid'],
+                'kind' => ['required', 'string', 'in:focus,short_break,long_break'],
+                'planned_seconds' => ['required', 'integer', "between:1,{$focusMaxSeconds}"],
+                'actual_seconds' => ['required', 'integer', "between:0,{$focusMaxSeconds}"],
+                'started_at' => ['required', 'date'],
+                'ended_at' => ['required', 'date', 'after_or_equal:started_at'],
+                'completed' => ['sometimes', 'boolean'],
             ],
         };
     }
@@ -225,6 +262,7 @@ enum RelaxplanEntity: string
             'between' => 'Nilai harus di antara :min dan :max.',
             'max' => 'Isian terlalu panjang atau terlalu besar (maksimal :max).',
             'after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal mulai.',
+            'ended_at.after_or_equal' => 'Waktu selesai tidak boleh sebelum waktu mulai.',
         ];
     }
 }

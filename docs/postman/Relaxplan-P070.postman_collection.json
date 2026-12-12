@@ -1,0 +1,1637 @@
+{
+  "info": {
+    "name": "Relaxplan Backend - TASK-P070",
+    "description": "Uji manual TASK-P070 (backend Fase 2): blok jam tugas (start_time, end_time), entitas focus_session (ENT-P07), dan kolom Pomodoro di settings, lewat POST /relaxplan/sync/push (API-P002) dan GET /relaxplan/sync/pull (API-P001). Persiapan: jalankan php artisan migrate, lalu docs/postman/p070-seed.php di tinker, salin tokenA dan tokenB ke Variables koleksi (Current value), dan atur baseUrl bila perlu. Jalankan folder 00 sampai 05 berurutan lewat Collection Runner satu kali penuh (tanpa mengubah urutan). Langkah pull menunggu 2,5 detik karena server menahan baris yang baru ditulis selama 2 detik. Pembersihan tombstone dan hapus akun diuji terpisah dengan docs/postman/p070-check.php.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Persiapan",
+      "item": [
+        {
+          "name": "00.1 Siapkan ID uji dan periksa token (GET /config)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/config",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Membuat ID baru untuk putaran ini dan memastikan kedua token sudah diisi dari p070-seed.php."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = () => pm.variables.replaceIn(\"{{$guid}}\");",
+                  "[\"deviceId\",\"t1\",\"t2\",\"t3\",\"sess1\",\"sess2\",\"sess3\",\"midSess\",\"ghostTask\"].forEach(k => pm.collectionVariables.set(k, g()));",
+                  "[\"cursorLatest\",\"cursorB\"].forEach(k => pm.collectionVariables.unset(k));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "[\"tokenA\",\"tokenB\"].forEach(k =>",
+                  "  pm.test(k + \" sudah diisi\", () => pm.expect(pm.variables.get(k), k + \" kosong: jalankan p070-seed.php di tinker\").to.be.a(\"string\").and.not.empty));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Pull awal",
+      "item": [
+        {
+          "name": "01.1 Pull penuh A -> kursor awal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Pull pertama menyemai empat kategori bawaan dan memberi kursor awal untuk folder berikutnya."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Hanya kategori bawaan, belum ada tugas atau sesi\", () => pm.expect(d.changes.map(c => c.entity)).to.eql(Array(4).fill(\"category\")));",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Blok jam tugas (start_time, end_time)",
+      "item": [
+        {
+          "name": "02.1 Buat tiga tugas: blok H:i, blok H:i:s, tanpa blok -> 3 applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t1}}\",\n      \"data\": {\n        \"title\": \"Belajar Kalkulus\",\n        \"due_date\": \"2026-12-14\",\n        \"start_time\": \"09:00\",\n        \"end_time\": \"10:30\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t2}}\",\n      \"data\": {\n        \"title\": \"Rapat Himpunan\",\n        \"due_date\": \"2026-12-14\",\n        \"start_time\": \"13:00:00\",\n        \"end_time\": \"14:15:00\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t3}}\",\n      \"data\": {\n        \"title\": \"Beli buku\",\n        \"due_date\": \"2026-12-14\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"3 mutasi applied\", () => pm.expect(r.map(x => x.status)).to.eql(Array(3).fill(\"applied\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.2 Pull: blok tampil sebagai H:i, tugas tanpa blok bernilai null",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull?cursor={{cursorLatest}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t0 = Date.now(); while (Date.now() - t0 < 2500) {}  // jeda settle server (2 detik) sebelum menarik perubahan baru"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "pm.test(\"Tiga perubahan tugas\", () => { pm.expect(d.changes).to.have.lengthOf(3); d.changes.forEach(c => pm.expect(c.entity).to.eql(\"task\")); });",
+                  "pm.test(\"t1: 09:00 sampai 10:30\", () => { const x = byId[v(\"t1\")].data; pm.expect(x.start_time).to.eql(\"09:00\"); pm.expect(x.end_time).to.eql(\"10:30\"); });",
+                  "pm.test(\"t2: H:i:s dinormalkan ke H:i\", () => { const x = byId[v(\"t2\")].data; pm.expect(x.start_time).to.eql(\"13:00\"); pm.expect(x.end_time).to.eql(\"14:15\"); });",
+                  "pm.test(\"t3: tanpa blok -> null\", () => { const x = byId[v(\"t3\")].data; pm.expect(x.start_time).to.eql(null); pm.expect(x.end_time).to.eql(null); });",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.3 Tujuh blok jam tidak sah -> semuanya rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"title\": \"A\",\n        \"start_time\": \"09:00\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"title\": \"B\",\n        \"due_date\": \"2026-12-14\",\n        \"end_time\": \"10:00\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"title\": \"C\",\n        \"due_date\": \"2026-12-14\",\n        \"start_time\": \"10:00\",\n        \"end_time\": \"10:00\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"title\": \"D\",\n        \"due_date\": \"2026-12-14\",\n        \"start_time\": \"10:00\",\n        \"end_time\": \"09:59\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"title\": \"E\",\n        \"due_date\": \"2026-12-14\",\n        \"start_time\": \"9 pagi\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t3}}\",\n      \"data\": {\n        \"title\": \"Beli buku\",\n        \"end_time\": \"10:00\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t1}}\",\n      \"data\": {\n        \"title\": \"Belajar Kalkulus\",\n        \"due_date\": null\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Berurutan: (A) jam mulai tanpa tanggal; (B) jam selesai tanpa jam mulai; (C) selesai sama dengan mulai; (D) selesai sebelum mulai; (E) format jam salah; (F) tugas t3 yang belum punya jam mulai diberi jam selesai; (G) tanggal t1 dikosongkan padahal blok lamanya tersisa."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "const keys = [\"start_time\", \"end_time\", \"end_time\", \"end_time\", \"start_time\", \"end_time\", \"start_time\"];",
+                  "pm.test(\"7 mutasi rejected semuanya\", () => pm.expect(r.map(x => x.status)).to.eql(Array(7).fill(\"rejected\")));",
+                  "pm.test(\"Galat validation_failed dengan kolom yang benar\", () => r.forEach((x, i) => {",
+                  "  pm.expect(x.error.code).to.eql(\"validation_failed\");",
+                  "  pm.expect(x.error.errors, \"mutasi \" + (i + 1)).to.have.property(keys[i]);",
+                  "  pm.expect(x.updated_at).to.eql(null);",
+                  "}));",
+                  "pm.test(\"Pesan berbahasa Indonesia\", () => pm.expect(JSON.stringify(r)).to.not.include(\"The \"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.4 Ubah judul t1 tanpa menyebut jam -> applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t1}}\",\n      \"data\": {\n        \"title\": \"Belajar Kalkulus Bab 3\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"1 mutasi applied\", () => pm.expect(r.map(x => x.status)).to.eql(Array(1).fill(\"applied\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.5 Pull: hanya t1 berubah; blok dan tanggal lama utuh (penolakan tidak menulis apa pun)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull?cursor={{cursorLatest}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t0 = Date.now(); while (Date.now() - t0 < 2500) {}  // jeda settle server (2 detik) sebelum menarik perubahan baru"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "pm.test(\"Hanya t1 yang berubah\", () => { pm.expect(d.changes).to.have.lengthOf(1); pm.expect(d.changes[0].id).to.eql(v(\"t1\")); });",
+                  "pm.test(\"Judul baru, blok dan tanggal tetap\", () => {",
+                  "  const x = byId[v(\"t1\")].data; pm.expect(x.title).to.eql(\"Belajar Kalkulus Bab 3\");",
+                  "  pm.expect(x.due_date).to.eql(\"2026-12-14\"); pm.expect(x.start_time).to.eql(\"09:00\"); pm.expect(x.end_time).to.eql(\"10:30\");",
+                  "});",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.6 Kosongkan blok t1 (start dan end null) -> applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t1}}\",\n      \"data\": {\n        \"title\": \"Belajar Kalkulus Bab 3\",\n        \"start_time\": null,\n        \"end_time\": null\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"1 mutasi applied\", () => pm.expect(r.map(x => x.status)).to.eql(Array(1).fill(\"applied\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.7 Pull: blok kosong, tanggal tetap",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull?cursor={{cursorLatest}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t0 = Date.now(); while (Date.now() - t0 < 2500) {}  // jeda settle server (2 detik) sebelum menarik perubahan baru"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "pm.test(\"t1 tanpa blok, due_date tetap\", () => { const x = byId[v(\"t1\")].data; pm.expect(x.start_time).to.eql(null); pm.expect(x.end_time).to.eql(null); pm.expect(x.due_date).to.eql(\"2026-12-14\"); });",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Sesi fokus (focus_session)",
+      "item": [
+        {
+          "name": "03.1 Buat tiga sesi: fokus bertugas, jeda pendek tanpa tugas, jeda panjang offset +07:00 -> 3 applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{midSess}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{sess1}}\",\n      \"data\": {\n        \"task_id\": \"{{t1}}\",\n        \"kind\": \"focus\",\n        \"planned_seconds\": 1500,\n        \"actual_seconds\": 1500,\n        \"started_at\": \"2026-12-12T02:00:00Z\",\n        \"ended_at\": \"2026-12-12T02:25:00Z\",\n        \"completed\": true,\n        \"client_updated_at\": \"2026-12-12T02:25:00Z\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{sess2}}\",\n      \"data\": {\n        \"kind\": \"short_break\",\n        \"planned_seconds\": 300,\n        \"actual_seconds\": 120,\n        \"started_at\": \"2026-12-12T02:25:00Z\",\n        \"ended_at\": \"2026-12-12T02:27:00Z\",\n        \"completed\": false\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{sess3}}\",\n      \"data\": {\n        \"task_id\": null,\n        \"kind\": \"long_break\",\n        \"planned_seconds\": 900,\n        \"actual_seconds\": 900,\n        \"started_at\": \"2026-12-12T10:00:00+07:00\",\n        \"ended_at\": \"2026-12-12T10:15:00+07:00\",\n        \"completed\": true\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"3 mutasi applied\", () => pm.expect(r.map(x => x.status)).to.eql(Array(3).fill(\"applied\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.2 Pull: tiga sesi sesuai data, cap waktu UTC 6 digit",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull?cursor={{cursorLatest}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t0 = Date.now(); while (Date.now() - t0 < 2500) {}  // jeda settle server (2 detik) sebelum menarik perubahan baru"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "pm.test(\"Tiga perubahan focus_session\", () => { pm.expect(d.changes).to.have.lengthOf(3); d.changes.forEach(c => { pm.expect(c.entity).to.eql(\"focus_session\"); pm.expect(c.deleted).to.eql(false); }); });",
+                  "const s1 = byId[v(\"sess1\")].data, s2 = byId[v(\"sess2\")].data, s3 = byId[v(\"sess3\")].data;",
+                  "pm.test(\"sess1: terikat t1, fokus 1500/1500, selesai\", () => { pm.expect(s1.task_id).to.eql(v(\"t1\")); pm.expect(s1.kind).to.eql(\"focus\"); pm.expect(s1.planned_seconds).to.eql(1500); pm.expect(s1.actual_seconds).to.eql(1500); pm.expect(s1.completed).to.eql(true); });",
+                  "pm.test(\"sess2: tanpa tugas, jeda pendek, dihentikan lebih awal\", () => { pm.expect(s2.task_id).to.eql(null); pm.expect(s2.kind).to.eql(\"short_break\"); pm.expect(s2.actual_seconds).to.eql(120); pm.expect(s2.completed).to.eql(false); });",
+                  "pm.test(\"Cap waktu UTC dengan 6 digit\", () => { pm.expect(s1.started_at).to.eql(\"2026-12-12T02:00:00.000000Z\"); pm.expect(s1.ended_at).to.eql(\"2026-12-12T02:25:00.000000Z\"); });",
+                  "pm.test(\"sess3: +07:00 diubah ke UTC\", () => { pm.expect(s3.started_at).to.eql(\"2026-12-12T03:00:00.000000Z\"); pm.expect(s3.ended_at).to.eql(\"2026-12-12T03:15:00.000000Z\"); pm.expect(s3.kind).to.eql(\"long_break\"); });",
+                  "pm.test(\"Tanpa user_id atau client_updated_at\", () => { [\"user_id\",\"client_updated_at\"].forEach(k => pm.expect(s1).to.not.have.property(k)); });",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.3 Kirim ulang mutation_id sess1 -> duplicate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{midSess}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{sess1}}\",\n      \"data\": {\n        \"task_id\": \"{{t1}}\",\n        \"kind\": \"focus\",\n        \"planned_seconds\": 1500,\n        \"actual_seconds\": 1500,\n        \"started_at\": \"2026-12-12T02:00:00Z\",\n        \"ended_at\": \"2026-12-12T02:25:00Z\",\n        \"completed\": true\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"duplicate dengan updated_at terisi\", () => { pm.expect(r[0].status).to.eql(\"duplicate\"); pm.expect(r[0].updated_at).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.4 Sebelas sesi tidak sah -> semuanya rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"kind\": \"nap\",\n        \"planned_seconds\": 600,\n        \"actual_seconds\": 600,\n        \"started_at\": \"2026-12-12T02:00:00Z\",\n        \"ended_at\": \"2026-12-12T02:10:00Z\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"kind\": \"focus\",\n        \"planned_seconds\": 0,\n        \"actual_seconds\": 0,\n        \"started_at\": \"2026-12-12T02:00:00Z\",\n        \"ended_at\": \"2026-12-12T02:10:00Z\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"kind\": \"focus\",\n        \"planned_seconds\": 86401,\n        \"actual_seconds\": 600,\n        \"started_at\": \"2026-12-12T02:00:00Z\",\n        \"ended_at\": \"2026-12-12T02:10:00Z\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"kind\": \"focus\",\n        \"planned_seconds\": 600,\n        \"actual_seconds\": -1,\n        \"started_at\": \"2026-12-12T02:00:00Z\",\n        \"ended_at\": \"2026-12-12T02:10:00Z\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"kind\": \"focus\",\n        \"planned_seconds\": 600,\n        \"actual_seconds\": 600,\n        \"started_at\": \"2026-12-12T02:10:00Z\",\n        \"ended_at\": \"2026-12-12T02:00:00Z\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"kind\": \"focus\",\n        \"planned_seconds\": 600,\n        \"actual_seconds\": 600,\n        \"ended_at\": \"2026-12-12T02:10:00Z\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"task_id\": \"{{ghostTask}}\",\n        \"kind\": \"focus\",\n        \"planned_seconds\": 600,\n        \"actual_seconds\": 600,\n        \"started_at\": \"2026-12-12T02:00:00Z\",\n        \"ended_at\": \"2026-12-12T02:10:00Z\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"task_id\": \"bukan-uuid\",\n        \"kind\": \"focus\",\n        \"planned_seconds\": 600,\n        \"actual_seconds\": 600,\n        \"started_at\": \"2026-12-12T02:00:00Z\",\n        \"ended_at\": \"2026-12-12T02:10:00Z\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"abc\",\n      \"data\": {\n        \"kind\": \"focus\",\n        \"planned_seconds\": 600,\n        \"actual_seconds\": 600,\n        \"started_at\": \"2026-12-12T02:00:00Z\",\n        \"ended_at\": \"2026-12-12T02:10:00Z\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"kind\": \"focus\",\n        \"planned_seconds\": \"abc\",\n        \"actual_seconds\": 600,\n        \"started_at\": \"2026-12-12T02:00:00Z\",\n        \"ended_at\": \"2026-12-12T02:10:00Z\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"kind\": \"focus\",\n        \"planned_seconds\": 600,\n        \"actual_seconds\": 600,\n        \"started_at\": \"2026-12-12T02:00:00Z\",\n        \"ended_at\": \"2026-12-12T02:10:00Z\",\n        \"completed\": \"ya\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Berurutan: jenis tak dikenal; planned 0; planned di atas 86400; actual negatif; selesai sebelum mulai; tanpa started_at; task_id tidak ada di server; task_id bukan UUID; id bukan UUID; planned bukan angka; completed bukan boolean."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "const keys = [\"kind\", \"planned_seconds\", \"planned_seconds\", \"actual_seconds\", \"ended_at\", \"started_at\", \"task_id\", \"task_id\", \"id\", \"planned_seconds\", \"completed\"];",
+                  "pm.test(\"11 mutasi rejected semuanya\", () => pm.expect(r.map(x => x.status)).to.eql(Array(11).fill(\"rejected\")));",
+                  "pm.test(\"Galat validation_failed dengan kolom yang benar\", () => r.forEach((x, i) => {",
+                  "  pm.expect(x.error.code).to.eql(\"validation_failed\");",
+                  "  pm.expect(x.error.errors, \"mutasi \" + (i + 1)).to.have.property(keys[i]);",
+                  "  pm.expect(x.updated_at).to.eql(null);",
+                  "}));",
+                  "pm.test(\"Pesan berbahasa Indonesia\", () => pm.expect(JSON.stringify(r)).to.not.include(\"The \"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.5 Ubah sess2 (actual 280, selesai penuh) -> applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{sess2}}\",\n      \"data\": {\n        \"kind\": \"short_break\",\n        \"planned_seconds\": 300,\n        \"actual_seconds\": 280,\n        \"started_at\": \"2026-12-12T02:25:00Z\",\n        \"ended_at\": \"2026-12-12T02:29:40Z\",\n        \"completed\": true\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"1 mutasi applied\", () => pm.expect(r.map(x => x.status)).to.eql(Array(1).fill(\"applied\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.6 Pull: hanya sess2 berubah (penolakan 03.4 tidak menulis apa pun)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull?cursor={{cursorLatest}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t0 = Date.now(); while (Date.now() - t0 < 2500) {}  // jeda settle server (2 detik) sebelum menarik perubahan baru"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "pm.test(\"Hanya sess2\", () => { pm.expect(d.changes).to.have.lengthOf(1); pm.expect(d.changes[0].id).to.eql(v(\"sess2\")); });",
+                  "pm.test(\"Nilai baru\", () => { const x = d.changes[0].data; pm.expect(x.actual_seconds).to.eql(280); pm.expect(x.completed).to.eql(true); pm.expect(x.ended_at).to.eql(\"2026-12-12T02:29:40.000000Z\"); });",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.7 Hapus sess3 -> applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"delete\",\n      \"id\": \"{{sess3}}\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"1 mutasi applied\", () => pm.expect(r.map(x => x.status)).to.eql(Array(1).fill(\"applied\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.8 Pull: sess3 tombstone, data null",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull?cursor={{cursorLatest}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t0 = Date.now(); while (Date.now() - t0 < 2500) {}  // jeda settle server (2 detik) sebelum menarik perubahan baru"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "pm.test(\"Tombstone sess3\", () => { pm.expect(d.changes).to.have.lengthOf(1); const c = d.changes[0]; pm.expect(c.entity).to.eql(\"focus_session\"); pm.expect(c.id).to.eql(v(\"sess3\")); pm.expect(c.deleted).to.eql(true); pm.expect(c.data).to.eql(null); });",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.9 Hapus tugas t1 (punya sess1) -> applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"delete\",\n      \"id\": \"{{t1}}\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"1 mutasi applied\", () => pm.expect(r.map(x => x.status)).to.eql(Array(1).fill(\"applied\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03.10 Pull: hanya tombstone tugas; sess1 tidak ikut berubah (riwayat sesi dipertahankan)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull?cursor={{cursorLatest}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t0 = Date.now(); while (Date.now() - t0 < 2500) {}  // jeda settle server (2 detik) sebelum menarik perubahan baru"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "pm.test(\"Hanya tombstone t1\", () => { pm.expect(d.changes.map(c => c.entity)).to.eql([\"task\"]); pm.expect(d.changes[0].deleted).to.eql(true); });",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Pengaturan Pomodoro",
+      "item": [
+        {
+          "name": "04.1 Upsert settings dengan nilai Pomodoro -> applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"settings\",\n      \"op\": \"upsert\",\n      \"id\": \"me\",\n      \"data\": {\n        \"bedtime\": \"22:00\",\n        \"pomodoro_focus_minutes\": 50,\n        \"pomodoro_short_break_minutes\": 10,\n        \"pomodoro_long_break_minutes\": 20,\n        \"pomodoro_cycles\": 3\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"1 mutasi applied\", () => pm.expect(r.map(x => x.status)).to.eql(Array(1).fill(\"applied\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.2 Pull: satu baris settings dengan nilai Pomodoro",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull?cursor={{cursorLatest}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t0 = Date.now(); while (Date.now() - t0 < 2500) {}  // jeda settle server (2 detik) sebelum menarik perubahan baru"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "const s = d.changes.filter(c => c.entity === \"settings\");",
+                  "pm.test(\"Satu baris settings, id me\", () => { pm.expect(s).to.have.lengthOf(1); pm.expect(s[0].id).to.eql(\"me\"); });",
+                  "pm.test(\"Nilai Pomodoro sesuai\", () => { const x = s[0].data; pm.expect(x.pomodoro_focus_minutes).to.eql(50); pm.expect(x.pomodoro_short_break_minutes).to.eql(10); pm.expect(x.pomodoro_long_break_minutes).to.eql(20); pm.expect(x.pomodoro_cycles).to.eql(3); });",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.3 Sembilan nilai Pomodoro di luar rentang -> semuanya rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"settings\",\n      \"op\": \"upsert\",\n      \"id\": \"me\",\n      \"data\": {\n        \"pomodoro_focus_minutes\": 4\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"settings\",\n      \"op\": \"upsert\",\n      \"id\": \"me\",\n      \"data\": {\n        \"pomodoro_focus_minutes\": 91\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"settings\",\n      \"op\": \"upsert\",\n      \"id\": \"me\",\n      \"data\": {\n        \"pomodoro_short_break_minutes\": 0\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"settings\",\n      \"op\": \"upsert\",\n      \"id\": \"me\",\n      \"data\": {\n        \"pomodoro_short_break_minutes\": 31\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"settings\",\n      \"op\": \"upsert\",\n      \"id\": \"me\",\n      \"data\": {\n        \"pomodoro_long_break_minutes\": 4\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"settings\",\n      \"op\": \"upsert\",\n      \"id\": \"me\",\n      \"data\": {\n        \"pomodoro_long_break_minutes\": 61\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"settings\",\n      \"op\": \"upsert\",\n      \"id\": \"me\",\n      \"data\": {\n        \"pomodoro_cycles\": 1\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"settings\",\n      \"op\": \"upsert\",\n      \"id\": \"me\",\n      \"data\": {\n        \"pomodoro_cycles\": 9\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"settings\",\n      \"op\": \"upsert\",\n      \"id\": \"me\",\n      \"data\": {\n        \"pomodoro_focus_minutes\": \"dua puluh\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Batas: fokus 5..90, jeda pendek 1..30, jeda panjang 5..60, siklus 2..8. Dicoba satu per satu di bawah dan di atas batas, ditambah nilai bukan angka."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "const keys = [\"pomodoro_focus_minutes\", \"pomodoro_focus_minutes\", \"pomodoro_short_break_minutes\", \"pomodoro_short_break_minutes\", \"pomodoro_long_break_minutes\", \"pomodoro_long_break_minutes\", \"pomodoro_cycles\", \"pomodoro_cycles\", \"pomodoro_focus_minutes\"];",
+                  "pm.test(\"9 mutasi rejected semuanya\", () => pm.expect(r.map(x => x.status)).to.eql(Array(9).fill(\"rejected\")));",
+                  "pm.test(\"Galat validation_failed dengan kolom yang benar\", () => r.forEach((x, i) => {",
+                  "  pm.expect(x.error.code).to.eql(\"validation_failed\");",
+                  "  pm.expect(x.error.errors, \"mutasi \" + (i + 1)).to.have.property(keys[i]);",
+                  "  pm.expect(x.updated_at).to.eql(null);",
+                  "}));",
+                  "pm.test(\"Pesan berbahasa Indonesia\", () => pm.expect(JSON.stringify(r)).to.not.include(\"The \"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.4 Pull: tanpa perubahan (penolakan tidak menulis apa pun)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull?cursor={{cursorLatest}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t0 = Date.now(); while (Date.now() - t0 < 2500) {}  // jeda settle server (2 detik) sebelum menarik perubahan baru"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "pm.test(\"Tanpa perubahan\", () => pm.expect(d.changes).to.eql([]));",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.5 Upsert sebagian (hanya default_view) -> applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"settings\",\n      \"op\": \"upsert\",\n      \"id\": \"me\",\n      \"data\": {\n        \"default_view\": \"schedule\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"1 mutasi applied\", () => pm.expect(r.map(x => x.status)).to.eql(Array(1).fill(\"applied\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.6 Pull: Pomodoro tetap, default_view berubah",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull?cursor={{cursorLatest}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t0 = Date.now(); while (Date.now() - t0 < 2500) {}  // jeda settle server (2 detik) sebelum menarik perubahan baru"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "const s = d.changes.filter(c => c.entity === \"settings\");",
+                  "pm.test(\"Nilai Pomodoro tidak terhapus oleh upsert sebagian\", () => { const x = s[0].data; pm.expect(x.default_view).to.eql(\"schedule\"); pm.expect(x.pomodoro_focus_minutes).to.eql(50); pm.expect(x.pomodoro_cycles).to.eql(3); });",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.7 Pull penuh B -> kursor awal B",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"cursorB\", pm.response.json().data.next_cursor);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.8 B: upsert settings hanya bedtime -> applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"settings\",\n      \"op\": \"upsert\",\n      \"id\": \"me\",\n      \"data\": {\n        \"bedtime\": \"21:30\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"1 mutasi applied\", () => pm.expect(r.map(x => x.status)).to.eql(Array(1).fill(\"applied\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.9 Pull B: Pomodoro memakai bawaan 25, 5, 15, 4",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull?cursor={{cursorB}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t0 = Date.now(); while (Date.now() - t0 < 2500) {}  // jeda settle server (2 detik) sebelum menarik perubahan baru"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const s = d.changes.filter(c => c.entity === \"settings\");",
+                  "pm.test(\"Bawaan Pomodoro\", () => { pm.expect(s).to.have.lengthOf(1); const x = s[0].data; pm.expect(x.bedtime).to.eql(\"21:30\"); pm.expect(x.pomodoro_focus_minutes).to.eql(25); pm.expect(x.pomodoro_short_break_minutes).to.eql(5); pm.expect(x.pomodoro_long_break_minutes).to.eql(15); pm.expect(x.pomodoro_cycles).to.eql(4); });",
+                  "pm.collectionVariables.set(\"cursorB\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Isolasi antar pengguna",
+      "item": [
+        {
+          "name": "05.1 B merujuk tugas milik A pada sesinya -> rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{$guid}}\",\n      \"data\": {\n        \"task_id\": \"{{t2}}\",\n        \"kind\": \"focus\",\n        \"planned_seconds\": 600,\n        \"actual_seconds\": 600,\n        \"started_at\": \"2026-12-12T02:00:00Z\",\n        \"ended_at\": \"2026-12-12T02:10:00Z\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "const keys = [\"task_id\"];",
+                  "pm.test(\"1 mutasi rejected semuanya\", () => pm.expect(r.map(x => x.status)).to.eql(Array(1).fill(\"rejected\")));",
+                  "pm.test(\"Galat validation_failed dengan kolom yang benar\", () => r.forEach((x, i) => {",
+                  "  pm.expect(x.error.code).to.eql(\"validation_failed\");",
+                  "  pm.expect(x.error.errors, \"mutasi \" + (i + 1)).to.have.property(keys[i]);",
+                  "  pm.expect(x.updated_at).to.eql(null);",
+                  "}));",
+                  "pm.test(\"Pesan berbahasa Indonesia\", () => pm.expect(JSON.stringify(r)).to.not.include(\"The \"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.2 B menimpa sesi milik A -> rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"upsert\",\n      \"id\": \"{{sess2}}\",\n      \"data\": {\n        \"kind\": \"focus\",\n        \"planned_seconds\": 600,\n        \"actual_seconds\": 600,\n        \"started_at\": \"2026-12-12T02:00:00Z\",\n        \"ended_at\": \"2026-12-12T02:10:00Z\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "const keys = [\"id\"];",
+                  "pm.test(\"1 mutasi rejected semuanya\", () => pm.expect(r.map(x => x.status)).to.eql(Array(1).fill(\"rejected\")));",
+                  "pm.test(\"Galat validation_failed dengan kolom yang benar\", () => r.forEach((x, i) => {",
+                  "  pm.expect(x.error.code).to.eql(\"validation_failed\");",
+                  "  pm.expect(x.error.errors, \"mutasi \" + (i + 1)).to.have.property(keys[i]);",
+                  "  pm.expect(x.updated_at).to.eql(null);",
+                  "}));",
+                  "pm.test(\"Pesan berbahasa Indonesia\", () => pm.expect(JSON.stringify(r)).to.not.include(\"The \"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.3 B menghapus sesi milik A -> rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"focus_session\",\n      \"op\": \"delete\",\n      \"id\": \"{{sess2}}\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "const keys = [\"id\"];",
+                  "pm.test(\"1 mutasi rejected semuanya\", () => pm.expect(r.map(x => x.status)).to.eql(Array(1).fill(\"rejected\")));",
+                  "pm.test(\"Galat validation_failed dengan kolom yang benar\", () => r.forEach((x, i) => {",
+                  "  pm.expect(x.error.code).to.eql(\"validation_failed\");",
+                  "  pm.expect(x.error.errors, \"mutasi \" + (i + 1)).to.have.property(keys[i]);",
+                  "  pm.expect(x.updated_at).to.eql(null);",
+                  "}));",
+                  "pm.test(\"Pesan berbahasa Indonesia\", () => pm.expect(JSON.stringify(r)).to.not.include(\"The \"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05.4 A tidak menerima perubahan apa pun dari B",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull?cursor={{cursorLatest}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t0 = Date.now(); while (Date.now() - t0 < 2500) {}  // jeda settle server (2 detik) sebelum menarik perubahan baru"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "pm.test(\"Tanpa perubahan\", () => pm.expect(d.changes).to.eql([]));",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api/v1"
+    },
+    {
+      "key": "tokenA",
+      "value": ""
+    },
+    {
+      "key": "tokenB",
+      "value": ""
+    }
+  ]
+}

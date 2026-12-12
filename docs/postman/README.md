@@ -12,6 +12,7 @@ Indeks berkas di folder ini. Semua uji manual (tanpa CI), memakai akun `@example
 | `Relaxplan-P014` | TASK-P014 | Blok `limits.relaxplan` di `GET /config` | Hanya `baseUrl`; `config:clear` bila angka config diubah |
 | `Relaxplan-P017` | TASK-P017 | `min_app_version` per aplikasi (`X-App-Id`) | `.env` lokal: `MOBILE_MIN_APP_VERSION`, `RELAXPLAN_MIN_APP_VERSION`; kembalikan ke `0.0.0` setelah uji |
 | `Relaxplan-P022` | TASK-P022 | Consent AI Relaxplan (API-P010) dan gerbang consent di `/relaxplan/split` | `p022-seed.php` |
+| `Relaxplan-P070` | TASK-P070 | Sinkron Fase 2 (API-P001, API-P002): `start_time` dan `end_time` pada tugas, entitas `focus_session`, kolom Pomodoro pada `settings`, isolasi antar pengguna | `php artisan migrate`, lalu `p070-seed.php`; salin `tokenA` dan `tokenB` |
 
 ## Koleksi RelaxMate mobile (regresi)
 
@@ -21,12 +22,13 @@ Indeks berkas di folder ini. Semua uji manual (tanpa CI), memakai akun `@example
 
 | Berkas | Fungsi |
 |---|---|
-| `p012-seed.php`, `p013-seed.php`, `p022-seed.php` | Membuat akun dan token uji untuk koleksi yang sama nomornya; aman diulang (akun `p0xx-*` lama dihapus lebih dulu) |
+| `p012-seed.php`, `p013-seed.php`, `p022-seed.php`, `p070-seed.php` | Membuat akun dan token uji untuk koleksi yang sama nomornya; aman diulang (akun `p0xx-*` lama dihapus lebih dulu) |
 | `p013-check.php` | Memeriksa Action `SplitTask` dengan klien AI palsu (tanpa Groq) |
 | `p014-check.php` | Memeriksa fitur AI `todo`: enum, pool key, prompt, preflight, label admin |
 | `p016-check.php` | Memeriksa `relaxplan:prune-tombstones` dan hapus akun |
 | `p018-check.php` | Memeriksa prompt `todo-split.system.md`; bagian 5 (model sungguhan) hanya bila `$p018live = true` sebelum `include` |
 | `p022-check.php` | Memeriksa consent AI Relaxplan (versi, gerbang, idempotensi) |
+| `p070-check.php` | Memeriksa skema Fase 2, bawaan Pomodoro, pembersihan tombstone sesi fokus (termasuk penjaga `task_id`), dan hapus akun |
 
 ## Catatan
 
