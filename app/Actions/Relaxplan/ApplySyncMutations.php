@@ -214,7 +214,7 @@ final class ApplySyncMutations
 
         // Schema ENT-P01: tugas dan rencana dari kategori yang dihapus menjadi "Tanpa kategori".
         if ($entity === RelaxplanEntity::Category) {
-            foreach (['relaxplan_tasks', 'relaxplan_plans'] as $child) {
+            foreach (['relaxplan_tasks', 'relaxplan_plans', 'relaxplan_notes'] as $child) {
                 DB::table($child)->where('user_id', $userId)->where('category_id', $id)->whereNull('deleted_at')
                     ->update(['category_id' => null, 'updated_at' => $stamp]);
             }

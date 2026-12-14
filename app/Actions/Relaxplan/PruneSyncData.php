@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\DB;
 final class PruneSyncData
 {
     /**
-     * @return array{focus_sessions: int, subtasks: int, tasks: int, plans: int, categories: int, mutations: int} jumlah baris yang dibuang
+     * @return array{focus_sessions: int, notes: int, subtasks: int, tasks: int, plans: int, categories: int, mutations: int} jumlah baris yang dibuang
      */
     public function handle(): array
     {
@@ -40,6 +40,13 @@ final class PruneSyncData
             $focusSessions = $this->expired('relaxplan_focus_sessions', $tombstoneCutoff)->delete();
 
             DB::table('relaxplan_focus_sessions')
+                ->whereNull('deleted_at')
+                ->whereIn('task_id', $this->expired('relaxplan_tasks', $tombstoneCutoff)->select('id'))
+                ->update(['task_id' => null, 'updated_at' => $stamp]);
+
+            $notes = $this->expired('relaxplan_notes', $tombstoneCutoff)->delete();
+
+            DB::table('relaxplan_notes')
                 ->whereNull('deleted_at')
                 ->whereIn('task_id', $this->expired('relaxplan_tasks', $tombstoneCutoff)->select('id'))
                 ->update(['task_id' => null, 'updated_at' => $stamp]);
@@ -66,7 +73,7 @@ final class PruneSyncData
 
             $plans = $this->expired('relaxplan_plans', $tombstoneCutoff)->delete();
 
-            foreach (['relaxplan_tasks', 'relaxplan_plans'] as $child) {
+            foreach (['relaxplan_tasks', 'relaxplan_plans', 'relaxplan_notes'] as $child) {
                 DB::table($child)
                     ->whereNull('deleted_at')
                     ->whereIn('category_id', $this->expired('relaxplan_categories', $tombstoneCutoff)->select('id'))
@@ -79,6 +86,7 @@ final class PruneSyncData
 
             return [
                 'focus_sessions' => (int) $focusSessions,
+                'notes' => (int) $notes,
                 'subtasks' => (int) $subtasks,
                 'tasks' => (int) $tasks,
                 'plans' => (int) $plans,

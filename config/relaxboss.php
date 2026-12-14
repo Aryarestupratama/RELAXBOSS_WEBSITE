@@ -180,6 +180,9 @@ return [
         // Sesi fokus (ENT-P07, TASK-P070): batas `planned_seconds` dan `actual_seconds` pada mutasi `focus_session`,
         // sehari penuh (86400 detik). Pengaturan Pomodoro tertinggi (90 menit) jauh di bawahnya. Angka asumsi (RULE-026).
         'focus_max_seconds' => 86400,
+        // Catatan belajar (ENT-P08, TASK-P090).
+        'note_topic_max_chars' => 120,
+        'note_max_chars' => 10000,
         'sync' => [
             // API-P002: batas per permintaan dan batas per menit per pengguna (limiter `relaxplan-sync`).
             'max_mutations' => 100,

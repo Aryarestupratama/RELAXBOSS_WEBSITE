@@ -1,0 +1,120 @@
+{
+ "info": {
+  "name": "Relaxplan-P090",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "1 buat: applied",
+   "request": {
+    "method": "POST",
+    "url": "{{base_url}}/api/v1/relaxplan/sync/push",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"mutations\": [\n  {\n   \"mutation_id\": \"{{$guid}}\",\n   \"entity\": \"note\",\n   \"op\": \"upsert\",\n   \"id\": \"11111111-1111-4111-8111-111111111111\",\n   \"data\": {\n    \"note_date\": \"2026-12-14\",\n    \"topic\": \"Catatan uji\",\n    \"body\": \"Isi dummy\",\n    \"understanding\": 2\n   }\n  }\n ]\n}"
+    }
+   }
+  },
+  {
+   "name": "2 pull: note muncul",
+   "request": {
+    "method": "GET",
+    "url": "{{base_url}}/api/v1/relaxplan/sync/pull",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "3 tanpa topik: rejected",
+   "request": {
+    "method": "POST",
+    "url": "{{base_url}}/api/v1/relaxplan/sync/push",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"mutations\": [\n  {\n   \"mutation_id\": \"{{$guid}}\",\n   \"entity\": \"note\",\n   \"op\": \"upsert\",\n   \"id\": \"11111111-1111-4111-8111-111111111111\",\n   \"data\": {\n    \"note_date\": \"2026-12-14\"\n   }\n  }\n ]\n}"
+    }
+   }
+  },
+  {
+   "name": "4 hapus: applied",
+   "request": {
+    "method": "POST",
+    "url": "{{base_url}}/api/v1/relaxplan/sync/push",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"mutations\": [\n  {\n   \"mutation_id\": \"{{$guid}}\",\n   \"entity\": \"note\",\n   \"op\": \"delete\",\n   \"id\": \"11111111-1111-4111-8111-111111111111\",\n   \"data\": null\n  }\n ]\n}"
+    }
+   }
+  }
+ ]
+}

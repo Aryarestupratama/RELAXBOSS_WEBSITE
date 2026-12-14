@@ -22,6 +22,7 @@ enum RelaxplanEntity: string
     case Subtask = 'subtask';
     case Settings = 'settings';
     case FocusSession = 'focus_session';
+    case Note = 'note';
 
     /** ID tetap baris `settings` (satu baris per pengguna; OQ-P12 pilihan B). */
     public const SETTINGS_ID = 'me';
@@ -35,6 +36,7 @@ enum RelaxplanEntity: string
             self::Subtask => 'relaxplan_subtasks',
             self::Settings => 'relaxplan_settings',
             self::FocusSession => 'relaxplan_focus_sessions',
+            self::Note => 'relaxplan_notes',
         };
     }
 
@@ -118,6 +120,14 @@ enum RelaxplanEntity: string
                 'ended_at' => 'timestamp',
                 'completed' => 'bool',
             ],
+            self::Note => [
+                'task_id' => 'string',
+                'category_id' => 'string',
+                'note_date' => 'date',
+                'topic' => 'string',
+                'body' => 'string',
+                'understanding' => 'int',
+            ],
         };
     }
 
@@ -133,6 +143,7 @@ enum RelaxplanEntity: string
             self::Task => ['category_id' => self::Category, 'plan_id' => self::Plan],
             self::Subtask => ['task_id' => self::Task],
             self::FocusSession => ['task_id' => self::Task],
+            self::Note => ['task_id' => self::Task, 'category_id' => self::Category],
             default => [],
         };
     }
@@ -150,6 +161,8 @@ enum RelaxplanEntity: string
         $descriptionMax = (int) config('relaxboss.relaxplan.description_max_chars');
         $splitMaxDays = (int) config('relaxboss.relaxplan.split_max_days');
         $focusMaxSeconds = (int) config('relaxboss.relaxplan.focus_max_seconds');
+        $topicMax = (int) config('relaxboss.relaxplan.note_topic_max_chars');
+        $noteMax = (int) config('relaxboss.relaxplan.note_max_chars');
         $info = ['client_updated_at' => ['sometimes', 'nullable', 'date']];
 
         return $info + match ($this) {
@@ -238,6 +251,14 @@ enum RelaxplanEntity: string
                 'started_at' => ['required', 'date'],
                 'ended_at' => ['required', 'date', 'after_or_equal:started_at'],
                 'completed' => ['sometimes', 'boolean'],
+            ],
+            self::Note => [
+                'task_id' => ['sometimes', 'nullable', 'uuid'],
+                'category_id' => ['sometimes', 'nullable', 'uuid'],
+                'note_date' => ['required', 'date_format:Y-m-d'],
+                'topic' => ['required', 'string', "max:{$topicMax}"],
+                'body' => ['sometimes', 'nullable', 'string', "max:{$noteMax}"],
+                'understanding' => ['sometimes', 'nullable', 'integer', 'between:1,3'],
             ],
         };
     }
