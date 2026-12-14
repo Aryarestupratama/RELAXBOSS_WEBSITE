@@ -127,6 +127,7 @@ enum RelaxplanEntity: string
                 'topic' => 'string',
                 'body' => 'string',
                 'understanding' => 'int',
+                'is_pinned' => 'bool',
             ],
         };
     }
@@ -259,6 +260,7 @@ enum RelaxplanEntity: string
                 'topic' => ['required', 'string', "max:{$topicMax}"],
                 'body' => ['sometimes', 'nullable', 'string', "max:{$noteMax}"],
                 'understanding' => ['sometimes', 'nullable', 'integer', 'between:1,3'],
+                'is_pinned' => ['sometimes', 'boolean'],
             ],
         };
     }

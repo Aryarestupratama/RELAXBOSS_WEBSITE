@@ -1,5 +1,5 @@
 # RelaxBoss - Database Schema
-Version: 1.25 | Status: Draft | Last updated: 2026-12-12
+Version: 1.26 | Status: Draft | Last updated: 2026-12-12
 Depends on: PRD v1.5, Architecture v1.44 | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Kedalaman: **Lite**. Segmen pengguna: mahasiswa saja.
@@ -413,3 +413,4 @@ OQ-1 (sumber dan izin Instrumen asli, termasuk memeriksa perilaku pembalikan sko
 | 1.11 | 2026-10-20 | ENT-012 dan implementasi tabel artikel. |
 | 1.3–1.10 | 2026-10-05–20 | Implementasi tabel inti, consent, monitoring, dan ekspor; tidak ada perubahan skema pada beberapa revisi. |
 | 1.0–1.2 | 2026-10-04 | Skema dirancang ulang untuk mahasiswa, Asesmen, Mood, RelaxMate, dan privasi. |
+| 1.26 | 2026-12-14 | TASK-P091: `relaxplan_notes.is_pinned` (migration `2026_12_14_000030`). Belum dijalankan. |
