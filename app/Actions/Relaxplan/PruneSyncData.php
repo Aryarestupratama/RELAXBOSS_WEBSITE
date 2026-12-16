@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
  *  - tugas hidup yang masih menunjuk rencana atau kategori yang akan dibuang dikosongkan rujukannya dan `updated_at`-nya
  *    dinaikkan (seperti aturan hapus kategori), sehingga perubahan itu ikut pull.
  * Hanya baris ber-`deleted_at` yang dibuang; baris yang dihidupkan lagi (`deleted_at` null) tidak tersentuh. Idempoten.
+ * Tautan dan lampiran berkas (TASK-P099) dibuang pertama (hanya baris tombstone; berkas sudah dibuang saat dihapus).
  * Sesi fokus (TASK-P070) dibuang lebih dulu dari tugas. Sesi hidup yang `task_id`-nya menunjuk tugas yang akan dibuang
  * dikosongkan rujukannya dan `updated_at`-nya dinaikkan (FK `SET NULL` tidak mengubah `updated_at`), sehingga
  * perubahan itu ikut pull; sesi tetap menjadi riwayat.
@@ -27,7 +28,7 @@ use Illuminate\Support\Facades\DB;
 final class PruneSyncData
 {
     /**
-     * @return array{focus_sessions: int, notes: int, subtasks: int, tasks: int, plans: int, categories: int, mutations: int} jumlah baris yang dibuang
+     * @return array{attachments: int, links: int, focus_sessions: int, notes: int, subtasks: int, tasks: int, plans: int, categories: int, mutations: int} jumlah baris yang dibuang
      */
     public function handle(): array
     {
@@ -43,6 +44,10 @@ final class PruneSyncData
                 ->whereNull('deleted_at')
                 ->whereIn('task_id', $this->expired('relaxplan_tasks', $tombstoneCutoff)->select('id'))
                 ->update(['task_id' => null, 'updated_at' => $stamp]);
+
+            // Tombstone tautan dan lampiran (berkasnya sudah dibuang saat dihapus); hanya barisnya.
+            $links = $this->expired('relaxplan_links', $tombstoneCutoff)->delete();
+            $attachments = $this->expired('relaxplan_attachments', $tombstoneCutoff)->delete();
 
             $notes = $this->expired('relaxplan_notes', $tombstoneCutoff)->delete();
 
@@ -85,6 +90,8 @@ final class PruneSyncData
             $mutations = DB::table('relaxplan_mutations')->where('applied_at', '<', $mutationCutoff)->delete();
 
             return [
+                'attachments' => (int) $attachments,
+                'links' => (int) $links,
                 'focus_sessions' => (int) $focusSessions,
                 'notes' => (int) $notes,
                 'subtasks' => (int) $subtasks,

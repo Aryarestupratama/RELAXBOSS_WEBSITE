@@ -14,6 +14,7 @@ Indeks berkas di folder ini. Semua uji manual (tanpa CI), memakai akun `@example
 | `Relaxplan-P017` | TASK-P017 | `min_app_version` per aplikasi (`X-App-Id`) | `.env` lokal: `MOBILE_MIN_APP_VERSION`, `RELAXPLAN_MIN_APP_VERSION`; kembalikan ke `0.0.0` setelah uji |
 | `Relaxplan-P022` | TASK-P022 | Consent AI Relaxplan (API-P010) dan gerbang consent di `/relaxplan/split` | `p022-seed.php` |
 | `Relaxplan-P070` | TASK-P070 | Sinkron Fase 2 (API-P001, API-P002): `start_time` dan `end_time` pada tugas, entitas `focus_session`, kolom Pomodoro pada `settings`, isolasi antar pengguna | `php artisan migrate`, lalu `p070-seed.php`; salin `tokenA` dan `tokenB` |
+| `Relaxplan-P099` | TASK-P099 | Lampiran: kuota (API-P011), unggah, unggah ulang, unduh, hapus (API-P004 sampai P006), tautan dan lampiran lewat sinkron (`link`, `attachment`), isolasi A dan B, `GET /config` | `p099-seed.php`; langkah 4, 5, 6, 7, 8 meminta memilih berkas sendiri di kolom `file` (png, tanpa berkas, `.txt`, dan berkas > 5 MB); `php.ini` hosting dan lokal: `upload_max_filesize` >= 6M, `post_max_size` >= 8M |
 
 ## Koleksi RelaxMate mobile (regresi)
 
@@ -23,13 +24,14 @@ Indeks berkas di folder ini. Semua uji manual (tanpa CI), memakai akun `@example
 
 | Berkas | Fungsi |
 |---|---|
-| `p012-seed.php`, `p013-seed.php`, `p022-seed.php`, `p070-seed.php` | Membuat akun dan token uji untuk koleksi yang sama nomornya; aman diulang (akun `p0xx-*` lama dihapus lebih dulu) |
+| `p012-seed.php`, `p013-seed.php`, `p022-seed.php`, `p070-seed.php`, `p099-seed.php` | Membuat akun dan token uji untuk koleksi yang sama nomornya; aman diulang (akun `p0xx-*` lama dihapus lebih dulu) |
 | `p013-check.php` | Memeriksa Action `SplitTask` dengan klien AI palsu (tanpa Groq) |
 | `p096-check.php` | Memeriksa `TaskSplitPlanner::block` (jam per periode, murni) |
 | `p014-check.php` | Memeriksa fitur AI `todo`: enum, pool key, prompt, preflight, label admin |
 | `p016-check.php` | Memeriksa `relaxplan:prune-tombstones` dan hapus akun |
 | `p018-check.php` | Memeriksa prompt `todo-split.system.md`; bagian 5 (model sungguhan) hanya bila `$p018live = true` sebelum `include` |
 | `p022-check.php` | Memeriksa consent AI Relaxplan (versi, gerbang, idempotensi) |
+| `p099-check.php` | Memeriksa `ManageAttachments` tanpa Postman: tipe (png, pdf, xlsx; tolak txt dan zip palsu), batas 5 MB, 3 per pemilik, kuota, hapus, tautan sinkron (batas 10, hanya http(s)), hapus tugas ikut tombstone, prune, hapus akun |
 | `p070-check.php` | Memeriksa skema Fase 2, bawaan Pomodoro, pembersihan tombstone sesi fokus (termasuk penjaga `task_id`), dan hapus akun |
 
 ## Catatan

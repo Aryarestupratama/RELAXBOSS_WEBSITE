@@ -1,0 +1,1027 @@
+{
+ "info": {
+  "name": "Relaxplan-P099",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "0 persiapan: tugas tA (A)",
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "['tA','attId','linkId','deviceId'].forEach(k=>pm.collectionVariables.set(k,pm.variables.replaceIn('{{$guid}}')));"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('applied',()=>pm.expect(pm.response.json().data.results[0].status).to.eql('applied'));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/relaxplan/sync/push",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"device_id\": \"{{deviceId}}\", \"mutations\": [{\"mutation_id\": \"{{$guid}}\", \"entity\": \"task\", \"op\": \"upsert\", \"id\": \"{{tA}}\", \"data\": {\"title\": \"Laporan\"}}]}"
+    }
+   }
+  },
+  {
+   "name": "1 kuota awal (A): 50 MB, 5 MB, 3",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const q=pm.response.json().data.quota;",
+       "pm.test('200',()=>pm.response.to.have.status(200));",
+       "pm.test('batas',()=>{pm.expect(q.limit_bytes).to.eql(52428800);pm.expect(q.file_max_bytes).to.eql(5242880);pm.expect(q.per_item_max).to.eql(3);});"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/relaxplan/attachments/quota",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "2 unggah tanpa token: 401",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('401',()=>pm.response.to.have.status(401));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/relaxplan/attachments/quota",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     }
+    ]
+   }
+  },
+  {
+   "name": "3 unggah tanpa berkas: 422",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('422',()=>pm.response.to.have.status(422));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/relaxplan/attachments",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     }
+    ],
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "id",
+       "value": "{{attId}}",
+       "type": "text"
+      },
+      {
+       "key": "owner_type",
+       "value": "task",
+       "type": "text"
+      },
+      {
+       "key": "owner_id",
+       "value": "{{tA}}",
+       "type": "text"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "4 unggah PNG (pilih berkas .png): 201",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('201',()=>pm.response.to.have.status(201));",
+       "const a=pm.response.json().data.attachment;",
+       "pm.test('mime png dan tanpa storage_path',()=>{pm.expect(a.mime).to.eql('image/png');pm.expect(a).to.not.have.property('storage_path');});"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/relaxplan/attachments",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     }
+    ],
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "id",
+       "value": "{{attId}}",
+       "type": "text"
+      },
+      {
+       "key": "owner_type",
+       "value": "task",
+       "type": "text"
+      },
+      {
+       "key": "owner_id",
+       "value": "{{tA}}",
+       "type": "text"
+      },
+      {
+       "key": "file",
+       "type": "file",
+       "src": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "5 unggah ulang ID sama: 200 (idempoten)",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('200',()=>pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/relaxplan/attachments",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     }
+    ],
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "id",
+       "value": "{{attId}}",
+       "type": "text"
+      },
+      {
+       "key": "owner_type",
+       "value": "task",
+       "type": "text"
+      },
+      {
+       "key": "owner_id",
+       "value": "{{tA}}",
+       "type": "text"
+      },
+      {
+       "key": "file",
+       "type": "file",
+       "src": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "6 unggah pemilik tidak ada: 422 owner_not_found",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('owner_not_found',()=>{pm.response.to.have.status(422);pm.expect(pm.response.json().error.code).to.eql('owner_not_found');});"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/relaxplan/attachments",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     }
+    ],
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "id",
+       "value": "{{$guid}}",
+       "type": "text"
+      },
+      {
+       "key": "owner_type",
+       "value": "task",
+       "type": "text"
+      },
+      {
+       "key": "owner_id",
+       "value": "{{$guid}}",
+       "type": "text"
+      },
+      {
+       "key": "file",
+       "type": "file",
+       "src": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "7 unggah .txt (pilih berkas .txt): 415",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('415',()=>{pm.response.to.have.status(415);pm.expect(pm.response.json().error.code).to.eql('unsupported_type');});"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/relaxplan/attachments",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     }
+    ],
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "id",
+       "value": "{{$guid}}",
+       "type": "text"
+      },
+      {
+       "key": "owner_type",
+       "value": "task",
+       "type": "text"
+      },
+      {
+       "key": "owner_id",
+       "value": "{{tA}}",
+       "type": "text"
+      },
+      {
+       "key": "file",
+       "type": "file",
+       "src": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "8 unggah berkas > 5 MB (pilih berkas): 413",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('413',()=>pm.response.to.have.status(413));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/relaxplan/attachments",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     }
+    ],
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "id",
+       "value": "{{$guid}}",
+       "type": "text"
+      },
+      {
+       "key": "owner_type",
+       "value": "task",
+       "type": "text"
+      },
+      {
+       "key": "owner_id",
+       "value": "{{tA}}",
+       "type": "text"
+      },
+      {
+       "key": "file",
+       "type": "file",
+       "src": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "9 pull (A): metadata lampiran, tanpa jalur",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const c=pm.response.json().data.changes.find(x=>x.entity==='attachment'&&x.id===pm.collectionVariables.get('attId'));",
+       "pm.test('ada',()=>pm.expect(c).to.exist);",
+       "pm.test('kolom',()=>{pm.expect(c.data.owner_type).to.eql('task');pm.expect(c.data).to.not.have.property('storage_path');});"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/relaxplan/sync/pull?limit=500",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "10 unduh (A): 200 lampiran, nosniff",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('200',()=>pm.response.to.have.status(200));",
+       "pm.test('header',()=>{pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment');pm.expect(pm.response.headers.get('X-Content-Type-Options')).to.eql('nosniff');});"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/relaxplan/attachments/{{attId}}",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "11 unduh (B): 404",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('404',()=>pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/relaxplan/attachments/{{attId}}",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenB}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "12 hapus (B): 204 tetapi berkas A tetap ada",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('204',()=>pm.response.to.have.status(204));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "url": "{{baseUrl}}/api/v1/relaxplan/attachments/{{attId}}",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenB}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "13 unduh (A) masih 200",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('200',()=>pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/relaxplan/attachments/{{attId}}",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "14 push mutasi attachment: rejected",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('rejected',()=>pm.expect(pm.response.json().data.results[0].status).to.eql('rejected'));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/relaxplan/sync/push",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"device_id\": \"{{deviceId}}\", \"mutations\": [{\"mutation_id\": \"{{$guid}}\", \"entity\": \"attachment\", \"op\": \"upsert\", \"id\": \"{{$guid}}\", \"data\": {\"owner_type\": \"task\"}}]}"
+    }
+   }
+  },
+  {
+   "name": "15 tautan https (A): applied",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('applied',()=>pm.expect(pm.response.json().data.results[0].status).to.eql('applied'));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/relaxplan/sync/push",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"device_id\": \"{{deviceId}}\", \"mutations\": [{\"mutation_id\": \"{{$guid}}\", \"entity\": \"link\", \"op\": \"upsert\", \"id\": \"{{linkId}}\", \"data\": {\"owner_type\": \"task\", \"owner_id\": \"{{tA}}\", \"url\": \"https://drive.example.test/data\", \"description\": \"Data mentah\"}}]}"
+    }
+   }
+  },
+  {
+   "name": "16 tautan javascript: rejected",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('rejected',()=>pm.expect(pm.response.json().data.results[0].status).to.eql('rejected'));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/relaxplan/sync/push",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"device_id\": \"{{deviceId}}\", \"mutations\": [{\"mutation_id\": \"{{$guid}}\", \"entity\": \"link\", \"op\": \"upsert\", \"id\": \"{{$guid}}\", \"data\": {\"owner_type\": \"task\", \"owner_id\": \"{{tA}}\", \"url\": \"javascript:alert(1)\", \"description\": \"x\"}}]}"
+    }
+   }
+  },
+  {
+   "name": "17 tautan ke tugas milik B: rejected",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('rejected',()=>pm.expect(pm.response.json().data.results[0].status).to.eql('rejected'));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/relaxplan/sync/push",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenB}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"device_id\": \"{{deviceId}}\", \"mutations\": [{\"mutation_id\": \"{{$guid}}\", \"entity\": \"link\", \"op\": \"upsert\", \"id\": \"{{$guid}}\", \"data\": {\"owner_type\": \"task\", \"owner_id\": \"{{tA}}\", \"url\": \"https://a.test\", \"description\": \"x\"}}]}"
+    }
+   }
+  },
+  {
+   "name": "18 pull (A): tautan ikut",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const c=pm.response.json().data.changes.find(x=>x.entity==='link'&&x.id===pm.collectionVariables.get('linkId'));",
+       "pm.test('tautan',()=>{pm.expect(c).to.exist;pm.expect(c.data.url).to.eql('https://drive.example.test/data');});"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/relaxplan/sync/pull?limit=500",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "19 hapus lampiran (A): 204, lalu 204 lagi",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('204',()=>pm.response.to.have.status(204));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "url": "{{baseUrl}}/api/v1/relaxplan/attachments/{{attId}}",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "20 unduh setelah hapus: 404",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('404',()=>pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/relaxplan/attachments/{{attId}}",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "21 pull (A): tombstone lampiran",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const c=pm.response.json().data.changes.find(x=>x.entity==='attachment'&&x.id===pm.collectionVariables.get('attId'));",
+       "pm.test('tombstone',()=>{pm.expect(c.deleted).to.eql(true);pm.expect(c.data).to.eql(null);});"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/relaxplan/sync/pull?limit=500",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "22 hapus tugas tA (A): tautan ikut tombstone",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('applied',()=>pm.expect(pm.response.json().data.results[0].status).to.eql('applied'));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/relaxplan/sync/push",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"device_id\": \"{{deviceId}}\", \"mutations\": [{\"mutation_id\": \"{{$guid}}\", \"entity\": \"task\", \"op\": \"delete\", \"id\": \"{{tA}}\"}]}"
+    }
+   }
+  },
+  {
+   "name": "23 pull (A): tautan tombstone",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const c=pm.response.json().data.changes.find(x=>x.entity==='link'&&x.id===pm.collectionVariables.get('linkId'));",
+       "pm.test('tombstone',()=>pm.expect(c.deleted).to.eql(true));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/relaxplan/sync/pull?limit=500",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA}}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "24 GET /config: batas lampiran",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const l=pm.response.json().data.limits.relaxplan;",
+       "pm.test('batas',()=>{pm.expect(l.attachment_max_bytes).to.eql(5242880);pm.expect(l.attachments_per_item).to.eql(3);pm.expect(l.attachments_quota_bytes).to.eql(52428800);pm.expect(l.links_per_item).to.eql(10);});"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/config",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     }
+    ]
+   }
+  }
+ ],
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:8000"
+  },
+  {
+   "key": "tokenA",
+   "value": ""
+  },
+  {
+   "key": "tokenB",
+   "value": ""
+  }
+ ]
+}

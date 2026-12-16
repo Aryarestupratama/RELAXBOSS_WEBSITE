@@ -136,6 +136,13 @@ class AppServiceProvider extends ServiceProvider
                 ->response(fn (Request $request, array $headers) => ApiError::rateLimited($headers, 'Terlalu banyak sinkron.'));
         });
 
+        // API-P004 (RULE-044): batas unggah lampiran per menit per pengguna. Unduh dan hapus memakai `api-user`.
+        RateLimiter::for('relaxplan-upload', function (Request $request): Limit {
+            return Limit::perMinute((int) config('relaxboss.relaxplan.attachment_uploads_per_minute'))
+                ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip()))
+                ->response(fn (Request $request, array $headers) => ApiError::rateLimited($headers, 'Terlalu banyak unggahan. Coba lagi sebentar.'));
+        });
+
         // API-P003 (RULE-044): batas Bagi dengan AI per menit per pengguna. Kuota harian ada di Action `SplitTask`.
         // Kode `busy` (bukan `rate_limited`) agar klien menampilkan "tunggu sebentar", bukan "jatah habis" (`daily_limit`).
         RateLimiter::for('relaxplan-split', function (Request $request): Limit {

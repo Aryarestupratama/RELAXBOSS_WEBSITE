@@ -1,5 +1,5 @@
 # RelaxBoss - Progress
-Version: 2.08 | Status: Living document | Last updated: 2026-12-12
+Version: 2.09 | Status: Living document | Last updated: 2026-12-12
 Owner: Founder (solo developer)
 
 Dokumen ini dibaca pertama setiap mulai bekerja. Perbarui di akhir setiap task atau sesi. Dokumen proyek disimpan **di luar repo kode** (RULE-014). Riwayat lama (TASK-001 sampai TASK-009 versi sebelumnya) dihapus karena proyek dirombak dari awal.
@@ -231,6 +231,7 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-17 | TASK-P099 (Relaxplan, backend lampiran; dicatat di progress mobile): **Doing** sampai founder mengonfirmasi uji. Migration `2026_12_17_000032` (`relaxplan_attachments`, `relaxplan_links`), API-P004 sampai P006 dan P011, entitas sinkron `link` dan `attachment`, koleksi Postman `Relaxplan-P099`, `p099-seed.php`, `p099-check.php`. |
 | 2026-12-14 | TASK-P090 **Done** (uji lolos, sudah commit dan push). TASK-P091 (dicatat di progress mobile): migration `2026_12_14_000030` (`is_pinned`), **Doing** menunggu uji. |
 | 2026-12-14 | TASK-P090 (Relaxplan, backend catatan; dicatat di progress mobile): **Doing** sampai founder mengonfirmasi uji. Migration `2026_12_14_000029`, entitas sinkron `note`, koleksi Postman `Relaxplan-P090`. |
 | 2026-12-12 | TASK-P070 (Relaxplan, backend Fase 2; dicatat di progress mobile) **Done**: uji Postman (koleksi `Relaxplan-P070`) dan uji manual lolos semua, sudah di-commit dan di-push (dikonfirmasi founder 2026-12-12; hasil per butir tidak dirinci). Hanya dokumen yang berubah (Architecture 1.91, Schema 1.24, progress 2.06); label `[Unverified]` Fase 2 menjadi `[Verified]`. Klien mobile memakai kontrak ini lewat TASK-P071. |

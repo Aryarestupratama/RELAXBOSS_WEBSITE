@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Account;
 
+use App\Actions\Relaxplan\ManageAttachments;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -42,7 +43,10 @@ final class DeleteUserAccount
     /**
      * @throws ValidationException
      */
-    public function __construct(private readonly ManageUserAvatar $avatar) {}
+    public function __construct(
+        private readonly ManageUserAvatar $avatar,
+        private readonly ManageAttachments $attachments,
+    ) {}
 
     public function handle(User $user, string $password): void
     {
@@ -87,6 +91,9 @@ final class DeleteUserAccount
 
         // Foto profil ikut dihapus (FR-019): berkasnya di luar cascade basis data.
         $this->avatar->purge((int) $user->getKey());
+
+        // Lampiran berkas Relaxplan (TASK-P099): barisnya ikut cascade, berkasnya di luar cascade basis data.
+        $this->attachments->purgeUserFiles((int) $user->getKey());
     }
 
     /**

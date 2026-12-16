@@ -1,5 +1,5 @@
 # RelaxBoss - Database Schema
-Version: 1.26 | Status: Draft | Last updated: 2026-12-12
+Version: 1.27 | Status: Draft | Last updated: 2026-12-12
 Depends on: PRD v1.5, Architecture v1.44 | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Kedalaman: **Lite**. Segmen pengguna: mahasiswa saja.
@@ -294,6 +294,8 @@ Delapan tabel `relaxplan_*` untuk aplikasi Relaxplan; rancangan kolom lengkap ad
 | `relaxplan_mutations` | ENT-P06 | Idempotensi mutasi; PK gabungan `(user_id, mutation_id)`; dibersihkan setelah 30 hari |
 | `relaxplan_focus_sessions` | ENT-P07 | Sesi fokus dan jeda yang sudah berakhir (TASK-P070); angka dan cap waktu UTC saja, tanpa judul atau isi; `task_id` opsional, `ON DELETE SET NULL` |
 | `relaxplan_notes` | ENT-P08 | Catatan belajar (TASK-P090, migration `2026_12_14_000029`); memuat teks bebas pengguna, tidak boleh masuk log atau admin; `task_id` dan `category_id` opsional, `ON DELETE SET NULL` |
+| `relaxplan_attachments` | ENT-P09 | Lampiran berkas tugas atau catatan (TASK-P099, migration `2026_12_17_000032`); `owner_type` (`task`/`note`) dan `owner_id` tanpa FK (polimorfik; dijaga Action); `original_name`, `mime` (daftar putih: jpeg, png, pdf, xlsx, docx; dideteksi dari isi), `size_bytes` (maks. 5.242.880), `storage_path` (disk privat `relaxplan/attachments/{user_id}/{id}`, tidak pernah dikirim ke klien); `user_id` `ON DELETE CASCADE`; tombstone saat dihapus (berkas dibuang, tidak dihitung kuota); nama berkas isi pengguna, tidak boleh masuk log atau admin |
+| `relaxplan_links` | ENT-P11 | Tautan lampiran (TASK-P099, migration yang sama) saat ruang berkas penuh atau lebih praktis: `owner_type`, `owner_id`, `url` (maks. 2000, hanya http atau https), `description` (maks. 200); entitas sinkron penuh (`link`); isi pengguna, tidak boleh masuk log atau admin |
 | `relaxplan_split_requests` | ENT-P10 | Hanya kuota dan pemantauan teknis; tanpa judul, catatan, atau keluaran AI. Sejak TASK-P013 satu baris per permintaan `POST /relaxplan/split` yang dijawab 200: `success` true, `ai_text` true bila teks dari AI; kuota harian = baris `ai_text = true` sejak 00.00 WIB |
 
 Penyimpangan terhadap konvensi tabel web (bagian 1), sengaja dan khusus tabel `relaxplan_*`, karena sinkron offline-first: (1) PK `uuid` dibuat klien, bukan bigint; (2) **soft delete** lewat `deleted_at` (tombstone, dibersihkan setelah 90 hari oleh `relaxplan:prune-tombstones`, TASK-P016) karena klien perlu tahu apa yang dihapus; (3) `created_at`, `updated_at`, `deleted_at`, `applied_at` memakai presisi 6 digit (kursor sinkron `(user_id, updated_at, id)`); (4) teks pribadi (`title`, `description`, nama kategori) **tidak** memakai cast `encrypted` (keputusan OQ-S1, 2026-12-06), sehingga RULE-032 tidak berlaku untuk tabel ini dan klaim publik tidak boleh menyebut enkripsi data tugas (RULE-049).
@@ -398,6 +400,7 @@ OQ-1 (sumber dan izin Instrumen asli, termasuk memeriksa perilaku pembalikan sko
 |---|---|---|
 | 1.24 | 2026-12-12 | TASK-P070 **Done** atas konfirmasi founder (uji Postman dan uji manual lolos semua); label implementasi Fase 2 menjadi `[Verified]`. Hanya dokumen. |
 | 1.25 | 2026-12-14 | TASK-P090: tabel `relaxplan_notes` (ENT-P08). Belum dijalankan founder. |
+| 1.27 | 2026-12-17 | TASK-P099: tabel `relaxplan_attachments` (ENT-P09, daftar putih diperluas ke xlsx dan docx) dan `relaxplan_links` (ENT-P11), migration `2026_12_17_000032`. Belum dijalankan founder. |
 | 1.23 | 2026-12-12 | TASK-P070 (Relaxplan, Fase 2): tiga migration `2026_12_12_000026` sampai `000028` (`start_time`, `end_time` pada tugas; tabel `relaxplan_focus_sessions`, ENT-P07; kolom Pomodoro pada pengaturan). Belum dijalankan founder. |
 | 1.20 | 2026-12-10 | TASK-P013: arti kolom `relaxplan_split_requests` dan cara kuota dihitung. Tanpa migration. |
 | 1.22 | 2026-12-12 | TASK-P015 (Doc Sync): catatan validasi `relaxplan_plans.minutes_per_day` (15..720) dan bahwa data pull tidak memuat `created_at` (OQ-P20). Tanpa migration. |

@@ -23,6 +23,8 @@ enum RelaxplanEntity: string
     case Settings = 'settings';
     case FocusSession = 'focus_session';
     case Note = 'note';
+    case Link = 'link';
+    case Attachment = 'attachment';
 
     /** ID tetap baris `settings` (satu baris per pengguna; OQ-P12 pilihan B). */
     public const SETTINGS_ID = 'me';
@@ -37,7 +39,18 @@ enum RelaxplanEntity: string
             self::Settings => 'relaxplan_settings',
             self::FocusSession => 'relaxplan_focus_sessions',
             self::Note => 'relaxplan_notes',
+            self::Link => 'relaxplan_links',
+            self::Attachment => 'relaxplan_attachments',
         };
+    }
+
+    /**
+     * `attachment` hanya dibaca lewat pull: berkasnya masuk dan keluar lewat API-P004 sampai API-P006, jadi
+     * mutasi `attachment` di API-P002 ditolak.
+     */
+    public function isReadOnly(): bool
+    {
+        return $this === self::Attachment;
     }
 
     /** `settings` tidak punya `id` dan tidak punya tombstone (kuncinya `user_id`). */
@@ -130,6 +143,20 @@ enum RelaxplanEntity: string
                 'understanding' => 'int',
                 'is_pinned' => 'bool',
             ],
+            self::Link => [
+                'owner_type' => 'string',
+                'owner_id' => 'string',
+                'url' => 'string',
+                'description' => 'string',
+            ],
+            // Metadata saja; `storage_path` tidak pernah dikirim ke klien.
+            self::Attachment => [
+                'owner_type' => 'string',
+                'owner_id' => 'string',
+                'original_name' => 'string',
+                'mime' => 'string',
+                'size_bytes' => 'int',
+            ],
         };
     }
 
@@ -165,6 +192,8 @@ enum RelaxplanEntity: string
         $focusMaxSeconds = (int) config('relaxboss.relaxplan.focus_max_seconds');
         $topicMax = (int) config('relaxboss.relaxplan.note_topic_max_chars');
         $noteMax = (int) config('relaxboss.relaxplan.note_max_chars');
+        $urlMax = (int) config('relaxboss.relaxplan.link_url_max_chars');
+        $linkDescriptionMax = (int) config('relaxboss.relaxplan.link_description_max_chars');
         $info = ['client_updated_at' => ['sometimes', 'nullable', 'date']];
 
         return $info + match ($this) {
@@ -265,6 +294,14 @@ enum RelaxplanEntity: string
                 'understanding' => ['sometimes', 'nullable', 'integer', 'between:1,3'],
                 'is_pinned' => ['sometimes', 'boolean'],
             ],
+            // Pemilik (tugas atau catatan) diperiksa di `ApplySyncMutations::assertLinkOwner()`.
+            self::Link => [
+                'owner_type' => ['required', 'string', 'in:task,note'],
+                'owner_id' => ['required', 'uuid'],
+                'url' => ['required', 'string', "max:{$urlMax}", 'url:http,https'],
+                'description' => ['required', 'string', "max:{$linkDescriptionMax}"],
+            ],
+            self::Attachment => [],
         };
     }
 
@@ -285,6 +322,7 @@ enum RelaxplanEntity: string
             'date' => 'Format waktu tidak valid.',
             'date_format' => 'Format tanggal atau jam tidak valid.',
             'regex' => 'Format isian tidak valid.',
+            'url' => 'Tautan harus diawali http:// atau https://.',
             'between' => 'Nilai harus di antara :min dan :max.',
             'max' => 'Isian terlalu panjang atau terlalu besar (maksimal :max).',
             'after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal mulai.',

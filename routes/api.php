@@ -112,6 +112,19 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('consent', ApiRelaxplan\ConsentShowController::class)->name('consent.show');
             Route::post('consent', ApiRelaxplan\ConsentStoreController::class)->name('consent.store');
 
+            // Lampiran berkas (API-P004 sampai P006, P011; TASK-P099): hanya milik sendiri. Unggah dibatasi limiter
+            // `relaxplan-upload`; kuota, unduh, dan hapus memakai `api-user`. Tautan lampiran lewat sinkron (`link`).
+            Route::get('attachments/quota', [ApiRelaxplan\AttachmentController::class, 'quota'])->name('attachments.quota');
+            Route::post('attachments', [ApiRelaxplan\AttachmentController::class, 'store'])
+                ->middleware('throttle:relaxplan-upload')
+                ->name('attachments.store');
+            Route::get('attachments/{attachment}', [ApiRelaxplan\AttachmentController::class, 'show'])
+                ->whereUuid('attachment')
+                ->name('attachments.show');
+            Route::delete('attachments/{attachment}', [ApiRelaxplan\AttachmentController::class, 'destroy'])
+                ->whereUuid('attachment')
+                ->name('attachments.destroy');
+
             // Bagi dengan AI (API-P003, TASK-P013): usulan pembagian tugas per hari; tidak membuat tugas dan tidak menyimpan isi.
             // `relaxplan.consent` (TASK-P022) menahan sampai consent AI Relaxplan versi terbaru disetujui (403 `consent_required`);
             // menggantikan penahan sementara `ai.consent` milik RelaxMate (OQ-P31). Batas per menit: limiter `relaxplan-split`

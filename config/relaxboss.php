@@ -183,6 +183,24 @@ return [
         // Catatan belajar (ENT-P08, TASK-P090).
         'note_topic_max_chars' => 120,
         'note_max_chars' => 10000,
+        // Lampiran (ENT-P09, ENT-P11, TASK-P099; OQ-P81). Angka asumsi (RULE-026), kecuali yang diputuskan founder
+        // 2026-12-16: berkas maks. 5 MB, 3 per tugas atau catatan, kuota total 50 MB per pengguna. Tautan: batas
+        // jumlah, panjang tautan, dan panjang deskripsi adalah `[Assumption]` (OQ-P81c).
+        'attachment_max_bytes' => 5242880,
+        'attachments_per_item' => 3,
+        'attachments_quota_bytes' => 52428800,
+        'attachment_uploads_per_minute' => 20,
+        // Daftar putih tipe berkas (jenis terdeteksi di server, bukan ekstensi atau tipe kiriman klien).
+        'attachment_mimes' => [
+            'image/jpeg',
+            'image/png',
+            'application/pdf',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        ],
+        'links_per_item' => 10,
+        'link_url_max_chars' => 2000,
+        'link_description_max_chars' => 200,
         'sync' => [
             // API-P002: batas per permintaan dan batas per menit per pengguna (limiter `relaxplan-sync`).
             'max_mutations' => 100,

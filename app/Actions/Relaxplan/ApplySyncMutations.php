@@ -11,6 +11,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -85,6 +86,10 @@ final class ApplySyncMutations
      */
     private function run(User $user, RelaxplanEntity $entity, string $mutationId, string $op, string $id, array $data): array
     {
+        if ($entity->isReadOnly()) {
+            throw ValidationException::withMessages(['entity' => ['Lampiran berkas dikirim lewat unggahan, bukan sinkron.']]);
+        }
+
         $this->assertId($entity, $id);
 
         // Gerbang idempotensi: baris catatan dibuat lebih dulu. Dua permintaan dengan mutation_id sama saling
@@ -148,6 +153,7 @@ final class ApplySyncMutations
             RelaxplanEntity::Category => $this->applyCategoryRules($existing, $validated),
             RelaxplanEntity::Task => $this->applyTaskRules($existing, $validated, $now),
             RelaxplanEntity::Subtask => $this->applySubtaskRules($user, $id, $validated),
+            RelaxplanEntity::Link => $this->applyLinkRules($user, $id, $validated),
             default => $validated,
         };
 
@@ -210,6 +216,31 @@ final class ApplySyncMutations
         if ($entity === RelaxplanEntity::Task) {
             DB::table('relaxplan_subtasks')->where('user_id', $userId)->where('task_id', $id)->whereNull('deleted_at')
                 ->update(['deleted_at' => $stamp, 'updated_at' => $stamp]);
+        }
+
+        // Tautan dan lampiran berkas ikut dihapus bersama pemiliknya (tugas atau catatan), supaya perangkat lain
+        // menerima tombstone-nya lewat pull dan berkasnya tidak tertinggal di disk (ENT-P09, ENT-P11).
+        if ($entity === RelaxplanEntity::Task || $entity === RelaxplanEntity::Note) {
+            $ownerType = $entity === RelaxplanEntity::Task ? 'task' : 'note';
+
+            DB::table('relaxplan_links')
+                ->where('user_id', $userId)->where('owner_type', $ownerType)->where('owner_id', $id)->whereNull('deleted_at')
+                ->update(['deleted_at' => $stamp, 'updated_at' => $stamp]);
+
+            $paths = DB::table('relaxplan_attachments')
+                ->where('user_id', $userId)->where('owner_type', $ownerType)->where('owner_id', $id)->whereNull('deleted_at')
+                ->pluck('storage_path')->all();
+
+            if ($paths !== []) {
+                DB::table('relaxplan_attachments')
+                    ->where('user_id', $userId)->where('owner_type', $ownerType)->where('owner_id', $id)->whereNull('deleted_at')
+                    ->update(['deleted_at' => $stamp, 'updated_at' => $stamp]);
+
+                // Berkas dibuang setelah commit: bila transaksi dibatalkan, berkas tidak hilang dari baris yang tersisa.
+                DB::afterCommit(static function () use ($paths): void {
+                    Storage::disk('local')->delete($paths);
+                });
+            }
         }
 
         // Schema ENT-P01: tugas dan rencana dari kategori yang dihapus menjadi "Tanpa kategori".
@@ -351,6 +382,43 @@ final class ApplySyncMutations
         if ($others >= $max) {
             throw ValidationException::withMessages(['task_id' => ["Subtugas sudah mencapai batas {$max} per tugas."]]);
         }
+
+        return $validated;
+    }
+
+    /**
+     * Tautan lampiran (ENT-P11): pemiliknya harus tugas atau catatan hidup milik pengguna, dan jumlah tautan aktif
+     * per pemilik dibatasi `links_per_item` (OQ-P81c `[Assumption]`). Tautan tidak ikut batas berkas (OQ-P81e).
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function applyLinkRules(User $user, string $id, array $validated): array
+    {
+        $ownerType = (string) $validated['owner_type'];
+        $ownerId = Str::lower((string) $validated['owner_id']);
+
+        $ownerExists = DB::table($ownerType === 'note' ? 'relaxplan_notes' : 'relaxplan_tasks')
+            ->where('user_id', $user->getKey())->where('id', $ownerId)->whereNull('deleted_at')->exists();
+
+        if (! $ownerExists) {
+            throw ValidationException::withMessages(['owner_id' => ['Data induknya belum ada di server.']]);
+        }
+
+        $max = (int) config('relaxboss.relaxplan.links_per_item');
+
+        $others = DB::table('relaxplan_links')
+            ->where('user_id', $user->getKey())
+            ->where('owner_type', $ownerType)->where('owner_id', $ownerId)
+            ->whereNull('deleted_at')
+            ->where('id', '!=', $id)
+            ->count();
+
+        if ($others >= $max) {
+            throw ValidationException::withMessages(['owner_id' => ["Tautan sudah mencapai batas {$max} per tugas atau catatan."]]);
+        }
+
+        $validated['owner_id'] = $ownerId;
 
         return $validated;
     }

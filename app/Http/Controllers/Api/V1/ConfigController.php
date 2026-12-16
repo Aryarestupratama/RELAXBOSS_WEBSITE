@@ -39,6 +39,13 @@ final class ConfigController extends Controller
                     'split_max_days' => (int) config('relaxboss.relaxplan.split_max_days'),
                     'split_note_max_chars' => (int) config('relaxboss.relaxplan.split_note_max_chars'),
                     'split_per_day' => (int) config('relaxboss.relaxplan.split_per_day'),
+                    // Lampiran (TASK-P099).
+                    'attachment_max_bytes' => (int) config('relaxboss.relaxplan.attachment_max_bytes'),
+                    'attachments_per_item' => (int) config('relaxboss.relaxplan.attachments_per_item'),
+                    'attachments_quota_bytes' => (int) config('relaxboss.relaxplan.attachments_quota_bytes'),
+                    'links_per_item' => (int) config('relaxboss.relaxplan.links_per_item'),
+                    'link_url_max_chars' => (int) config('relaxboss.relaxplan.link_url_max_chars'),
+                    'link_description_max_chars' => (int) config('relaxboss.relaxplan.link_description_max_chars'),
                 ],
             ],
         ]]);
