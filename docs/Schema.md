@@ -288,7 +288,7 @@ Delapan tabel `relaxplan_*` untuk aplikasi Relaxplan; rancangan kolom lengkap ad
 |---|---|---|
 | `relaxplan_categories` | ENT-P01 | Kategori bawaan dibuat server (`SeedDefaultCategories`, TASK-P012) |
 | `relaxplan_plans` | ENT-P02 | Satu baris per pembagian AI yang diterapkan. Validasi push: `minutes_per_day` 15..720 (berbeda dari `/split` yang menerima 1..1440; OQ-P34), rentang tanggal maks. 31 hari |
-| `relaxplan_tasks` | ENT-P03 | Tenggat `due_date` (date) dan `due_time` (time) mengambang, tanpa zona waktu; `completed_at` UTC. Sejak TASK-P070: `start_time` dan `end_time` (time nullable), blok pada Jadwal untuk hari `due_date` |
+| `relaxplan_tasks` | ENT-P03 | Tenggat `due_date` (date) dan `due_time` (time) mengambang, tanpa zona waktu; `completed_at` UTC. Sejak TASK-P070: `start_time` dan `end_time` (time nullable), blok pada Jadwal untuk hari `due_date`. Sejak TASK-P083 (pengingat per tugas, migration `2026_12_16_000031`): `reminder_offsets` (varchar(40) nullable), menit sebelum tenggat dipisah koma seperti pada `relaxplan_settings`; null mengikuti pengaturan pengguna |
 | `relaxplan_subtasks` | ENT-P04 | `user_id` disimpan juga agar sinkron per pengguna tanpa gabungan tabel |
 | `relaxplan_settings` | ENT-P05 | Satu baris per pengguna; PK `user_id`. Sejak TASK-P070: empat kolom Pomodoro (bawaan 25, 5, 15, 4) |
 | `relaxplan_mutations` | ENT-P06 | Idempotensi mutasi; PK gabungan `(user_id, mutation_id)`; dibersihkan setelah 30 hari |

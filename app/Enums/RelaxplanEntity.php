@@ -87,6 +87,7 @@ enum RelaxplanEntity: string
                 'start_time' => 'time',
                 'end_time' => 'time',
                 'estimate_minutes' => 'int',
+                'reminder_offsets' => 'string',
                 'completed_at' => 'timestamp',
             ],
             self::Subtask => [
@@ -219,6 +220,8 @@ enum RelaxplanEntity: string
                 'start_time' => ['sometimes', 'nullable', 'date_format:H:i,H:i:s'],
                 'end_time' => ['sometimes', 'nullable', 'date_format:H:i,H:i:s'],
                 'estimate_minutes' => ['sometimes', 'nullable', 'integer', 'between:1,1440'],
+                // Pengingat per tugas: format sama dengan `settings.reminder_offsets`; null mengikuti pengaturan pengguna.
+                'reminder_offsets' => ['sometimes', 'nullable', 'string', 'max:40', 'regex:/^\d{1,4}(,\d{1,4}){0,9}$/'],
                 'completed_at' => ['sometimes', 'nullable', 'date'],
             ],
             self::Subtask => [
