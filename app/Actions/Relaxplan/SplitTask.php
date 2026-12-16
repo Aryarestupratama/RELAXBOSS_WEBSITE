@@ -23,6 +23,7 @@ use Illuminate\Validation\ValidationException;
  *
  * Urutan: (1) pemeriksaan isi yang butuh data server (kategori milik sendiri, tenggat tidak di masa lalu,
  * rentang, hari tersedia); (2) porsi per hari dihitung `TaskSplitPlanner`, deterministik; (3) kuota harian;
+ * (3b) jam blok tiap hari bila `preferred_period` diisi (`TaskSplitPlanner::block`, deterministik, tidak ke AI);
  * (4) judul dan deskripsi dari AI, atau teks cadangan "Bagian n dari N" bila AI gagal (`ai_text = false`);
  * (5) satu baris catatan di `relaxplan_split_requests` tanpa isi (RULE-P083).
  *
@@ -38,8 +39,8 @@ final class SplitTask
     ) {}
 
     /**
-     * @param  array{title: string, category_id?: string|null, start_date: string, deadline: string, minutes_per_day: int, skip_weekdays?: list<int>|null, note?: string|null}  $input  sudah divalidasi `SplitTaskRequest`
-     * @return array{method: string, ai_text: bool, total_days: int, items: list<array<string, mixed>>, skipped: list<array{date: string, reason: string}>, remaining_today: int}
+     * @param  array{title: string, category_id?: string|null, start_date: string, deadline: string, minutes_per_day: int, skip_weekdays?: list<int>|null, note?: string|null, preferred_period?: string|null}  $input  sudah divalidasi `SplitTaskRequest`
+     * @return array{method: string, ai_text: bool, preferred_period: string|null, total_days: int, items: list<array<string, mixed>>, skipped: list<array{date: string, reason: string}>, remaining_today: int}
      *
      * @throws ValidationException isi tidak dapat dibagi (kategori, tenggat lewat, rentang, semua hari dilewati)
      * @throws SplitQuotaExceededException kuota harian habis
@@ -101,6 +102,9 @@ final class SplitTask
             $texts = TaskSplitTextParser::fallback(count($dates));
         }
 
+        $period = $input['preferred_period'] ?? null;
+        $block = is_string($period) ? $this->planner->block((int) $input['minutes_per_day'], $period) : null;
+
         $items = [];
 
         foreach ($plan['days'] as $index => $day) {
@@ -108,6 +112,8 @@ final class SplitTask
                 'date' => $day['date'],
                 'portion_percent' => $day['portion_percent'],
                 'minutes' => $day['minutes'],
+                'start_time' => $block['start_time'] ?? null,
+                'end_time' => $block['end_time'] ?? null,
                 'title' => $texts[$index]['title'],
                 'description' => $texts[$index]['description'],
             ];
@@ -122,6 +128,7 @@ final class SplitTask
         return [
             'method' => TaskSplitPlanner::METHOD,
             'ai_text' => $aiText,
+            'preferred_period' => is_string($period) ? $period : null,
             'total_days' => count($items),
             'items' => $items,
             'skipped' => $plan['skipped'],

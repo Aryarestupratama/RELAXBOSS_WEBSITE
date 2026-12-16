@@ -1,0 +1,235 @@
+{
+ "info": {
+  "name": "Relaxplan Backend - TASK-P096",
+  "description": "Uji jam per bagian di POST /api/v1/relaxplan/split (API-P003, `preferred_period`). Jalankan docs/postman/p013-seed.php di tinker (akun a1 dengan consent AI), salin tokenA1 ke Variables, lalu Run berurutan. 4 permintaan; batas per menit 3 per akun, jadi jalankan 2 kali dengan jeda 1 menit atau tunggu sebelum permintaan ke-4. Pemeriksaan murni logika jam: docs/postman/p096-check.php.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "event": [
+  {
+   "listen": "prerequest",
+   "script": {
+    "type": "text/javascript",
+    "exec": [
+     "const add = n => { const d = new Date(); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };",
+     "pm.collectionVariables.set('dP1', add(1));",
+     "pm.collectionVariables.set('dP3', add(3));"
+    ]
+   }
+  }
+ ],
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://127.0.0.1:8000/api/v1"
+  },
+  {
+   "key": "tokenA1",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "01 Malam, 120 menit: 19.00-21.00 (a1)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA1}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP3}}\",\n  \"minutes_per_day\": 120,\n  \"preferred_period\": \"evening\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"200\", () => pm.response.to.have.status(200));",
+       "const d = pm.response.json().data;",
+       "pm.test(\"preferred_period digemakan: evening\", () => pm.expect(d.preferred_period).to.eql(\"evening\"));",
+       "pm.test(\"tiap item berjam 19:00-21:00 dan menit 120\", () => d.items.forEach(i => { pm.expect(i.start_time).to.eql(\"19:00\"); pm.expect(i.end_time).to.eql(\"21:00\"); pm.expect(i.minutes).to.eql(120); }));",
+       "pm.test(\"porsi tetap berjumlah 100\", () => pm.expect(d.items.reduce((s, i) => s + i.portion_percent, 0)).to.eql(100));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "02 Pagi, 300 menit digeser lebih awal: 07.00-12.00 (a1)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA1}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP3}}\",\n  \"minutes_per_day\": 300,\n  \"preferred_period\": \"morning\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"200\", () => pm.response.to.have.status(200));",
+       "const d = pm.response.json().data;",
+       "pm.test(\"preferred_period digemakan: morning\", () => pm.expect(d.preferred_period).to.eql(\"morning\"));",
+       "pm.test(\"tiap item berjam 07:00-12:00 dan menit 300\", () => d.items.forEach(i => { pm.expect(i.start_time).to.eql(\"07:00\"); pm.expect(i.end_time).to.eql(\"12:00\"); pm.expect(i.minutes).to.eql(300); }));",
+       "pm.test(\"porsi tetap berjumlah 100\", () => pm.expect(d.items.reduce((s, i) => s + i.portion_percent, 0)).to.eql(100));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "03 Tanpa periode: jam null (a1)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA1}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP3}}\",\n  \"minutes_per_day\": 120\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"200\", () => pm.response.to.have.status(200));",
+       "const d = pm.response.json().data;",
+       "pm.test(\"tanpa periode: preferred_period, start_time, end_time null\", () => { pm.expect(d.preferred_period).to.eql(null); d.items.forEach(i => { pm.expect(i.start_time).to.eql(null); pm.expect(i.end_time).to.eql(null); }); });"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "04 Periode tidak dikenal ditolak (a1)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "X-App-Id",
+      "value": "relaxplan"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenA1}}"
+     }
+    ],
+    "url": "{{baseUrl}}/relaxplan/split",
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"title\": \"Laporan Praktikum Termodinamika\",\n  \"category_id\": null,\n  \"start_date\": \"{{dP1}}\",\n  \"deadline\": \"{{dP3}}\",\n  \"minutes_per_day\": 120,\n  \"preferred_period\": \"midnight\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"422\", () => pm.response.to.have.status(422));",
+       "pm.test(\"galat pada preferred_period\", () => pm.expect(JSON.stringify(pm.response.json())).to.include(\"preferred_period\"));"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

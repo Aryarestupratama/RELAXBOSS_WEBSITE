@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Api\V1\Relaxplan;
 
+use App\Services\Relaxplan\TaskSplitPlanner;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * API-P003 (FR-P012). Memeriksa bentuk dan batas isian. Pemeriksaan yang butuh data server (kategori milik sendiri,
@@ -36,6 +38,7 @@ final class SplitTaskRequest extends FormRequest
             'skip_weekdays' => ['nullable', 'array', 'max:7'],
             'skip_weekdays.*' => ['integer', 'between:1,7', 'distinct'],
             'note' => ['nullable', 'string', "max:{$noteMax}"],
+            'preferred_period' => ['nullable', 'string', Rule::in(array_keys(TaskSplitPlanner::PERIODS))],
         ];
     }
 
@@ -67,6 +70,8 @@ final class SplitTaskRequest extends FormRequest
             'skip_weekdays.*.between' => 'Hari yang dilewati tidak valid.',
             'skip_weekdays.*.distinct' => 'Hari yang dilewati tidak boleh sama.',
             'note.string' => 'Catatan tidak valid.',
+            'preferred_period.in' => 'Jam belajar favorit tidak valid.',
+            'preferred_period.string' => 'Jam belajar favorit tidak valid.',
             'note.max' => "Catatan maksimal {$noteMax} karakter.",
         ];
     }

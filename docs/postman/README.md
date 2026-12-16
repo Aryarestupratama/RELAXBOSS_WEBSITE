@@ -9,6 +9,7 @@ Indeks berkas di folder ini. Semua uji manual (tanpa CI), memakai akun `@example
 | `Relaxplan-P011` | TASK-P011 | `X-App-Id`, nama dan kemampuan token per aplikasi, 403 lintas aplikasi | Variabel `baseUrl`, `password` |
 | `Relaxplan-P012` | TASK-P012 | `GET /relaxplan/sync/pull` (API-P001) dan `POST /relaxplan/sync/push` (API-P002); folder 12 (limiter) dijalankan terpisah dengan 31 iterasi | `p012-seed.php`, salin token ke Variables |
 | `Relaxplan-P013` | TASK-P013 | `POST /relaxplan/split` (API-P003): porsi, hari dilewati, kuota, 422, 429 | `p013-seed.php`; tunggu 1 menit sebelum mengulang |
+| `Relaxplan-P096` | TASK-P096 | `POST /relaxplan/split` dengan `preferred_period`: jam blok per periode, digeser, null, 422 | akun a1 dari `p013-seed.php`; batas 3 per menit |
 | `Relaxplan-P014` | TASK-P014 | Blok `limits.relaxplan` di `GET /config` | Hanya `baseUrl`; `config:clear` bila angka config diubah |
 | `Relaxplan-P017` | TASK-P017 | `min_app_version` per aplikasi (`X-App-Id`) | `.env` lokal: `MOBILE_MIN_APP_VERSION`, `RELAXPLAN_MIN_APP_VERSION`; kembalikan ke `0.0.0` setelah uji |
 | `Relaxplan-P022` | TASK-P022 | Consent AI Relaxplan (API-P010) dan gerbang consent di `/relaxplan/split` | `p022-seed.php` |
@@ -24,6 +25,7 @@ Indeks berkas di folder ini. Semua uji manual (tanpa CI), memakai akun `@example
 |---|---|
 | `p012-seed.php`, `p013-seed.php`, `p022-seed.php`, `p070-seed.php` | Membuat akun dan token uji untuk koleksi yang sama nomornya; aman diulang (akun `p0xx-*` lama dihapus lebih dulu) |
 | `p013-check.php` | Memeriksa Action `SplitTask` dengan klien AI palsu (tanpa Groq) |
+| `p096-check.php` | Memeriksa `TaskSplitPlanner::block` (jam per periode, murni) |
 | `p014-check.php` | Memeriksa fitur AI `todo`: enum, pool key, prompt, preflight, label admin |
 | `p016-check.php` | Memeriksa `relaxplan:prune-tombstones` dan hapus akun |
 | `p018-check.php` | Memeriksa prompt `todo-split.system.md`; bagian 5 (model sungguhan) hanya bila `$p018live = true` sebelum `include` |
