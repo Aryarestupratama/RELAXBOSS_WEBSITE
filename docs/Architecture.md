@@ -609,4 +609,4 @@ Pertanyaan tingkat produk (OQ-1 sampai OQ-10) ada di PRD.
 ### ADR-019 — Notifikasi dihitung saat dibaca
 Notifikasi bersifat opt-in dan hanya dalam aplikasi. Tidak ada email atau web push untuk rilis ini. Feed dan jumlah belum dibaca dihitung ketika pengguna membuka halaman/menandai dibaca; lonceng adalah tautan, bukan popover. Pengingat mood hanya memeriksa keberadaan catatan, tidak membaca isi `note`.
 | 1.93 | 2026-12-14 | TASK-P090 terverifikasi; TASK-P091: entitas `note` menerima `is_pinned` (boolean). Belum dijalankan. |
-| 1.94 | 2026-12-16 | TASK-P096: API-P003 menerima `preferred_period` dan membalas `start_time`, `end_time` per item (`TaskSplitPlanner::block`). Belum dijalankan. |
+| 1.94 | 2026-12-16 | TASK-P096: API-P003 menerima `preferred_period` dan membalas `start_time`, `end_time` per item (`TaskSplitPlanner::block`). Uji Postman lolos (founder 2026-12-16). |
