@@ -27,6 +27,7 @@ final class SplitTaskRequest extends FormRequest
     {
         $titleMax = (int) config('relaxboss.relaxplan.title_max_chars');
         $noteMax = (int) config('relaxboss.relaxplan.split_note_max_chars');
+        $minutesMin = (int) config('relaxboss.relaxplan.split_minutes_min');
         $minutesMax = (int) config('relaxboss.relaxplan.split_minutes_max');
 
         return [
@@ -34,7 +35,7 @@ final class SplitTaskRequest extends FormRequest
             'category_id' => ['nullable', 'uuid'],
             'start_date' => ['required', 'date_format:Y-m-d'],
             'deadline' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
-            'minutes_per_day' => ['required', 'integer', "between:1,{$minutesMax}"],
+            'minutes_per_day' => ['required', 'integer', "between:{$minutesMin},{$minutesMax}"],
             'skip_weekdays' => ['nullable', 'array', 'max:7'],
             'skip_weekdays.*' => ['integer', 'between:1,7', 'distinct'],
             'note' => ['nullable', 'string', "max:{$noteMax}"],
@@ -49,6 +50,7 @@ final class SplitTaskRequest extends FormRequest
     {
         $titleMax = (int) config('relaxboss.relaxplan.title_max_chars');
         $noteMax = (int) config('relaxboss.relaxplan.split_note_max_chars');
+        $minutesMin = (int) config('relaxboss.relaxplan.split_minutes_min');
         $minutesMax = (int) config('relaxboss.relaxplan.split_minutes_max');
 
         return [
@@ -63,7 +65,7 @@ final class SplitTaskRequest extends FormRequest
             'deadline.after_or_equal' => 'Tenggat tidak boleh sebelum tanggal mulai.',
             'minutes_per_day.required' => 'Waktu per hari wajib diisi.',
             'minutes_per_day.integer' => 'Waktu per hari harus berupa angka menit.',
-            'minutes_per_day.between' => "Waktu per hari antara 1 dan {$minutesMax} menit.",
+            'minutes_per_day.between' => "Waktu per hari antara {$minutesMin} dan {$minutesMax} menit.",
             'skip_weekdays.array' => 'Hari yang dilewati tidak valid.',
             'skip_weekdays.max' => 'Hari yang dilewati tidak valid.',
             'skip_weekdays.*.integer' => 'Hari yang dilewati tidak valid.',

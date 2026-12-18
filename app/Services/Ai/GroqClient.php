@@ -42,8 +42,12 @@ final class GroqClient implements ChatCompletionClient
 
     public function complete(AiFeature $feature, array $messages, ?array $responseFormat = null): AiCompletion
     {
-        /** @var array{model: string, fallback_model: ?string, max_completion_tokens: int, reasoning_effort: string, timeout: int} $config */
+        /** @var array{model: string, fallback_model: ?string, max_completion_tokens: int, reasoning_effort: string, timeout: int, total_timeout?: int} $config */
         $config = config("relaxboss.ai.features.{$feature->value}");
+        // Batas total semua percobaan; tanpa `total_timeout` perilaku lama (timeout per percobaan) tetap.
+        $deadline = isset($config['total_timeout']) && (int) $config['total_timeout'] > 0
+            ? microtime(true) + (int) $config['total_timeout']
+            : null;
 
         if (! $this->keys->hasKeys($feature)) {
             Log::warning('ai.unavailable', ['feature' => $feature->value, 'reason' => 'no_keys']);
@@ -57,16 +61,30 @@ final class GroqClient implements ChatCompletionClient
 
         foreach ($models as $model) {
             foreach ($this->keys->available($feature, $model, $offset) as $key) {
+                $timeout = $this->attemptTimeout($deadline, (int) $config['timeout']);
+
+                if ($timeout === null) {
+                    $reason = 'timeout'; // batas total habis: tidak mencoba lagi
+                    break 2;
+                }
+
                 $started = microtime(true);
 
                 try {
-                    $response = $this->send($model, $key->secret, $messages, $config, $responseFormat);
+                    $response = $this->send($model, $key->secret, $messages, $config, $timeout, $responseFormat);
 
                     // Schema ditolak (400): ulangi sekali tanpa response_format; parser tetap membaca teks bebas.
                     if ($responseFormat !== null && $response->status() === 400) {
                         $this->fail($feature, $model, $key, 'status_400_response_format', $started);
                         $started = microtime(true);
-                        $response = $this->send($model, $key->secret, $messages, $config, null);
+                        $timeout = $this->attemptTimeout($deadline, (int) $config['timeout']);
+
+                        if ($timeout === null) {
+                            $reason = 'timeout';
+                            break 2;
+                        }
+
+                        $response = $this->send($model, $key->secret, $messages, $config, $timeout, null);
                     }
                 } catch (ConnectionException) {
                     $reason = 'timeout';
@@ -149,7 +167,7 @@ final class GroqClient implements ChatCompletionClient
      * @param  array{max_completion_tokens: int, reasoning_effort: string, timeout: int}  $config
      * @param  array<string, mixed>|null  $responseFormat
      */
-    private function send(string $model, #[SensitiveParameter] string $secret, array $messages, array $config, ?array $responseFormat = null): Response
+    private function send(string $model, #[SensitiveParameter] string $secret, array $messages, array $config, int $timeout, ?array $responseFormat = null): Response
     {
         $payload = [
             'model' => $model,
@@ -176,8 +194,22 @@ final class GroqClient implements ChatCompletionClient
             ->acceptJson()
             ->asJson()
             ->connectTimeout(self::CONNECT_TIMEOUT_SECONDS)
-            ->timeout((int) $config['timeout'])
+            ->timeout($timeout)
             ->post(self::ENDPOINT, $payload);
+    }
+
+    /**
+     * Waktu tunggu satu percobaan: `timeout` fitur, dipotong sisa batas total. Null bila sisa kurang dari 1 detik.
+     */
+    private function attemptTimeout(?float $deadline, int $perAttempt): ?int
+    {
+        if ($deadline === null) {
+            return $perAttempt;
+        }
+
+        $left = (int) floor($deadline - microtime(true));
+
+        return $left < 1 ? null : min($perAttempt, $left);
     }
 
     private function parse(Response $response, string $model): ?AiCompletion

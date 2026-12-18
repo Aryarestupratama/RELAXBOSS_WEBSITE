@@ -173,8 +173,10 @@ return [
         'split_note_max_chars' => 500,
         'split_per_day' => 10,
         'split_per_minute' => 3,
-        // Waktu per hari pada formulir Bagi dengan AI: 1 sampai segini menit (sama dengan batas estimasi tugas, Schema ENT-P03).
-        'split_minutes_max' => 1440,
+        // Waktu per hari pada formulir Bagi dengan AI: split_minutes_min sampai split_minutes_max menit, sama dengan
+        // validasi `minutes_per_day` pada mutasi `plan` (OQ-P34, diputuskan founder 2026-12-18).
+        'split_minutes_min' => 15,
+        'split_minutes_max' => 720,
         // Jam awal hari bawaan (kolom `relaxplan_settings.day_start_hour`, rentang 0..6) bila pengguna belum punya baris pengaturan.
         'default_day_start_hour' => 4,
         // Sesi fokus (ENT-P07, TASK-P070): batas `planned_seconds` dan `actual_seconds` pada mutasi `focus_session`,
@@ -278,6 +280,9 @@ return [
                 'max_completion_tokens' => (int) env('AI_TODO_MAX_OUTPUT_TOKENS', 1600),
                 'reasoning_effort' => 'low',
                 'timeout' => (int) env('GROQ_TIMEOUT_SECONDS', 20),
+                // Batas total semua percobaan (model utama dan cadangan) untuk satu permintaan Bagi dengan AI (OQ-P33).
+                // Tiap percobaan dibatasi sisa waktu ini; klien mobile menunggu 25 detik.
+                'total_timeout' => (int) env('AI_TODO_TOTAL_TIMEOUT_SECONDS', 20),
             ],
         ],
     ],

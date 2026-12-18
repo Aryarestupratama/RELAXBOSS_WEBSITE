@@ -79,7 +79,7 @@ try {
         $p013check("rute: middleware {$m}", in_array($m, $middleware, true));
     }
     $p013check('limiter: relaxplan-split terdaftar', RateLimiter::limiter('relaxplan-split') !== null);
-    $p013check('config: split_per_day 10, split_per_minute 3, split_max_days 31, split_minutes_max 1440, jam awal bawaan 4', (int) config('relaxboss.relaxplan.split_per_day') === 10 && (int) config('relaxboss.relaxplan.split_per_minute') === 3 && (int) config('relaxboss.relaxplan.split_max_days') === 31 && (int) config('relaxboss.relaxplan.split_minutes_max') === 1440 && (int) config('relaxboss.relaxplan.default_day_start_hour') === 4);
+    $p013check('config: split_per_day 10, split_per_minute 3, split_max_days 31, split_minutes 15..720, jam awal bawaan 4', (int) config('relaxboss.relaxplan.split_per_day') === 10 && (int) config('relaxboss.relaxplan.split_per_minute') === 3 && (int) config('relaxboss.relaxplan.split_max_days') === 31 && (int) config('relaxboss.relaxplan.split_minutes_min') === 15 && (int) config('relaxboss.relaxplan.split_minutes_max') === 720 && (int) config('relaxboss.relaxplan.default_day_start_hour') === 4);
     $p013check('tabel catatan: hanya kolom teknis, tanpa kolom isi', Schema::getColumnListing('relaxplan_split_requests') === ['id', 'user_id', 'created_at', 'success', 'ai_text', 'days_count', 'duration_ms']);
 
     // --- data sementara ---
