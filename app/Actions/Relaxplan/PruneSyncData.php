@@ -23,12 +23,13 @@ use Illuminate\Support\Facades\DB;
  * Sesi fokus (TASK-P070) dibuang lebih dulu dari tugas. Sesi hidup yang `task_id`-nya menunjuk tugas yang akan dibuang
  * dikosongkan rujukannya dan `updated_at`-nya dinaikkan (FK `SET NULL` tidak mengubah `updated_at`), sehingga
  * perubahan itu ikut pull; sesi tetap menjadi riwayat.
+ * Catatan tidur (TASK-P121) tidak punya induk: hanya tombstone-nya yang dibuang.
  * `relaxplan_settings` tidak punya tombstone. Tidak ada isi pengguna yang dibaca atau dikembalikan (RULE-P040).
  */
 final class PruneSyncData
 {
     /**
-     * @return array{attachments: int, links: int, focus_sessions: int, notes: int, subtasks: int, tasks: int, plans: int, categories: int, mutations: int} jumlah baris yang dibuang
+     * @return array{attachments: int, links: int, focus_sessions: int, sleep_logs: int, notes: int, subtasks: int, tasks: int, plans: int, categories: int, mutations: int} jumlah baris yang dibuang
      */
     public function handle(): array
     {
@@ -48,6 +49,8 @@ final class PruneSyncData
             // Tombstone tautan dan lampiran (berkasnya sudah dibuang saat dihapus); hanya barisnya.
             $links = $this->expired('relaxplan_links', $tombstoneCutoff)->delete();
             $attachments = $this->expired('relaxplan_attachments', $tombstoneCutoff)->delete();
+
+            $sleepLogs = $this->expired('relaxplan_sleep_logs', $tombstoneCutoff)->delete();
 
             $notes = $this->expired('relaxplan_notes', $tombstoneCutoff)->delete();
 
@@ -93,6 +96,7 @@ final class PruneSyncData
                 'attachments' => (int) $attachments,
                 'links' => (int) $links,
                 'focus_sessions' => (int) $focusSessions,
+                'sleep_logs' => (int) $sleepLogs,
                 'notes' => (int) $notes,
                 'subtasks' => (int) $subtasks,
                 'tasks' => (int) $tasks,

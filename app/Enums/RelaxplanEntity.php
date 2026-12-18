@@ -25,6 +25,7 @@ enum RelaxplanEntity: string
     case Note = 'note';
     case Link = 'link';
     case Attachment = 'attachment';
+    case SleepLog = 'sleep_log';
 
     /** ID tetap baris `settings` (satu baris per pengguna; OQ-P12 pilihan B). */
     public const SETTINGS_ID = 'me';
@@ -41,6 +42,7 @@ enum RelaxplanEntity: string
             self::Note => 'relaxplan_notes',
             self::Link => 'relaxplan_links',
             self::Attachment => 'relaxplan_attachments',
+            self::SleepLog => 'relaxplan_sleep_logs',
         };
     }
 
@@ -156,6 +158,12 @@ enum RelaxplanEntity: string
                 'original_name' => 'string',
                 'mime' => 'string',
                 'size_bytes' => 'int',
+            ],
+            // Catatan tidur manual (TASK-P121): tanggal bangun dan dua jam mengambang.
+            self::SleepLog => [
+                'sleep_date' => 'date',
+                'bedtime' => 'time',
+                'wake_time' => 'time',
             ],
         };
     }
@@ -302,6 +310,11 @@ enum RelaxplanEntity: string
                 'description' => ['required', 'string', "max:{$linkDescriptionMax}"],
             ],
             self::Attachment => [],
+            self::SleepLog => [
+                'sleep_date' => ['required', 'date_format:Y-m-d'],
+                'bedtime' => ['required', 'date_format:H:i,H:i:s'],
+                'wake_time' => ['required', 'date_format:H:i,H:i:s', 'different:bedtime'],
+            ],
         };
     }
 
@@ -325,6 +338,7 @@ enum RelaxplanEntity: string
             'url' => 'Tautan harus diawali http:// atau https://.',
             'between' => 'Nilai harus di antara :min dan :max.',
             'max' => 'Isian terlalu panjang atau terlalu besar (maksimal :max).',
+            'different' => 'Jam bangun tidak boleh sama dengan jam tidur.',
             'after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal mulai.',
             'ended_at.after_or_equal' => 'Waktu selesai tidak boleh sebelum waktu mulai.',
         ];

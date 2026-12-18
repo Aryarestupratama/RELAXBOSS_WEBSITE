@@ -1,5 +1,5 @@
 # RelaxBoss - Database Schema
-Version: 1.27 | Status: Draft | Last updated: 2026-12-12
+Version: 1.28 | Status: Draft | Last updated: 2026-12-12
 Depends on: PRD v1.5, Architecture v1.44 | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Kedalaman: **Lite**. Segmen pengguna: mahasiswa saja.
@@ -295,6 +295,7 @@ Delapan tabel `relaxplan_*` untuk aplikasi Relaxplan; rancangan kolom lengkap ad
 | `relaxplan_focus_sessions` | ENT-P07 | Sesi fokus dan jeda yang sudah berakhir (TASK-P070); angka dan cap waktu UTC saja, tanpa judul atau isi; `task_id` opsional, `ON DELETE SET NULL` |
 | `relaxplan_notes` | ENT-P08 | Catatan belajar (TASK-P090, migration `2026_12_14_000029`); memuat teks bebas pengguna, tidak boleh masuk log atau admin; `task_id` dan `category_id` opsional, `ON DELETE SET NULL` |
 | `relaxplan_attachments` | ENT-P09 | Lampiran berkas tugas atau catatan (TASK-P099, migration `2026_12_17_000032`); `owner_type` (`task`/`note`) dan `owner_id` tanpa FK (polimorfik; dijaga Action); `original_name`, `mime` (daftar putih: jpeg, png, pdf, xlsx, docx; dideteksi dari isi), `size_bytes` (maks. 5.242.880), `storage_path` (disk privat `relaxplan/attachments/{user_id}/{id}`, tidak pernah dikirim ke klien); `user_id` `ON DELETE CASCADE`; tombstone saat dihapus (berkas dibuang, tidak dihitung kuota); nama berkas isi pengguna, tidak boleh masuk log atau admin |
+| `relaxplan_sleep_logs` | ENT-P12 | Catatan tidur manual (TASK-P121, migration `2026_12_18_000033`; FR-P035): satu baris per malam yang dicatat pengguna; `sleep_date` (tanggal bangun), `bedtime` dan `wake_time` (jam mengambang `HH:mm`, bangun tidak boleh sama dengan tidur; bangun lebih awal dari tidur berarti lewat tengah malam, durasi dihitung klien). Tanpa induk dan tanpa FK selain `user_id`. Satu catatan per tanggal dijaga klien, bukan server (dua perangkat offline bisa membuat dua baris; klien memakai yang `updated_at`-nya terbaru). Data tidur tidak boleh masuk log, admin, atau AI (RULE-040) |
 | `relaxplan_links` | ENT-P11 | Tautan lampiran (TASK-P099, migration yang sama) saat ruang berkas penuh atau lebih praktis: `owner_type`, `owner_id`, `url` (maks. 2000, hanya http atau https), `description` (maks. 200); entitas sinkron penuh (`link`); isi pengguna, tidak boleh masuk log atau admin |
 | `relaxplan_split_requests` | ENT-P10 | Hanya kuota dan pemantauan teknis; tanpa judul, catatan, atau keluaran AI. Sejak TASK-P013 satu baris per permintaan `POST /relaxplan/split` yang dijawab 200: `success` true, `ai_text` true bila teks dari AI; kuota harian = baris `ai_text = true` sejak 00.00 WIB |
 
@@ -400,6 +401,7 @@ OQ-1 (sumber dan izin Instrumen asli, termasuk memeriksa perilaku pembalikan sko
 |---|---|---|
 | 1.24 | 2026-12-12 | TASK-P070 **Done** atas konfirmasi founder (uji Postman dan uji manual lolos semua); label implementasi Fase 2 menjadi `[Verified]`. Hanya dokumen. |
 | 1.25 | 2026-12-14 | TASK-P090: tabel `relaxplan_notes` (ENT-P08). Belum dijalankan founder. |
+| 1.28 | 2026-12-18 | TASK-P121: tabel `relaxplan_sleep_logs` (ENT-P12), migration `2026_12_18_000033`. Belum dijalankan founder. |
 | 1.27 | 2026-12-17 | TASK-P099: tabel `relaxplan_attachments` (ENT-P09, daftar putih diperluas ke xlsx dan docx) dan `relaxplan_links` (ENT-P11), migration `2026_12_17_000032`. Belum dijalankan founder. |
 | 1.23 | 2026-12-12 | TASK-P070 (Relaxplan, Fase 2): tiga migration `2026_12_12_000026` sampai `000028` (`start_time`, `end_time` pada tugas; tabel `relaxplan_focus_sessions`, ENT-P07; kolom Pomodoro pada pengaturan). Belum dijalankan founder. |
 | 1.20 | 2026-12-10 | TASK-P013: arti kolom `relaxplan_split_requests` dan cara kuota dihitung. Tanpa migration. |
