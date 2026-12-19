@@ -131,6 +131,7 @@ enum RelaxplanEntity: string
                 'pomodoro_short_break_minutes' => 'int',
                 'pomodoro_long_break_minutes' => 'int',
                 'pomodoro_cycles' => 'int',
+                'theme' => 'string',
             ],
             self::FocusSession => [
                 'task_id' => 'string',
@@ -291,6 +292,7 @@ enum RelaxplanEntity: string
                 'pomodoro_short_break_minutes' => ['sometimes', 'integer', 'between:1,30'],
                 'pomodoro_long_break_minutes' => ['sometimes', 'integer', 'between:5,60'],
                 'pomodoro_cycles' => ['sometimes', 'integer', 'between:2,8'],
+                'theme' => ['sometimes', 'required', 'string', 'in:lavender,ungu,mawar,mint,langit,persik'],
             ],
             self::FocusSession => [
                 'task_id' => ['sometimes', 'nullable', 'uuid'],

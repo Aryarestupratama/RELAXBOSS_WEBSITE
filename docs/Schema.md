@@ -1,5 +1,5 @@
 # RelaxBoss - Database Schema
-Version: 1.29 | Status: Draft | Last updated: 2026-12-19
+Version: 1.30 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD v1.5, Architecture v1.44 | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Kedalaman: **Lite**. Segmen pengguna: mahasiswa saja.
@@ -290,7 +290,7 @@ Delapan tabel `relaxplan_*` untuk aplikasi Relaxplan; rancangan kolom lengkap ad
 | `relaxplan_plans` | ENT-P02 | Satu baris per pembagian AI yang diterapkan. Validasi push: `minutes_per_day` 15..720 (sama dengan `/split`, sejak TASK-P120; OQ-P34), rentang tanggal maks. 31 hari |
 | `relaxplan_tasks` | ENT-P03 | Tenggat `due_date` (date) dan `due_time` (time) mengambang, tanpa zona waktu; `completed_at` UTC. Sejak TASK-P070: `start_time` dan `end_time` (time nullable), blok pada Jadwal untuk hari `due_date`. Sejak TASK-P083 (pengingat per tugas, migration `2026_12_16_000031`): `reminder_offsets` (varchar(40) nullable), menit sebelum tenggat dipisah koma seperti pada `relaxplan_settings`; null mengikuti pengaturan pengguna. Sejak TASK-P130 (migration `2026_12_19_000034`): `is_important` dan `is_urgent` (boolean nullable, tanpa bawaan), penilaian Eisenhower; null = belum dinilai, tugas lama tidak diisi |
 | `relaxplan_subtasks` | ENT-P04 | `user_id` disimpan juga agar sinkron per pengguna tanpa gabungan tabel |
-| `relaxplan_settings` | ENT-P05 | Satu baris per pengguna; PK `user_id`. Sejak TASK-P070: empat kolom Pomodoro (bawaan 25, 5, 15, 4) |
+| `relaxplan_settings` | ENT-P05 | Satu baris per pengguna; PK `user_id`. Sejak TASK-P070: empat kolom Pomodoro (bawaan 25, 5, 15, 4). Sejak TASK-P136: `theme` (varchar 12, bawaan `lavender`; `lavender`, `ungu`, `mawar`, `mint`, `langit`, `persik`) |
 | `relaxplan_mutations` | ENT-P06 | Idempotensi mutasi; PK gabungan `(user_id, mutation_id)`; dibersihkan setelah 30 hari |
 | `relaxplan_focus_sessions` | ENT-P07 | Sesi fokus dan jeda yang sudah berakhir (TASK-P070); angka dan cap waktu UTC saja, tanpa judul atau isi; `task_id` opsional, `ON DELETE SET NULL` |
 | `relaxplan_notes` | ENT-P08 | Catatan belajar (TASK-P090, migration `2026_12_14_000029`); memuat teks bebas pengguna, tidak boleh masuk log atau admin; `task_id` dan `category_id` opsional, `ON DELETE SET NULL` |
@@ -420,3 +420,4 @@ OQ-1 (sumber dan izin Instrumen asli, termasuk memeriksa perilaku pembalikan sko
 | 1.3–1.10 | 2026-10-05–20 | Implementasi tabel inti, consent, monitoring, dan ekspor; tidak ada perubahan skema pada beberapa revisi. |
 | 1.0–1.2 | 2026-10-04 | Skema dirancang ulang untuk mahasiswa, Asesmen, Mood, RelaxMate, dan privasi. |
 | 1.26 | 2026-12-14 | TASK-P091: `relaxplan_notes.is_pinned` (migration `2026_12_14_000030`). Belum dijalankan. |
+| 1.30 | 2026-12-19 | TASK-P136: `relaxplan_settings.theme` (migration `2026_12_19_000036`). Belum dijalankan. |

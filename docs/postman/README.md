@@ -30,6 +30,7 @@ Indeks berkas di folder ini. Semua uji manual (tanpa CI), memakai akun `@example
 | `p096-check.php` | Memeriksa `TaskSplitPlanner::block` (jam per periode, murni) |
 | `p126-check.php` | Memeriksa estimasi pada `/split`: `estimateShortfall`, validasi `estimate_minutes`, payload AI (tanpa database dan AI) |
 | `p130-check.php` | Memeriksa penilaian Eisenhower: kolom dan tipe entitas `task`, validasi boolean nullable, simpan (push), keluaran pull, `priority_method` (butuh `migrate`; tanpa token) |
+| `p136-check.php` | Memeriksa `settings.theme`: kolom entitas dan tabel, validasi enam tema, penolakan nilai lain, simpan dan pull (butuh `migrate`; jalankan di tinker) |
 | `p014-check.php` | Memeriksa fitur AI `todo`: enum, pool key, prompt, preflight, label admin |
 | `p016-check.php` | Memeriksa `relaxplan:prune-tombstones` dan hapus akun |
 | `p018-check.php` | Memeriksa prompt `todo-split.system.md`; bagian 5 (model sungguhan) hanya bila `$p018live = true` sebelum `include` |
