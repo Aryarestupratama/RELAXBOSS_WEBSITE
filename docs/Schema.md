@@ -1,5 +1,5 @@
 # RelaxBoss - Database Schema
-Version: 1.28 | Status: Draft | Last updated: 2026-12-12
+Version: 1.29 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD v1.5, Architecture v1.44 | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Kedalaman: **Lite**. Segmen pengguna: mahasiswa saja.
@@ -288,7 +288,7 @@ Delapan tabel `relaxplan_*` untuk aplikasi Relaxplan; rancangan kolom lengkap ad
 |---|---|---|
 | `relaxplan_categories` | ENT-P01 | Kategori bawaan dibuat server (`SeedDefaultCategories`, TASK-P012) |
 | `relaxplan_plans` | ENT-P02 | Satu baris per pembagian AI yang diterapkan. Validasi push: `minutes_per_day` 15..720 (sama dengan `/split`, sejak TASK-P120; OQ-P34), rentang tanggal maks. 31 hari |
-| `relaxplan_tasks` | ENT-P03 | Tenggat `due_date` (date) dan `due_time` (time) mengambang, tanpa zona waktu; `completed_at` UTC. Sejak TASK-P070: `start_time` dan `end_time` (time nullable), blok pada Jadwal untuk hari `due_date`. Sejak TASK-P083 (pengingat per tugas, migration `2026_12_16_000031`): `reminder_offsets` (varchar(40) nullable), menit sebelum tenggat dipisah koma seperti pada `relaxplan_settings`; null mengikuti pengaturan pengguna |
+| `relaxplan_tasks` | ENT-P03 | Tenggat `due_date` (date) dan `due_time` (time) mengambang, tanpa zona waktu; `completed_at` UTC. Sejak TASK-P070: `start_time` dan `end_time` (time nullable), blok pada Jadwal untuk hari `due_date`. Sejak TASK-P083 (pengingat per tugas, migration `2026_12_16_000031`): `reminder_offsets` (varchar(40) nullable), menit sebelum tenggat dipisah koma seperti pada `relaxplan_settings`; null mengikuti pengaturan pengguna. Sejak TASK-P130 (migration `2026_12_19_000034`): `is_important` dan `is_urgent` (boolean nullable, tanpa bawaan), penilaian Eisenhower; null = belum dinilai, tugas lama tidak diisi |
 | `relaxplan_subtasks` | ENT-P04 | `user_id` disimpan juga agar sinkron per pengguna tanpa gabungan tabel |
 | `relaxplan_settings` | ENT-P05 | Satu baris per pengguna; PK `user_id`. Sejak TASK-P070: empat kolom Pomodoro (bawaan 25, 5, 15, 4) |
 | `relaxplan_mutations` | ENT-P06 | Idempotensi mutasi; PK gabungan `(user_id, mutation_id)`; dibersihkan setelah 30 hari |
@@ -401,6 +401,7 @@ OQ-1 (sumber dan izin Instrumen asli, termasuk memeriksa perilaku pembalikan sko
 |---|---|---|
 | 1.24 | 2026-12-12 | TASK-P070 **Done** atas konfirmasi founder (uji Postman dan uji manual lolos semua); label implementasi Fase 2 menjadi `[Verified]`. Hanya dokumen. |
 | 1.25 | 2026-12-14 | TASK-P090: tabel `relaxplan_notes` (ENT-P08). Belum dijalankan founder. |
+| 1.29 | 2026-12-19 | TASK-P130: `relaxplan_tasks.is_important` dan `is_urgent` (boolean nullable; migration `2026_12_19_000034`). Belum dijalankan founder. |
 | 1.28 | 2026-12-18 | TASK-P121: tabel `relaxplan_sleep_logs` (ENT-P12), migration `2026_12_18_000033`. Belum dijalankan founder. |
 | 1.27 | 2026-12-17 | TASK-P099: tabel `relaxplan_attachments` (ENT-P09, daftar putih diperluas ke xlsx dan docx) dan `relaxplan_links` (ENT-P11), migration `2026_12_17_000032`. Belum dijalankan founder. |
 | 1.23 | 2026-12-12 | TASK-P070 (Relaxplan, Fase 2): tiga migration `2026_12_12_000026` sampai `000028` (`start_time`, `end_time` pada tugas; tabel `relaxplan_focus_sessions`, ENT-P07; kolom Pomodoro pada pengaturan). Belum dijalankan founder. |

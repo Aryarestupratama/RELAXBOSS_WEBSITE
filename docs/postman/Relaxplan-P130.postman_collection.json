@@ -1,0 +1,623 @@
+{
+  "info": {
+    "name": "Relaxplan Backend - TASK-P130",
+    "description": "Uji manual TASK-P130 (backend Fase 4): penilaian Eisenhower pada tugas (is_important, is_urgent; boolean nullable, kosong = belum dinilai; FR-P040a) dan settings.priority_method, lewat POST /relaxplan/sync/push (API-P002) dan GET /relaxplan/sync/pull (API-P001). Persiapan: jalankan php artisan migrate, lalu docs/postman/p070-seed.php di tinker (akun uji p070-a dan p070-b dipakai ulang), salin tokenA dan tokenB ke Variables koleksi (Current value), dan atur baseUrl bila perlu. Jalankan folder 00 sampai 04 berurutan lewat Collection Runner satu kali penuh. Langkah pull menunggu 2,5 detik karena server menahan baris yang baru ditulis selama 2 detik. Pemeriksaan tanpa database ada di docs/postman/p130-check.php.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api/v1"
+    },
+    {
+      "key": "tokenA",
+      "value": ""
+    },
+    {
+      "key": "tokenB",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 Persiapan",
+      "item": [
+        {
+          "name": "00.1 Siapkan ID uji dan periksa token (GET /config)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/config",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Membuat ID baru untuk putaran ini dan memastikan kedua token sudah diisi dari p070-seed.php."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = () => pm.variables.replaceIn(\"{{$guid}}\");",
+                  "[\"deviceId\",\"t1\",\"t2\",\"t3\",\"t4\"].forEach(k => pm.collectionVariables.set(k, g()));",
+                  "[\"cursorLatest\"].forEach(k => pm.collectionVariables.unset(k));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "[\"tokenA\",\"tokenB\"].forEach(k =>",
+                  "  pm.test(k + \" sudah diisi\", () => pm.expect(pm.variables.get(k), k + \" kosong: jalankan p070-seed.php di tinker\").to.be.a(\"string\").and.not.empty));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Pull awal",
+      "item": [
+        {
+          "name": "01.1 Pull penuh A -> kursor awal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "pm.test(\"Hanya kategori bawaan, belum ada tugas\", () => pm.expect(d.changes.map(c => c.entity)).to.eql(Array(4).fill(\"category\")));",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Penilaian tugas (is_important, is_urgent)",
+      "item": [
+        {
+          "name": "02.1 Buat empat tugas: (true,true), (true,false), tanpa penilaian, (false,false) -> 4 applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t1}}\",\n      \"data\": {\n        \"title\": \"Laporan akhir\",\n        \"due_date\": \"2026-12-20\",\n        \"is_important\": true,\n        \"is_urgent\": true\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t2}}\",\n      \"data\": {\n        \"title\": \"Rapat Himpunan\",\n        \"due_date\": \"2026-12-20\",\n        \"is_important\": true,\n        \"is_urgent\": false\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t3}}\",\n      \"data\": {\n        \"title\": \"Beli buku\",\n        \"due_date\": \"2026-12-20\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t4}}\",\n      \"data\": {\n        \"title\": \"Scroll medsos\",\n        \"due_date\": \"2026-12-20\",\n        \"is_important\": false,\n        \"is_urgent\": false\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"4 mutasi applied\", () => pm.expect(r.map(x => x.status)).to.eql(Array(4).fill(\"applied\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.2 Pull: nilai boolean sebenarnya, tugas tanpa penilaian bernilai null",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull?cursor={{cursorLatest}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t0 = Date.now(); while (Date.now() - t0 < 2500) {}  // jeda settle server (2 detik) sebelum menarik perubahan baru"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "pm.test(\"Empat perubahan tugas\", () => { pm.expect(d.changes).to.have.lengthOf(4); d.changes.forEach(c => pm.expect(c.entity).to.eql(\"task\")); });",
+                  "pm.test(\"t1: true dan true (boolean, bukan angka)\", () => { const x = byId[v(\"t1\")].data; pm.expect(x.is_important).to.eql(true); pm.expect(x.is_urgent).to.eql(true); });",
+                  "pm.test(\"t2: true dan false\", () => { const x = byId[v(\"t2\")].data; pm.expect(x.is_important).to.eql(true); pm.expect(x.is_urgent).to.eql(false); });",
+                  "pm.test(\"t3: belum dinilai -> null dan null\", () => { const x = byId[v(\"t3\")].data; pm.expect(x.is_important).to.eql(null); pm.expect(x.is_urgent).to.eql(null); });",
+                  "pm.test(\"t4: false dan false (bukan null)\", () => { const x = byId[v(\"t4\")].data; pm.expect(x.is_important).to.eql(false); pm.expect(x.is_urgent).to.eql(false); });",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.3 Ubah: t1 dikosongkan, t3 dinilai (false,true), t2 hanya judul -> 3 applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t1}}\",\n      \"data\": {\n        \"title\": \"Laporan akhir\",\n        \"due_date\": \"2026-12-20\",\n        \"is_important\": null,\n        \"is_urgent\": null\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t3}}\",\n      \"data\": {\n        \"title\": \"Beli buku\",\n        \"due_date\": \"2026-12-20\",\n        \"is_important\": false,\n        \"is_urgent\": true\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t2}}\",\n      \"data\": {\n        \"title\": \"Rapat Himpunan (revisi)\",\n        \"due_date\": \"2026-12-20\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "t1 dikembalikan ke belum dinilai (null). t2 tidak mengirim is_important dan is_urgent, jadi nilai lamanya harus tetap."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"3 mutasi applied\", () => pm.expect(r.map(x => x.status)).to.eql(Array(3).fill(\"applied\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.4 Pull: t1 null, t3 (false,true), t2 tetap (true,false)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull?cursor={{cursorLatest}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t0 = Date.now(); while (Date.now() - t0 < 2500) {}  // jeda settle server (2 detik) sebelum menarik perubahan baru"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "pm.test(\"Tiga perubahan tugas\", () => pm.expect(d.changes).to.have.lengthOf(3));",
+                  "pm.test(\"t1: kembali null dan null\", () => { const x = byId[v(\"t1\")].data; pm.expect(x.is_important).to.eql(null); pm.expect(x.is_urgent).to.eql(null); });",
+                  "pm.test(\"t3: false dan true\", () => { const x = byId[v(\"t3\")].data; pm.expect(x.is_important).to.eql(false); pm.expect(x.is_urgent).to.eql(true); });",
+                  "pm.test(\"t2: judul berubah, penilaian tetap true dan false\", () => { const x = byId[v(\"t2\")].data; pm.expect(x.title).to.eql(\"Rapat Himpunan (revisi)\"); pm.expect(x.is_important).to.eql(true); pm.expect(x.is_urgent).to.eql(false); });",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02.5 Tiga nilai tidak sah -> semuanya rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t1}}\",\n      \"data\": {\n        \"title\": \"A\",\n        \"due_date\": \"2026-12-20\",\n        \"is_important\": \"abc\"\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t3}}\",\n      \"data\": {\n        \"title\": \"B\",\n        \"due_date\": \"2026-12-20\",\n        \"is_urgent\": 2\n      }\n    },\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"task\",\n      \"op\": \"upsert\",\n      \"id\": \"{{t4}}\",\n      \"data\": {\n        \"title\": \"C\",\n        \"due_date\": \"2026-12-20\",\n        \"is_important\": []\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Berurutan: (A) teks \"abc\"; (B) angka 2; (C) larik kosong. Semuanya bukan boolean."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "const keys = [\"is_important\", \"is_urgent\", \"is_important\"];",
+                  "pm.test(\"3 mutasi rejected semuanya\", () => pm.expect(r.map(x => x.status)).to.eql(Array(3).fill(\"rejected\")));",
+                  "pm.test(\"Galat validation_failed dengan kolom yang benar\", () => r.forEach((x, i) => {",
+                  "  pm.expect(x.error.code).to.eql(\"validation_failed\");",
+                  "  pm.expect(x.error.errors, \"mutasi \" + (i + 1)).to.have.property(keys[i]);",
+                  "  pm.expect(x.updated_at).to.eql(null);",
+                  "}));",
+                  "pm.test(\"Pesan berbahasa Indonesia\", () => pm.expect(JSON.stringify(r)).to.not.include(\"The \"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Isolasi antar pengguna",
+      "item": [
+        {
+          "name": "03.1 B melakukan pull penuh -> tidak ada tugas A",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "pm.test(\"B tidak melihat tugas A\", () => pm.expect(d.changes.filter(c => c.entity === \"task\")).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Cara menilai prioritas (settings.priority_method)",
+      "item": [
+        {
+          "name": "04.1 priority_method = matrix -> applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"settings\",\n      \"op\": \"upsert\",\n      \"id\": \"me\",\n      \"data\": {\n        \"priority_method\": \"matrix\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"1 mutasi applied\", () => pm.expect(r.map(x => x.status)).to.eql(Array(1).fill(\"applied\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.2 Pull: settings membawa priority_method matrix",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/pull?cursor={{cursorLatest}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t0 = Date.now(); while (Date.now() - t0 < 2500) {}  // jeda settle server (2 detik) sebelum menarik perubahan baru"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = {}; d.changes.forEach(c => byId[c.id] = c);",
+                  "const v = k => pm.collectionVariables.get(k);",
+                  "const s = d.changes.find(c => c.entity === \"settings\");",
+                  "pm.test(\"Ada perubahan settings\", () => pm.expect(s).to.not.equal(undefined));",
+                  "pm.test(\"priority_method = matrix\", () => pm.expect(s.data.priority_method).to.eql(\"matrix\"));",
+                  "pm.collectionVariables.set(\"cursorLatest\", d.next_cursor);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.3 priority_method = eisenhower -> rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"settings\",\n      \"op\": \"upsert\",\n      \"id\": \"me\",\n      \"data\": {\n        \"priority_method\": \"eisenhower\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"1 mutasi rejected\", () => pm.expect(r.map(x => x.status)).to.eql([\"rejected\"]));",
+                  "pm.test(\"Galat validation_failed pada priority_method\", () => { pm.expect(r[0].error.code).to.eql(\"validation_failed\"); pm.expect(r[0].error.errors).to.have.property(\"priority_method\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04.4 Kembalikan priority_method = level -> applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/relaxplan/sync/push",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"mutations\": [\n    {\n      \"mutation_id\": \"{{$guid}}\",\n      \"entity\": \"settings\",\n      \"op\": \"upsert\",\n      \"id\": \"me\",\n      \"data\": {\n        \"priority_method\": \"level\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results;",
+                  "pm.test(\"1 mutasi applied\", () => pm.expect(r.map(x => x.status)).to.eql(Array(1).fill(\"applied\")));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

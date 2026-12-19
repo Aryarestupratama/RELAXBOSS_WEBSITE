@@ -15,6 +15,7 @@ Indeks berkas di folder ini. Semua uji manual (tanpa CI), memakai akun `@example
 | `Relaxplan-P022` | TASK-P022 | Consent AI Relaxplan (API-P010) dan gerbang consent di `/relaxplan/split` | `p022-seed.php` |
 | `Relaxplan-P070` | TASK-P070 | Sinkron Fase 2 (API-P001, API-P002): `start_time` dan `end_time` pada tugas, entitas `focus_session`, kolom Pomodoro pada `settings`, isolasi antar pengguna | `php artisan migrate`, lalu `p070-seed.php`; salin `tokenA` dan `tokenB` |
 | `Relaxplan-P099` | TASK-P099 | Lampiran: kuota (API-P011), unggah, unggah ulang, unduh, hapus (API-P004 sampai P006), tautan dan lampiran lewat sinkron (`link`, `attachment`), isolasi A dan B, `GET /config` | `p099-seed.php`; langkah 4, 5, 6, 7, 8 meminta memilih berkas sendiri di kolom `file` (png, tanpa berkas, `.txt`, dan berkas > 5 MB); `php.ini` hosting dan lokal: `upload_max_filesize` >= 6M, `post_max_size` >= 8M |
+| `Relaxplan-P130` | TASK-P130 | Penilaian Eisenhower pada tugas (`is_important`, `is_urgent`: boolean, null = belum dinilai, validasi tolak nilai non-boolean), `settings.priority_method` (`level`, `matrix`), isolasi A dan B; memakai token dari `p070-seed.php` |
 
 ## Koleksi RelaxMate mobile (regresi)
 
@@ -28,6 +29,7 @@ Indeks berkas di folder ini. Semua uji manual (tanpa CI), memakai akun `@example
 | `p013-check.php` | Memeriksa Action `SplitTask` dengan klien AI palsu (tanpa Groq) |
 | `p096-check.php` | Memeriksa `TaskSplitPlanner::block` (jam per periode, murni) |
 | `p126-check.php` | Memeriksa estimasi pada `/split`: `estimateShortfall`, validasi `estimate_minutes`, payload AI (tanpa database dan AI) |
+| `p130-check.php` | Memeriksa penilaian Eisenhower: kolom dan tipe entitas `task`, validasi boolean nullable, simpan (push), keluaran pull, `priority_method` (butuh `migrate`; tanpa token) |
 | `p014-check.php` | Memeriksa fitur AI `todo`: enum, pool key, prompt, preflight, label admin |
 | `p016-check.php` | Memeriksa `relaxplan:prune-tombstones` dan hapus akun |
 | `p018-check.php` | Memeriksa prompt `todo-split.system.md`; bagian 5 (model sungguhan) hanya bila `$p018live = true` sebelum `include` |

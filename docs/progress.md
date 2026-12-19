@@ -1,5 +1,5 @@
 # RelaxBoss - Progress
-Version: 2.10 | Status: Living document | Last updated: 2026-12-19
+Version: 2.11 | Status: Living document | Last updated: 2026-12-19
 Owner: Founder (solo developer)
 
 Dokumen ini dibaca pertama setiap mulai bekerja. Perbarui di akhir setiap task atau sesi. Dokumen proyek disimpan **di luar repo kode** (RULE-014). Riwayat lama (TASK-001 sampai TASK-009 versi sebelumnya) dihapus karena proyek dirombak dari awal.
@@ -231,7 +231,7 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 
 | Tanggal | Ringkasan |
 |---|---|
-| 2026-12-19 | TASK-P130 (Relaxplan, backend; dicatat di progress mobile): dirancang, belum dikerjakan (**Next**). Kolom `relaxplan_tasks.is_important` dan `is_urgent` (boolean nullable) untuk penilaian Eisenhower, ikut sinkron. |
+| 2026-12-19 | TASK-P130 (Relaxplan, backend; dicatat di progress mobile): migration `2026_12_19_000034` (`relaxplan_tasks.is_important`, `is_urgent`, boolean nullable), entitas sinkron `task` menerima dan mengembalikannya, `p130-check.php`, koleksi Postman `Relaxplan-P130`. **Doing** menunggu uji founder; `php -l`, `migrate`, dan Postman belum dijalankan. |
 | 2026-12-19 | TASK-P126 (Relaxplan, backend; dicatat di progress mobile): `/split` menerima `estimate_minutes` dan membalas `estimate_shortfall_minutes`; prompt `todo-split` 2026-12-19.1. **Done**: `p126-check.php` dan uji Postman lolos (founder 2026-12-19). |
 | 2026-12-18 | TASK-P120 (Relaxplan, backend; dicatat di progress mobile): `/split` `minutes_per_day` 15..720 dan batas total AI fitur `todo` 20 detik (`AI_TODO_TOTAL_TIMEOUT_SECONDS`). **Doing** menunggu uji founder; `php -l` lolos, Postman belum dijalankan. |
 | 2026-12-17 | TASK-P099 (Relaxplan, backend lampiran; dicatat di progress mobile): **Doing** sampai founder mengonfirmasi uji. Migration `2026_12_17_000032` (`relaxplan_attachments`, `relaxplan_links`), API-P004 sampai P006 dan P011, entitas sinkron `link` dan `attachment`, koleksi Postman `Relaxplan-P099`, `p099-seed.php`, `p099-check.php`. |

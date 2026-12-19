@@ -13,6 +13,9 @@ use Carbon\CarbonImmutable;
  * kolom yang menunjuk induk, dan aturan validasi `data` mutasi. Fase 2 (TASK-P070) menambah entitas
  * `focus_session`, kolom `start_time` dan `end_time` pada tugas, dan kolom Pomodoro pada pengaturan; kolom
  * Fase 3 dan 4 sengaja belum ada. Nama kolom sama dengan kunci JSON.
+ *
+ * Fase 4 (TASK-P130) menambah `is_important` dan `is_urgent` (boolean nullable, penilaian Eisenhower, FR-P040a)
+ * pada tugas; kosong berarti belum dinilai. `settings.priority_method` sudah ada sejak Fase 1.
  */
 enum RelaxplanEntity: string
 {
@@ -103,6 +106,8 @@ enum RelaxplanEntity: string
                 'end_time' => 'time',
                 'estimate_minutes' => 'int',
                 'reminder_offsets' => 'string',
+                'is_important' => 'bool',
+                'is_urgent' => 'bool',
                 'completed_at' => 'timestamp',
             ],
             self::Subtask => [
@@ -259,6 +264,9 @@ enum RelaxplanEntity: string
                 'estimate_minutes' => ['sometimes', 'nullable', 'integer', 'between:1,1440'],
                 // Pengingat per tugas: format sama dengan `settings.reminder_offsets`; null mengikuti pengaturan pengguna.
                 'reminder_offsets' => ['sometimes', 'nullable', 'string', 'max:40', 'regex:/^\d{1,4}(,\d{1,4}){0,9}$/'],
+                // Penilaian Eisenhower (Fase 4): kosong = belum dinilai. Prioritas level diturunkan klien (OQ-P130a).
+                'is_important' => ['sometimes', 'nullable', 'boolean'],
+                'is_urgent' => ['sometimes', 'nullable', 'boolean'],
                 'completed_at' => ['sometimes', 'nullable', 'date'],
             ],
             self::Subtask => [
