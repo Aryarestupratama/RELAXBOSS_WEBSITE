@@ -616,4 +616,4 @@ Notifikasi bersifat opt-in dan hanya dalam aplikasi. Tidak ada email atau web pu
 | 1.94 | 2026-12-16 | TASK-P096: API-P003 menerima `preferred_period` dan membalas `start_time`, `end_time` per item (`TaskSplitPlanner::block`). Uji Postman lolos (founder 2026-12-16). |
 | 1.95 | 2026-12-17 | TASK-P099: API-P004 sampai P006 dan P011 (lampiran berkas), entitas sinkron `link` dan `attachment` (hanya baca), batas lampiran di `GET /config`. Belum diuji founder. |
 | 1.96 | 2026-12-18 | TASK-P121: entitas sinkron `sleep_log` (catatan tidur manual) dan pembersihan tombstone-nya. Belum dijalankan founder. |
-| 1.97 | 2026-12-19 | TASK-P126: API-P003 menerima `estimate_minutes` (1..1440, opsional), meneruskannya ke prompt `todo` sebagai konteks, dan membalas `estimate_shortfall_minutes`. Prompt `todo-split` 2026-12-19.1. Belum dijalankan lewat Postman. |
+| 1.97 | 2026-12-19 | TASK-P126: API-P003 menerima `estimate_minutes` (1..1440, opsional), meneruskannya ke prompt `todo` sebagai konteks, dan membalas `estimate_shortfall_minutes`. Prompt `todo-split` 2026-12-19.1. Uji lolos (founder 2026-12-19). |
