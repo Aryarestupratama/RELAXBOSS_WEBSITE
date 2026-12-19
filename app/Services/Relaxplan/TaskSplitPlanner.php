@@ -85,6 +85,23 @@ final class TaskSplitPlanner
         return ['days' => $days, 'skipped' => $skipped];
     }
 
+    /**
+     * Kekurangan estimasi (FR-P012a bagian 2): selisih menit bila total menit hasil pembagian lebih kecil dari
+     * estimasi tugas; null bila estimasi kosong atau sudah tercukupi. Murni dan deterministik; tidak melibatkan AI.
+     *
+     * @param  list<array{minutes: int}>  $days
+     */
+    public static function estimateShortfall(?int $estimateMinutes, array $days): ?int
+    {
+        if ($estimateMinutes === null) {
+            return null;
+        }
+
+        $total = array_sum(array_column($days, 'minutes'));
+
+        return $estimateMinutes > $total ? $estimateMinutes - $total : null;
+    }
+
     /** Jumlah hari kalender dari mulai sampai tenggat, keduanya ikut. */
     public static function calendarDays(DateTimeImmutable $start, DateTimeImmutable $deadline): int
     {

@@ -29,6 +29,8 @@ final class SplitTaskRequest extends FormRequest
         $noteMax = (int) config('relaxboss.relaxplan.split_note_max_chars');
         $minutesMin = (int) config('relaxboss.relaxplan.split_minutes_min');
         $minutesMax = (int) config('relaxboss.relaxplan.split_minutes_max');
+        $estimateMin = (int) config('relaxboss.relaxplan.split_estimate_min');
+        $estimateMax = (int) config('relaxboss.relaxplan.split_estimate_max');
 
         return [
             'title' => ['required', 'string', "max:{$titleMax}"],
@@ -38,6 +40,7 @@ final class SplitTaskRequest extends FormRequest
             'minutes_per_day' => ['required', 'integer', "between:{$minutesMin},{$minutesMax}"],
             'skip_weekdays' => ['nullable', 'array', 'max:7'],
             'skip_weekdays.*' => ['integer', 'between:1,7', 'distinct'],
+            'estimate_minutes' => ['nullable', 'integer', "between:{$estimateMin},{$estimateMax}"],
             'note' => ['nullable', 'string', "max:{$noteMax}"],
             'preferred_period' => ['nullable', 'string', Rule::in(array_keys(TaskSplitPlanner::PERIODS))],
         ];
@@ -52,6 +55,8 @@ final class SplitTaskRequest extends FormRequest
         $noteMax = (int) config('relaxboss.relaxplan.split_note_max_chars');
         $minutesMin = (int) config('relaxboss.relaxplan.split_minutes_min');
         $minutesMax = (int) config('relaxboss.relaxplan.split_minutes_max');
+        $estimateMin = (int) config('relaxboss.relaxplan.split_estimate_min');
+        $estimateMax = (int) config('relaxboss.relaxplan.split_estimate_max');
 
         return [
             'title.required' => 'Nama tugas wajib diisi.',
@@ -71,6 +76,8 @@ final class SplitTaskRequest extends FormRequest
             'skip_weekdays.*.integer' => 'Hari yang dilewati tidak valid.',
             'skip_weekdays.*.between' => 'Hari yang dilewati tidak valid.',
             'skip_weekdays.*.distinct' => 'Hari yang dilewati tidak boleh sama.',
+            'estimate_minutes.integer' => 'Estimasi harus berupa angka menit.',
+            'estimate_minutes.between' => "Estimasi antara {$estimateMin} dan {$estimateMax} menit.",
             'note.string' => 'Catatan tidak valid.',
             'preferred_period.in' => 'Jam belajar favorit tidak valid.',
             'preferred_period.string' => 'Jam belajar favorit tidak valid.',

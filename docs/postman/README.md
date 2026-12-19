@@ -27,6 +27,7 @@ Indeks berkas di folder ini. Semua uji manual (tanpa CI), memakai akun `@example
 | `p012-seed.php`, `p013-seed.php`, `p022-seed.php`, `p070-seed.php`, `p099-seed.php` | Membuat akun dan token uji untuk koleksi yang sama nomornya; aman diulang (akun `p0xx-*` lama dihapus lebih dulu) |
 | `p013-check.php` | Memeriksa Action `SplitTask` dengan klien AI palsu (tanpa Groq) |
 | `p096-check.php` | Memeriksa `TaskSplitPlanner::block` (jam per periode, murni) |
+| `p126-check.php` | Memeriksa estimasi pada `/split`: `estimateShortfall`, validasi `estimate_minutes`, payload AI (tanpa database dan AI) |
 | `p014-check.php` | Memeriksa fitur AI `todo`: enum, pool key, prompt, preflight, label admin |
 | `p016-check.php` | Memeriksa `relaxplan:prune-tombstones` dan hapus akun |
 | `p018-check.php` | Memeriksa prompt `todo-split.system.md`; bagian 5 (model sungguhan) hanya bila `$p018live = true` sebelum `include` |

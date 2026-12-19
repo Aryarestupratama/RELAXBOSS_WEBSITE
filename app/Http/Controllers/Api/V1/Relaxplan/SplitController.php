@@ -21,7 +21,7 @@ final class SplitController extends Controller
 {
     public function __invoke(SplitTaskRequest $request, SplitTask $action, SplitQuota $quota): JsonResponse
     {
-        /** @var array{title: string, category_id?: string|null, start_date: string, deadline: string, minutes_per_day: int, skip_weekdays?: list<int>|null, note?: string|null, preferred_period?: string|null} $input */
+        /** @var array{title: string, category_id?: string|null, start_date: string, deadline: string, minutes_per_day: int, skip_weekdays?: list<int>|null, estimate_minutes?: int|null, note?: string|null, preferred_period?: string|null} $input */
         $input = $request->validated();
 
         try {

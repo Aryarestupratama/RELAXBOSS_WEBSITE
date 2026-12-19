@@ -14,7 +14,7 @@ use App\Services\Ai\PromptLoader;
  * tanggal, atau menit (RULE-P080); itu sudah dihitung `TaskSplitPlanner`.
  *
  * Yang dikirim ke penyedia AI hanya isian formulir (RULE-P082, FR-P018): nama tugas, nama kategori, catatan,
- * menit per hari, nama hari yang dilewati, dan tanggal tiap bagian. Tanpa ID, email, nama pengguna, lampiran,
+ * estimasi total tugas (opsional, FR-P012a; hanya konteks, AI tidak menghitung dan tidak menulisnya), menit per hari, nama hari yang dilewati, dan tanggal tiap bagian. Tanpa ID, email, nama pengguna, lampiran,
  * atau tugas lain. Isian pengguna dikirim sebagai nilai JSON di pesan `user`, bukan disisipkan ke teks prompt,
  * jadi diperlakukan sebagai data (RULE-036 web). Prompt sistem milik founder; berkas yang masih `[PLACEHOLDER]`
  * tidak pernah dikirim: dianggap AI tidak tersedia, pemanggil memakai teks cadangan.
@@ -39,7 +39,7 @@ final class TaskSplitTextWriter
      *
      * @throws AiUnavailableException bila AI gagal, prompt belum diisi, atau keluaran tidak sah
      */
-    public function write(string $title, ?string $category, ?string $note, int $minutesPerDay, array $skipWeekdays, array $dates): array
+    public function write(string $title, ?string $category, ?string $note, int $minutesPerDay, array $skipWeekdays, array $dates, ?int $estimateMinutes = null): array
     {
         $prompt = $this->prompts->load(AiFeature::Todo);
 
@@ -51,7 +51,7 @@ final class TaskSplitTextWriter
             AiFeature::Todo,
             [
                 ['role' => 'system', 'content' => $prompt->content],
-                ['role' => 'user', 'content' => $this->payload($title, $category, $note, $minutesPerDay, $skipWeekdays, $dates)],
+                ['role' => 'user', 'content' => $this->payload($title, $category, $note, $minutesPerDay, $skipWeekdays, $dates, $estimateMinutes)],
             ],
             $this->responseFormat(),
         );
@@ -107,7 +107,7 @@ final class TaskSplitTextWriter
      * @param  list<int>  $skipWeekdays
      * @param  list<string>  $dates
      */
-    private function payload(string $title, ?string $category, ?string $note, int $minutesPerDay, array $skipWeekdays, array $dates): string
+    private function payload(string $title, ?string $category, ?string $note, int $minutesPerDay, array $skipWeekdays, array $dates, ?int $estimateMinutes): string
     {
         $parts = [];
 
@@ -120,6 +120,7 @@ final class TaskSplitTextWriter
                 'tugas' => $this->clean($title),
                 'kategori' => $category === null ? null : $this->clean($category),
                 'catatan' => $note === null || trim($note) === '' ? null : $this->clean($note),
+                'estimasi_total_menit' => $estimateMinutes,
                 'menit_per_hari' => $minutesPerDay,
                 'hari_dilewati' => array_values(array_map(
                     static fn (int $day): string => self::WEEKDAY_NAMES[$day],

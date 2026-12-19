@@ -24,6 +24,7 @@ use Illuminate\Validation\ValidationException;
  * Urutan: (1) pemeriksaan isi yang butuh data server (kategori milik sendiri, tenggat tidak di masa lalu,
  * rentang, hari tersedia); (2) porsi per hari dihitung `TaskSplitPlanner`, deterministik; (3) kuota harian;
  * (3b) jam blok tiap hari bila `preferred_period` diisi (`TaskSplitPlanner::block`, deterministik, tidak ke AI);
+ * (3c) kekurangan estimasi `estimate_minutes` (FR-P012a, `TaskSplitPlanner::estimateShortfall`; peringatan saja, tidak menolak);
  * (4) judul dan deskripsi dari AI, atau teks cadangan "Bagian n dari N" bila AI gagal (`ai_text = false`);
  * (5) satu baris catatan di `relaxplan_split_requests` tanpa isi (RULE-P083).
  *
@@ -39,8 +40,8 @@ final class SplitTask
     ) {}
 
     /**
-     * @param  array{title: string, category_id?: string|null, start_date: string, deadline: string, minutes_per_day: int, skip_weekdays?: list<int>|null, note?: string|null, preferred_period?: string|null}  $input  sudah divalidasi `SplitTaskRequest`
-     * @return array{method: string, ai_text: bool, preferred_period: string|null, total_days: int, items: list<array<string, mixed>>, skipped: list<array{date: string, reason: string}>, remaining_today: int}
+     * @param  array{title: string, category_id?: string|null, start_date: string, deadline: string, minutes_per_day: int, skip_weekdays?: list<int>|null, estimate_minutes?: int|null, note?: string|null, preferred_period?: string|null}  $input  sudah divalidasi `SplitTaskRequest`
+     * @return array{method: string, ai_text: bool, preferred_period: string|null, total_days: int, items: list<array<string, mixed>>, skipped: list<array{date: string, reason: string}>, estimate_shortfall_minutes: int|null, remaining_today: int}
      *
      * @throws ValidationException isi tidak dapat dibagi (kategori, tenggat lewat, rentang, semua hari dilewati)
      * @throws SplitQuotaExceededException kuota harian habis
@@ -84,6 +85,7 @@ final class SplitTask
         }
 
         $dates = array_column($plan['days'], 'date');
+        $estimate = isset($input['estimate_minutes']) ? (int) $input['estimate_minutes'] : null;
         $aiText = true;
 
         try {
@@ -94,6 +96,7 @@ final class SplitTask
                 (int) $input['minutes_per_day'],
                 $skip,
                 $dates,
+                $estimate,
             );
         } catch (AiUnavailableException $exception) {
             // Alasan singkat saja (mis. `timeout`, `no_keys`, `invalid_response`), tanpa isi.
@@ -132,6 +135,7 @@ final class SplitTask
             'total_days' => count($items),
             'items' => $items,
             'skipped' => $plan['skipped'],
+            'estimate_shortfall_minutes' => TaskSplitPlanner::estimateShortfall($estimate, $plan['days']),
             'remaining_today' => $this->quota->remaining($user),
         ];
     }

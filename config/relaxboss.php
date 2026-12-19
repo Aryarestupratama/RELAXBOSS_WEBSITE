@@ -177,6 +177,9 @@ return [
         // validasi `minutes_per_day` pada mutasi `plan` (OQ-P34, diputuskan founder 2026-12-18).
         'split_minutes_min' => 15,
         'split_minutes_max' => 720,
+        // Estimasi total tugas opsional pada formulir Bagi dengan AI (FR-P012a, TASK-P126): menit, sama dengan sheet Estimasi.
+        'split_estimate_min' => 1,
+        'split_estimate_max' => 1440,
         // Jam awal hari bawaan (kolom `relaxplan_settings.day_start_hour`, rentang 0..6) bila pengguna belum punya baris pengaturan.
         'default_day_start_hour' => 4,
         // Sesi fokus (ENT-P07, TASK-P070): batas `planned_seconds` dan `actual_seconds` pada mutasi `focus_session`,
