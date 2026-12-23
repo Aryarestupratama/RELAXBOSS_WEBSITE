@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\DB;
 final class PruneSyncData
 {
     /**
-     * @return array{attachments: int, links: int, focus_sessions: int, sleep_logs: int, notes: int, subtasks: int, tasks: int, plans: int, categories: int, mutations: int} jumlah baris yang dibuang
+     * @return array{attachments: int, links: int, focus_sessions: int, sleep_logs: int, event_reminders: int, notes: int, subtasks: int, tasks: int, plans: int, categories: int, mutations: int} jumlah baris yang dibuang
      */
     public function handle(): array
     {
@@ -51,6 +51,8 @@ final class PruneSyncData
             $attachments = $this->expired('relaxplan_attachments', $tombstoneCutoff)->delete();
 
             $sleepLogs = $this->expired('relaxplan_sleep_logs', $tombstoneCutoff)->delete();
+
+            $eventReminders = $this->expired('relaxplan_event_reminders', $tombstoneCutoff)->delete();
 
             $notes = $this->expired('relaxplan_notes', $tombstoneCutoff)->delete();
 
@@ -97,6 +99,7 @@ final class PruneSyncData
                 'links' => (int) $links,
                 'focus_sessions' => (int) $focusSessions,
                 'sleep_logs' => (int) $sleepLogs,
+                'event_reminders' => (int) $eventReminders,
                 'notes' => (int) $notes,
                 'subtasks' => (int) $subtasks,
                 'tasks' => (int) $tasks,

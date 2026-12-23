@@ -1,5 +1,5 @@
 # RelaxBoss - Progress
-Version: 2.13 | Status: Living document | Last updated: 2026-12-19
+Version: 2.14 | Status: Living document | Last updated: 2026-12-21
 Owner: Founder (solo developer)
 
 Dokumen ini dibaca pertama setiap mulai bekerja. Perbarui di akhir setiap task atau sesi. Dokumen proyek disimpan **di luar repo kode** (RULE-014). Riwayat lama (TASK-001 sampai TASK-009 versi sebelumnya) dihapus karena proyek dirombak dari awal.
@@ -231,6 +231,7 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-21 | TASK-P158 (Relaxplan, backend; dicatat di progress mobile): migration `2026_12_21_000037` (`relaxplan_event_reminders`) dan `2026_12_21_000038` (`relaxplan_tasks.repeat_rule`), entitas sinkron `event_reminder`, `task` menerima `repeat_rule`, `PruneSyncData` ikut membuang tombstone-nya; pemeriksaan manual `docs/postman/p158-check.php`. Belum dijalankan founder. |
 | 2026-12-19 | TASK-P136 (Relaxplan, backend; dicatat di progress mobile): migration `2026_12_19_000036` (`relaxplan_settings.theme`, varchar 12, bawaan `lavender`); `RelaxplanEntity` `settings` menerima `theme` (`in:lavender,ungu,mawar,mint,langit,persik`) di push dan pull; skrip `docs/postman/p136-check.php`. `php -l`, `migrate`, dan skrip belum dijalankan. |
 | 2026-12-19 | TASK-P135 (Relaxplan, backend; dicatat di progress mobile): migration `2026_12_19_000035` mengubah nilai bawaan `relaxplan_settings.default_view` dari `list` ke `schedule` (baris lama tidak diubah; validasi tetap `list,schedule,matrix,kanban`). `php -l` dan `migrate` belum dijalankan. |
 | 2026-12-19 | TASK-P130 (Relaxplan, backend; dicatat di progress mobile): migration `2026_12_19_000034` (`relaxplan_tasks.is_important`, `is_urgent`, boolean nullable), entitas sinkron `task` menerima dan mengembalikannya, `p130-check.php`, koleksi Postman `Relaxplan-P130`. **Doing** menunggu uji founder; `php -l`, `migrate`, dan Postman belum dijalankan. |

@@ -16,6 +16,9 @@ use Carbon\CarbonImmutable;
  *
  * Fase 4 (TASK-P130) menambah `is_important` dan `is_urgent` (boolean nullable, penilaian Eisenhower, FR-P040a)
  * pada tugas; kosong berarti belum dinilai. `settings.priority_method` sudah ada sejak Fase 1.
+ *
+ * TASK-P158 menambah entitas `event_reminder` (pengingat acara, ENT-P13; FR-P055) dan kolom `repeat_rule` pada tugas
+ * (FR-P056). `repeat_rule` disimpan sebagai teks JSON objek; bentuk isinya diputuskan di TASK-P161.
  */
 enum RelaxplanEntity: string
 {
@@ -29,6 +32,7 @@ enum RelaxplanEntity: string
     case Link = 'link';
     case Attachment = 'attachment';
     case SleepLog = 'sleep_log';
+    case EventReminder = 'event_reminder';
 
     /** ID tetap baris `settings` (satu baris per pengguna; OQ-P12 pilihan B). */
     public const SETTINGS_ID = 'me';
@@ -46,6 +50,7 @@ enum RelaxplanEntity: string
             self::Link => 'relaxplan_links',
             self::Attachment => 'relaxplan_attachments',
             self::SleepLog => 'relaxplan_sleep_logs',
+            self::EventReminder => 'relaxplan_event_reminders',
         };
     }
 
@@ -106,6 +111,7 @@ enum RelaxplanEntity: string
                 'end_time' => 'time',
                 'estimate_minutes' => 'int',
                 'reminder_offsets' => 'string',
+                'repeat_rule' => 'string',
                 'is_important' => 'bool',
                 'is_urgent' => 'bool',
                 'completed_at' => 'timestamp',
@@ -171,6 +177,15 @@ enum RelaxplanEntity: string
                 'bedtime' => 'time',
                 'wake_time' => 'time',
             ],
+            // Pengingat acara (TASK-P158): tanggal dan jam mengambang; `starts_at` kosong = seharian.
+            self::EventReminder => [
+                'title' => 'string',
+                'note' => 'string',
+                'starts_on' => 'date',
+                'starts_at' => 'time',
+                'reminder_offsets' => 'string',
+                'repeat_rule' => 'string',
+            ],
         };
     }
 
@@ -209,6 +224,7 @@ enum RelaxplanEntity: string
         $urlMax = (int) config('relaxboss.relaxplan.link_url_max_chars');
         $linkDescriptionMax = (int) config('relaxboss.relaxplan.link_description_max_chars');
         $info = ['client_updated_at' => ['sometimes', 'nullable', 'date']];
+        $repeatRule = ['sometimes', 'nullable', 'string', 'max:255', 'json', self::repeatRuleIsObject(...)];
 
         return $info + match ($this) {
             self::Category => [
@@ -265,6 +281,8 @@ enum RelaxplanEntity: string
                 'estimate_minutes' => ['sometimes', 'nullable', 'integer', 'between:1,1440'],
                 // Pengingat per tugas: format sama dengan `settings.reminder_offsets`; null mengikuti pengaturan pengguna.
                 'reminder_offsets' => ['sometimes', 'nullable', 'string', 'max:40', 'regex:/^\d{1,4}(,\d{1,4}){0,9}$/'],
+                // Aturan pengulangan (FR-P056): teks JSON objek; bentuk isinya diputuskan di TASK-P161.
+                'repeat_rule' => $repeatRule,
                 // Penilaian Eisenhower (Fase 4): kosong = belum dinilai. Prioritas level diturunkan klien (OQ-P130a).
                 'is_important' => ['sometimes', 'nullable', 'boolean'],
                 'is_urgent' => ['sometimes', 'nullable', 'boolean'],
@@ -325,7 +343,29 @@ enum RelaxplanEntity: string
                 'bedtime' => ['required', 'date_format:H:i,H:i:s'],
                 'wake_time' => ['required', 'date_format:H:i,H:i:s', 'different:bedtime'],
             ],
+            self::EventReminder => [
+                'title' => ['required', 'string', "max:{$titleMax}"],
+                'note' => ['sometimes', 'nullable', 'string', "max:{$descriptionMax}"],
+                'starts_on' => ['required', 'date_format:Y-m-d'],
+                // Kosong berarti acara seharian.
+                'starts_at' => ['sometimes', 'nullable', 'date_format:H:i,H:i:s'],
+                // Menit sebelum acara, format sama dengan tugas; null = bawaan acara di klien.
+                'reminder_offsets' => ['sometimes', 'nullable', 'string', 'max:40', 'regex:/^\d{1,4}(,\d{1,4}){0,9}$/'],
+                'repeat_rule' => $repeatRule,
+            ],
         };
+    }
+
+    /** Aturan `repeat_rule`: JSON yang sah harus berupa objek (bukan angka, teks, `null`, atau daftar). */
+    private static function repeatRuleIsObject(string $attribute, mixed $value, \Closure $fail): void
+    {
+        if (! is_string($value)) {
+            return;
+        }
+
+        if (! json_decode($value) instanceof \stdClass) {
+            $fail('Aturan pengulangan tidak valid.');
+        }
     }
 
     /**
@@ -349,6 +389,7 @@ enum RelaxplanEntity: string
             'between' => 'Nilai harus di antara :min dan :max.',
             'max' => 'Isian terlalu panjang atau terlalu besar (maksimal :max).',
             'different' => 'Jam bangun tidak boleh sama dengan jam tidur.',
+            'json' => 'Aturan pengulangan tidak valid.',
             'after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal mulai.',
             'ended_at.after_or_equal' => 'Waktu selesai tidak boleh sebelum waktu mulai.',
         ];
