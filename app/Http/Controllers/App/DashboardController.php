@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** SCR-011: sapaan, tiga kartu fitur, mood terakhir, hasil Asesmen terakhir. */
+/** SCR-011: sapaan, catat mood, minggu ini, Asesmen terakhir, dan bacaan. */
 final class DashboardController extends Controller
 {
     public function __invoke(Request $request, DashboardPresenter $presenter): Response

@@ -319,3 +319,4 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 - 2026-12-27: Redesign UI /ketentuan sesuai mockup.
 - 2026-12-27: Pasang maskot blob (public/images/mood/blob-*.webp) di Beranda, Asesmen, Tentang, Masuk, Daftar, Notifikasi, Buku harian.
 - 2026-12-27: Redesign UI /daftar dan /masuk sesuai mockup (kerangka tamu dua panel dipakai semua halaman auth).
+- 2026-12-27: Redesign UI Dashboard sesuai mockup; navigasi area pengguna pindah ke bar atas.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Dashboard;
 
+use App\Models\Article;
 use App\Models\MoodEntry;
 use App\Models\User;
 use App\Services\Assessment\AttemptPresenter;
@@ -11,56 +12,65 @@ use App\Support\Wib;
 use Illuminate\Support\Str;
 
 /**
- * Menyusun data Dashboard (SCR-011). Hanya dua baris terakhir yang dimuat, bukan seluruh riwayat.
- * Semua query lewat relasi pemilik (RULE-033). Catatan mood tidak ditampilkan di sini.
+ * Menyusun data Dashboard (SCR-011): wajah mood minggu ini, Asesmen terakhir, dan satu bacaan.
+ * Data pengguna lewat relasi pemilik (RULE-033). Catatan mood tidak ditampilkan di sini.
  */
 final class DashboardPresenter
 {
-    private const MONTHS = [
-        1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun',
-        7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
-    ];
-
     public function __construct(private readonly AttemptPresenter $attempts) {}
 
     /**
-     * @return array{first_name: string, last_mood: array<string, mixed>|null, last_attempt: array<string, mixed>|null}
+     * @return array{first_name: string, week: list<array{day: string, level: int|null, is_today: bool}>, last_attempt: array<string, mixed>|null, article: array{slug: string, title: string}|null}
      */
     public function page(User $user): array
     {
-        $mood = $user->moodEntries()
-            ->orderByDesc('logged_at')
-            ->orderByDesc('id')
-            ->first();
-
         $attempt = $user->assessmentAttempts()
             ->with('assessment')
             ->orderByDesc('completed_at')
             ->orderByDesc('id')
             ->first();
 
+        $article = Article::query()
+            ->published()
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->first();
+
         return [
             'first_name' => (string) Str::of($user->name)->trim()->before(' '),
-            'last_mood' => $mood === null ? null : $this->mood($mood),
+            'week' => $this->week($user),
             'last_attempt' => $attempt === null ? null : $this->attempts->summary($attempt),
+            'article' => $article === null ? null : ['slug' => $article->slug, 'title' => $article->title],
         ];
     }
 
     /**
-     * @return array{mood: int, mood_label: string, arousal_label: string|null, when: string}
+     * Senin sampai Minggu pada minggu berjalan (WIB). Hari tanpa catatan bernilai null.
+     *
+     * @return list<array{day: string, level: int|null, is_today: bool}>
      */
-    private function mood(MoodEntry $entry): array
+    private function week(User $user): array
     {
-        $moment = Wib::toWib($entry->logged_at);
-        $day = Wib::date($entry->logged_at) === Wib::date()
-            ? 'Hari ini'
-            : $moment->day.' '.self::MONTHS[$moment->month];
+        $now = Wib::now();
+        $monday = $now->startOfDay()->subDays($now->dayOfWeekIso - 1);
 
-        return [
-            'mood' => $entry->mood->value,
-            'mood_label' => $entry->mood->label(),
-            'arousal_label' => $entry->arousal_input?->label(),
-            'when' => $day.', '.$moment->format('H.i').' WIB',
-        ];
+        $entries = $user->moodEntries()
+            ->where('entry_date', '>=', $monday->format('Y-m-d'))
+            ->get()
+            ->groupBy(static fn (MoodEntry $entry): string => $entry->entry_date->format('Y-m-d'));
+
+        $week = [];
+        foreach (['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'] as $offset => $label) {
+            $key = $monday->addDays($offset)->format('Y-m-d');
+            $day = $entries->get($key);
+
+            $week[] = [
+                'day' => $label,
+                'level' => $day === null ? null : (int) round((float) $day->avg(static fn (MoodEntry $entry): int => $entry->mood->value)),
+                'is_today' => $key === $now->format('Y-m-d'),
+            ];
+        }
+
+        return $week;
     }
 }

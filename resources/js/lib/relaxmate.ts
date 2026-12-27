@@ -47,3 +47,6 @@ export const SUGGESTION_TEXT: Record<SuggestionKind, string> = {
 
 /** Jeda minimal (ms) sebelum balasan tampil, agar animasi berpikir terlihat walau AI membalas cepat. */
 export const RELAXMATE_THINK_MS = 2800;
+
+/** Draf dari Dashboard yang diisikan ke kolom pesan Percakapan baru (tidak dikirim otomatis). */
+export const CHAT_DRAFT_KEY = 'relaxmate-draft';

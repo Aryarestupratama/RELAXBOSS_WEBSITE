@@ -45,8 +45,11 @@ class HandleInertiaRequests extends Middleware
             'crisisContacts' => fn (): array => $this->crisisContacts(),
             // Status consent milik pengguna sendiri, untuk ConsentDialog dan halaman Akun (FR-013).
             'consent' => fn (): ?array => $this->consent($request),
-            // Hanya penanda peran (tanpa identitas), untuk tautan "Admin" di AppShell.
-            'auth' => fn (): ?array => $request->user() === null ? null : ['is_admin' => $request->user()->isAdmin()],
+            // Penanda peran (tautan "Panel Admin") dan satu huruf inisial (tombol menu akun) di AppShell.
+            'auth' => fn (): ?array => $request->user() === null ? null : [
+                'is_admin' => $request->user()->isAdmin(),
+                'initial' => mb_strtoupper(mb_substr(trim((string) $request->user()->name), 0, 1)),
+            ],
             // Hitungan lonceng (CMP-045): satu angka, tanpa isi notifikasi (ADR-019). Hanya untuk pengguna yang sudah masuk.
             'notifications' => fn (): ?array => $this->notifications($request),
             // Kode `->with('status', ...)` dari redirect, untuk toast (CMP-013). Teksnya ada di resources/js/lib/toastMessages.ts.

@@ -16,6 +16,7 @@ import { Separator } from '@/Components/ui/separator';
 import { needsConsent, type SharedConsentProps } from '@/lib/consent';
 import { postJson } from '@/lib/http';
 import {
+  CHAT_DRAFT_KEY,
   RELAXMATE_CONSENT_NEEDED,
   RELAXMATE_DAILY_LIMIT,
   RELAXMATE_NEW,
@@ -58,7 +59,11 @@ export default function Show({
   const [hasCrisis, setHasCrisis] = useState(conversation.has_crisis);
   const [remaining, setRemaining] = useState(limits.remaining_today);
   const [unanswered, setUnanswered] = useState(initialUnanswered);
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState(() => {
+    const carried = sessionStorage.getItem(CHAT_DRAFT_KEY) ?? '';
+    sessionStorage.removeItem(CHAT_DRAFT_KEY);
+    return carried;
+  });
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState<Set<number | string>>(new Set());

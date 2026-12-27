@@ -1,220 +1,161 @@
-import { Link } from '@inertiajs/react';
-import { ArrowRight, BookOpen, ClipboardCheck, ClipboardList, History, MessageCircle, Smile } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { ArrowRight } from 'lucide-react';
 import AppShell from '@/Layouts/AppShell';
-import ActionTile from '@/Components/shared/ActionTile';
-import HelpIcon from '@/Components/shared/HelpIcon';
-import PageHeader from '@/Components/shared/PageHeader';
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/Components/ui/card';
-
-type LastMood = {
-  mood: number;
-  mood_label: string;
-  arousal_label: string | null;
-  when: string;
-};
-
-type LastAttempt = {
-  id: number;
-  assessment_name: string;
-  completed_at: string;
-  sub_scales: { name: string; interpretation: string; severity_level: string }[];
-};
+import ConsentDialog from '@/Components/shared/ConsentDialog';
+import { needsConsent, type SharedConsentProps } from '@/lib/consent';
+import { moodImage, type MoodValue } from '@/lib/mood';
+import { CHAT_DRAFT_KEY } from '@/lib/relaxmate';
+import { useStartConversation } from '@/lib/useStartConversation';
 
 type DashboardProps = {
   first_name: string;
-  last_mood: LastMood | null;
-  last_attempt: LastAttempt | null;
+  week: { day: string; level: number | null; is_today: boolean }[];
+  last_attempt: { completed_at: string } | null;
+  article: { slug: string; title: string } | null;
 };
 
-/** Gambar blob per tingkat mood (1 sampai 5). Di luar rentang jatuh ke "Biasa". */
-function moodImage(mood: number): string {
-  const level = mood >= 1 && mood <= 5 ? mood : 3;
-  return `/images/mood/mood-${level}.webp`;
-}
+const MOODS: { value: MoodValue; label: string; selected: string }[] = [
+  { value: 1, label: 'Berat banget', selected: 'has-checked:bg-mood-1/15' },
+  { value: 2, label: 'Lagi sedih', selected: 'has-checked:bg-mood-2/20' },
+  { value: 3, label: 'Biasa aja', selected: 'has-checked:bg-mood-3/20' },
+  { value: 4, label: 'Cukup baik', selected: 'has-checked:bg-mood-4/20' },
+  { value: 5, label: 'Senang', selected: 'has-checked:bg-mood-5/25' },
+];
+
+const PILL = 'inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-8 font-semibold text-on-primary transition-colors hover:bg-nav-hover disabled:opacity-50';
+const TEXT_LINK = 'inline-flex min-h-11 items-center font-semibold text-text underline underline-offset-4 hover:text-nav-hover';
+const HEADING = 'text-xl font-extrabold tracking-tight md:text-[1.75rem]';
 
 /** SCR-011 */
-export default function Dashboard({ first_name, last_mood, last_attempt }: DashboardProps) {
+export default function Dashboard({ first_name, week, last_attempt, article }: DashboardProps) {
+  const form = useForm<{ mood: MoodValue | null }>({ mood: null });
+  const moodError = (form.errors as Partial<Record<string, string>>).mood;
+
+  const consent = usePage<SharedConsentProps>().props.consent ?? null;
+  const [consentOpen, setConsentOpen] = useState(false);
+  const { starting, start } = useStartConversation(consent, () => setConsentOpen(true));
+  const [story, setStory] = useState('');
+
+  const saveMood = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    form.post('/app/mood', { preserveScroll: true });
+  };
+
+  const tell = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!needsConsent(consent) && story.trim() !== '') {
+      sessionStorage.setItem(CHAT_DRAFT_KEY, story.trim());
+    }
+    start();
+  };
+
   return (
     <AppShell title="Dashboard" wide staggered>
-      <PageHeader title={`Halo, ${first_name}.`} description="Apa yang ingin kamu lakukan hari ini?" />
+      <div className="mx-auto max-w-[62rem]">
+        <section data-load className="pt-4 text-center md:pt-12" aria-labelledby="judul-sapa">
+          <h1 id="judul-sapa" className="text-[2.25rem] leading-tight font-extrabold tracking-tight md:text-[3.5rem]">
+            Halo, {first_name}.
+          </h1>
+          <p id="tanya-mood" className="mt-2 text-lg text-text-secondary md:text-[1.375rem]">Hari ini rasanya gimana?</p>
 
-      <div className="grid items-start gap-4 lg:grid-cols-12">
-        <div className="space-y-5 lg:col-span-8">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <ActionTile
-              icon={ClipboardCheck}
-              title="Asesmen"
-              description="Jawab beberapa pertanyaan dan lihat gambaran awal kondisimu."
-              href="/app/asesmen"
-              tone="peach"
-            />
-            <ActionTile
-              icon={Smile}
-              title="Mood Tracker"
-              description="Catat perasaanmu dan lihat polanya dalam seminggu."
-              href="/app/mood"
-              tone="mint"
-            />
-            <ActionTile
-              icon={MessageCircle}
-              title="RelaxMate"
-              description="Teman bicara berbasis AI. Bukan psikolog atau layanan medis."
-              href="/app/relaxmate"
-              tone="lavender"
-            />
-            <ActionTile
-              icon={History}
-              title="Riwayat"
-              description="Lihat kembali hasil asesmen yang pernah kamu kerjakan."
-              href="/app/riwayat"
-              tone="sky"
-            />
-            {/* /artikel adalah halaman Blade (FR-021), jadi tautan biasa (native), bukan kunjungan Inertia. */}
-            <div className="sm:col-span-2">
-              <ActionTile
-                icon={BookOpen}
-                title="Artikel"
-                description="Bacaan edukasi seputar stres, tidur, dan kesehatan mental."
-                href="/artikel"
-                tone="mint"
-                native
-              />
-            </div>
-          </div>
-
-          <section aria-labelledby="judul-asesmen" data-load>
-            <Card className="gap-3 rounded-2xl p-4">
-              <CardHeader className="flex-row items-center justify-between gap-3">
-                <CardTitle id="judul-asesmen" className="text-base">
-                  <h2>Hasil asesmen terakhir</h2>
-                </CardTitle>
-                {last_attempt ? (
-                  <Button asChild variant="outline" data-press className="rounded-full! px-4 text-[0.8125rem]">
-                    <Link href="/app/riwayat">
-                      <History className="size-4" aria-hidden="true" />
-                      Lihat riwayat
-                    </Link>
-                  </Button>
-                ) : null}
-              </CardHeader>
-
-              {last_attempt ? (
-                <CardContent>
-                  <Link
-                    href={`/app/riwayat/${last_attempt.id}`}
-                    data-lift
-                    data-press
-                    className="group flex items-center gap-3 rounded-xl border border-border/60 bg-card px-4 py-3 transition-shadow duration-300 hover:shadow-lift-hover"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[0.9375rem] leading-snug font-semibold">{last_attempt.assessment_name}</span>
-                      <span className="block text-[0.8125rem] text-text-secondary">{last_attempt.completed_at}</span>
-                      <span className="mt-1.5 flex flex-wrap gap-1.5">
-                        {last_attempt.sub_scales.map((item) => (
-                          <Badge key={item.name} variant="outline">
-                            {item.name}: {item.interpretation}
-                          </Badge>
-                        ))}
-                      </span>
-                    </span>
-                    <span
-                      className="grid size-9 shrink-0 place-items-center rounded-full border-[1.5px] border-primary text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-on-primary"
-                      aria-hidden="true"
-                    >
-                      <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                    </span>
-                  </Link>
-                </CardContent>
-              ) : (
-                <CardContent className="flex flex-col items-center gap-3 rounded-xl border border-border/60 bg-card p-4 sm:flex-row">
-                  <span
-                    className="grid size-14 shrink-0 place-items-center rounded-full border border-primary/15 bg-soft-lavender text-primary"
-                    aria-hidden="true"
-                  >
-                    <ClipboardList className="size-6" strokeWidth={1.75} />
-                  </span>
-                  <p className="flex-1 text-center text-sm text-text-secondary sm:text-left">
-                    Belum ada hasil. Mulai Asesmen pertamamu untuk mengenali kondisimu.
-                  </p>
-                  <Button asChild className="rounded-full! px-5 text-sm">
-                    <Link href="/app/asesmen">Mulai asesmen</Link>
-                  </Button>
-                </CardContent>
-              )}
-            </Card>
-          </section>
-        </div>
-
-        <div className="space-y-4 lg:col-span-4">
-          <section aria-labelledby="judul-mood" data-load>
-            <Card className="gap-0 overflow-hidden rounded-2xl">
-              <CardHeader className="px-4 pt-4 pb-3">
-                <CardTitle id="judul-mood" className="text-base">
-                  <h2>Mood terakhir</h2>
-                </CardTitle>
-              </CardHeader>
-              <div className="grid place-items-center bg-soft-lavender px-4 py-4">
-                {last_mood ? (
-                  <img
-                    src={moodImage(last_mood.mood)}
-                    width={112}
-                    height={112}
-                    alt=""
-                    data-float
-                    className="size-24 object-contain"
+          <form onSubmit={saveMood} noValidate>
+            <div role="radiogroup" aria-labelledby="tanya-mood" className="mt-6 flex flex-wrap justify-center gap-3 md:mt-10 md:gap-7">
+              {MOODS.map(({ value, label, selected }) => (
+                <label
+                  key={value}
+                  className={`flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-transparent px-2.5 py-3 text-xs text-text-secondary transition-colors has-checked:border-primary has-checked:font-semibold has-checked:text-text has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring md:w-31 md:gap-4 md:py-4 md:text-sm ${selected}`}
+                >
+                  <input
+                    type="radio"
+                    name="mood"
+                    value={value}
+                    className="sr-only"
+                    checked={form.data.mood === value}
+                    onChange={() => form.setData('mood', value)}
                   />
-                ) : (
-                  <img src="/images/mood/mood-row.webp" width={240} height={40} alt="" className="h-auto w-full max-w-48" />
-                )}
+                  <img src={moodImage(value)} width={360} height={360} alt="" className="size-12 object-contain md:size-20" />
+                  {label}
+                </label>
+              ))}
+            </div>
+            {moodError ? <p role="alert" className="mt-3 text-sm text-destructive">{moodError}</p> : null}
+            <div className="mt-5 flex items-center justify-center gap-5 md:mt-8 md:gap-6">
+              <button type="submit" className={PILL} disabled={form.data.mood === null || form.processing}>
+                {form.processing ? 'Memproses...' : 'Simpan'}
+              </button>
+              <Link href={form.data.mood === null ? '/app/mood/tulis' : `/app/mood/tulis?mood=${form.data.mood}`} className={TEXT_LINK}>
+                Tambah cerita
+              </Link>
+            </div>
+          </form>
+        </section>
+
+        <div className="mt-10 grid gap-5 md:mt-20 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-6">
+          <section data-load className="flex flex-col rounded-3xl bg-soft-lavender/70 p-6 md:p-8" aria-labelledby="judul-cerita">
+            <h2 id="judul-cerita" className={HEADING}>Cerita ke RelaxMate</h2>
+            <p className="mt-2 text-text-secondary md:text-lg">Mau cerita sebentar?</p>
+            <form onSubmit={tell} className="mt-auto pt-6">
+              <div className="flex items-center gap-2 rounded-2xl bg-card py-1.5 pr-3 pl-4 focus-within:ring-2 focus-within:ring-ring">
+                <label htmlFor="cerita" className="sr-only">Ceritamu</label>
+                <input
+                  id="cerita"
+                  value={story}
+                  onChange={(event) => setStory(event.target.value)}
+                  placeholder="Tulis di sini..."
+                  autoComplete="off"
+                  className="min-h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-text-muted"
+                />
+                <button type="submit" disabled={starting} aria-label="Mulai percakapan" className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-on-primary hover:bg-nav-hover disabled:opacity-50">
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </button>
               </div>
-              <CardContent className="p-4 text-center">
-                {last_mood ? (
-                  <>
-                    <p className="text-base font-semibold">
-                      {last_mood.mood_label}
-                      {last_mood.arousal_label ? (
-                        <span className="font-normal text-text-secondary"> · {last_mood.arousal_label}</span>
-                      ) : null}
-                    </p>
-                    <p className="mt-0.5 text-[0.8125rem] text-text-secondary">{last_mood.when}</p>
-                  </>
-                ) : (
-                  <p className="mx-auto max-w-xs text-sm text-text-secondary">
-                    Belum ada catatan mood. Bagaimana perasaanmu hari ini?
-                  </p>
-                )}
-              </CardContent>
-              <CardFooter className="px-4 pb-4">
-                <Button asChild variant={last_mood ? 'outline' : 'default'} className="w-full rounded-full! text-sm">
-                  <Link href="/app/mood">Catat mood</Link>
-                </Button>
-              </CardFooter>
-            </Card>
+            </form>
           </section>
 
-          <section aria-label="Bantuan" data-load>
-            <Card className="gap-0 rounded-2xl border-crisis-text/30 bg-crisis-bg px-4 py-3 text-crisis-text">
-              <div className="flex items-center gap-3">
-                <HelpIcon className="size-9 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center justify-between gap-x-4">
-                    <h2 className="text-[0.9375rem] leading-snug font-semibold whitespace-nowrap">Butuh bantuan sekarang?</h2>
-                    <a
-                      href="/konsultasi"
-                      className="-my-2 inline-flex min-h-11 items-center text-[0.8125rem] font-medium whitespace-nowrap underline underline-offset-4"
-                    >
-                      Konsultasi Profesional
-                    </a>
-                  </div>
-                  <p className="text-[0.8125rem] leading-snug">Kamu tidak harus menghadapi ini sendirian.</p>
-                </div>
-              </div>
-            </Card>
+          <section data-load className="rounded-3xl border border-border bg-card p-6 md:p-8" aria-labelledby="judul-minggu">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="judul-minggu" className="text-xl font-extrabold tracking-tight md:text-2xl">Minggumu</h2>
+              <Link href="/app/mood" className={`${TEXT_LINK} text-sm`}>Lihat pola</Link>
+            </div>
+            <ul className="mt-6 grid grid-cols-7 gap-1 text-center md:mt-12">
+              {week.map(({ day, level, is_today }) => (
+                <li key={day} className="flex flex-col items-center gap-2">
+                  {level === null ? (
+                    <span className="size-9 rounded-full border-2 border-dashed border-border" />
+                  ) : (
+                    <img src={moodImage(level)} width={360} height={360} alt="" className="size-9 object-contain" />
+                  )}
+                  <span className={`text-xs ${is_today ? 'font-semibold text-text' : 'text-text-secondary'}`}>{day}</span>
+                  <span className="sr-only">{level === null ? 'Tidak ada catatan' : MOODS[level - 1]?.label}</span>
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
+
+        <section data-load className="mt-5 flex flex-col items-start gap-4 rounded-3xl bg-mood-2/35 p-6 md:mt-6 md:flex-row md:items-center md:justify-between md:px-8" aria-labelledby="judul-kondisi">
+          <div>
+            <h2 id="judul-kondisi" className={HEADING}>Kenali kondisimu</h2>
+            <p className="mt-1 text-text-secondary md:text-lg">
+              {last_attempt ? `Asesmen terakhir: ${last_attempt.completed_at.split(',')[0]}.` : 'Belum ada asesmen yang kamu kerjakan.'}
+            </p>
+          </div>
+          <Link href="/app/asesmen" className={PILL}>Lihat asesmen</Link>
+        </section>
+
+        {article ? (
+          <section data-load className="mt-12 flex items-center justify-between gap-4 border-t border-border pt-5 pb-6 md:mt-20" aria-label="Bacaan buat hari ini">
+            <div className="min-w-0 md:flex md:items-center md:gap-4">
+              <p className="shrink-0 text-xs text-text-secondary md:border-r md:border-border md:pr-4 md:text-sm">Bacaan buat hari ini</p>
+              <p className="mt-2 font-bold text-text md:mt-0 md:text-lg">{article.title}</p>
+            </div>
+            <a href={`/artikel/${article.slug}`} className={`${TEXT_LINK} text-sm`} aria-label={`Baca ${article.title}`}>Baca</a>
+          </section>
+        ) : null}
       </div>
+
+      <ConsentDialog open={consentOpen} onDecline={() => setConsentOpen(false)} onComplete={() => setConsentOpen(false)} />
     </AppShell>
   );
 }
