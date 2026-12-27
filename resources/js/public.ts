@@ -3,6 +3,7 @@
  * (dipakai juga area pengguna); penanda daftar isi (data-toc-link) bukan gerak, jadi tetap berjalan
  * walau pengguna meminta pengurangan gerak.
  */
+import { initLandingVideo } from './lib/landingVideo';
 import { initMediaViewer } from './lib/mediaViewer';
 import { initMotion } from './lib/motion';
 
@@ -134,5 +135,7 @@ initToc();
 initInfoTips();
 
 initMediaViewer();
+
+initLandingVideo();
 
 initMotion();

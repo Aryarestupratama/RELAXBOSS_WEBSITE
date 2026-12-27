@@ -32,8 +32,8 @@
         'Min' => 'h-14 bg-mood-3/45 border border-text/60',
     ];
 
-    // Ilustrasi artikel utama mengikuti kategori (artikel belum punya gambar sendiri).
-    $articleImages = ['kecemasan' => 'emosi-kecemasan.webp', 'tidur' => 'emosi-insomnia.webp'];
+    // Warna titik kategori di daftar artikel.
+    $dots = ['kecemasan' => 'bg-mood-1', 'tidur' => 'bg-mood-2', 'stres' => 'bg-mood-3', 'burnout' => 'bg-mood-4'];
 
     $video = (string) config('relaxboss.landing_video');
 
@@ -169,7 +169,12 @@
     @if ($video !== '')
         <section class="bg-background" aria-label="Video pengenalan RelaxBoss">
             <div class="{{ $wrap }}">
-                <video src="{{ $video }}" controls preload="metadata" playsinline class="aspect-video w-full bg-surface-alt {{ $panel }}"></video>
+                <div class="relative overflow-hidden {{ $panel }} bg-surface-alt" data-video>
+                    <video src="{{ asset($video) }}" poster="{{ asset((string) config('relaxboss.landing_video_poster')) }}" controls preload="none" playsinline class="block aspect-video w-full object-contain"></video>
+                    <button type="button" class="absolute inset-0 m-auto grid size-14 cursor-pointer place-items-center rounded-full bg-primary text-on-primary shadow-lift md:size-16" aria-label="Putar video pengenalan RelaxBoss" data-video-play hidden>
+                        <x-icon name="play" class="size-6 fill-current" />
+                    </button>
+                </div>
                 <p class="mt-3 text-text-secondary">Lihat RelaxBoss dalam satu menit.</p>
             </div>
         </section>
@@ -180,28 +185,31 @@
         @php $featured = $articles->first(); @endphp
         <section class="{{ $video !== '' ? 'border-y border-border bg-surface-alt' : 'bg-background' }}" aria-labelledby="judul-bacaan">
             <div class="{{ $wrap }}">
-                <div class="flex flex-wrap items-end justify-between gap-x-4">
+                <div class="grid gap-x-4 md:grid-cols-[1fr_auto] md:items-end">
                     <h2 id="judul-bacaan" class="{{ $h2 }}">Bacaan buat hari yang berat.</h2>
-                    <a href="{{ url('/artikel') }}" class="{{ $more }}">Lihat semua artikel <x-icon name="arrow-right" class="size-4" /></a>
-                </div>
-                <div class="mt-6 grid gap-3 {{ $articles->count() > 1 ? 'md:grid-cols-[10fr_7fr]' : '' }}">
-                    <a href="{{ url('/artikel/'.$featured['slug']) }}" class="{{ $panel }} flex min-w-0 flex-col bg-card p-4 text-text transition-shadow hover:shadow-lift-hover">
-                        <span class="grid h-44 place-items-center rounded-xl bg-mood-3/20 p-3">
-                            <img src="{{ asset('images/landing/'.($articleImages[$featured['category']] ?? 'emosi-stres-akademik.webp')) }}" alt="" loading="lazy" class="size-full min-h-0 object-contain">
-                        </span>
-                        <h3 class="mt-4 text-h3 font-bold!">{{ $featured['title'] }}</h3>
-                        <span class="mt-auto inline-flex items-center gap-2 pt-3 text-sm font-semibold">Baca <x-icon name="arrow-right" class="size-4" /></span>
-                    </a>
-                    @if ($articles->count() > 1)
-                        <div class="flex min-w-0 flex-col gap-3">
-                            @foreach ($articles->skip(1) as $item)
-                                <a href="{{ url('/artikel/'.$item['slug']) }}" class="{{ $panel }} flex flex-1 flex-col bg-card p-4 text-text transition-shadow hover:shadow-lift-hover">
-                                    <h3 class="font-bold!">{{ $item['title'] }}</h3>
-                                    <span class="mt-auto inline-flex items-center gap-2 pt-4 text-sm font-semibold">Baca <x-icon name="arrow-right" class="size-4" /></span>
-                                </a>
-                            @endforeach
-                        </div>
-                    @endif
+                    <div class="mt-6 grid gap-x-6 md:col-span-2 md:row-start-2 {{ $articles->count() > 1 ? 'md:grid-cols-[10fr_7fr]' : '' }}">
+                        <a href="{{ url('/artikel/'.$featured['slug']) }}" class="flex min-h-48 min-w-0 flex-col rounded-2xl bg-mood-3/30 p-5 text-text transition-shadow hover:shadow-lift-hover md:p-8">
+                            <span class="text-xs font-semibold text-text-secondary">{{ $featured['category_label'] }}</span>
+                            <h3 class="mt-3 text-h3 font-bold! md:text-h2 md:leading-tight">{{ $featured['title'] }}</h3>
+                            <span class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold">Baca <x-icon name="arrow-right" class="size-4" /></span>
+                        </a>
+                        @if ($articles->count() > 1)
+                            <ul class="flex min-w-0 flex-col divide-y divide-border border-b border-border md:border-t">
+                                @foreach ($articles->skip(1) as $item)
+                                    <li class="flex flex-1">
+                                        <a href="{{ url('/artikel/'.$item['slug']) }}" class="group flex w-full flex-col justify-center py-4 text-text">
+                                            <span class="flex items-center gap-2 text-xs font-semibold text-text-secondary">
+                                                <span class="size-2 rounded-full {{ $dots[$item['category']] ?? 'bg-mood-5' }}" aria-hidden="true"></span>{{ $item['category_label'] }}
+                                            </span>
+                                            <h3 class="mt-2 font-bold! group-hover:text-nav-hover">{{ $item['title'] }}</h3>
+                                            <span class="mt-3 inline-flex items-center gap-2 text-sm font-semibold">Baca <x-icon name="arrow-right" class="size-4" /></span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
+                    <a href="{{ url('/artikel') }}" class="mt-3 justify-self-start md:col-start-2 md:row-start-1 md:mt-0 {{ $more }}">Lihat semua artikel <x-icon name="arrow-right" class="size-4" /></a>
                 </div>
             </div>
         </section>

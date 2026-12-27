@@ -324,8 +324,9 @@ return [
         ]]),
     ],
 
-    // URL video pengenalan di Beranda. Kosong = bagian video disembunyikan.
-    'landing_video' => '',
+    // Video pengenalan di Beranda (berkas di public/). Kosong = bagian video disembunyikan.
+    'landing_video' => 'videos/relaxboss-reel.mp4',
+    'landing_video_poster' => 'videos/relaxboss-reel.webp',
 
     // Kosong sampai OQ-2 terjawab (RULE-049).
     'umb' => '',
