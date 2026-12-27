@@ -27,6 +27,10 @@ final class AssessmentController extends Controller
             ->map(fn (Assessment $assessment): array => [
                 'slug' => $assessment->slug,
                 'name' => $assessment->display_name ?? $assessment->name,
+                // Judul perasaan dicocokkan dari kode instrumen di nama, sama dengan halaman Publik /asesmen.
+                'headline' => collect((array) config('relaxboss.assessment_headlines', []))->first(
+                    fn (string $text, string $code): bool => str_contains(mb_strtoupper($assessment->display_name ?? $assessment->name), $code),
+                ),
                 'description' => $assessment->description,
                 'estimated_minutes' => $assessment->estimated_minutes,
                 'question_count' => $assessment->questions_count,
