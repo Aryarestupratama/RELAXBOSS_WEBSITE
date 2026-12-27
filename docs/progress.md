@@ -310,3 +310,4 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 - Prompt AI tercatat versi `2026-10-27.1`; RULE-047/047A tetap berlaku: periksa `resources/crisis/cases.json` (≥30 kasus) sebelum push bila prompt/keywords berubah.
 - OQ-12: simpan PNG asli dan prompt ilustrasi AI, lalu tinjau lisensi komersial sebelum launch.
 - 2026-12-27: Redesign UI Beranda sesuai mockup (asesmen/artikel dari database, video tersembunyi via config landing_video, Footer publik ikut diubah).
+- 2026-12-27: Redesign UI halaman Asesmen publik (/asesmen) sesuai mockup; judul kartu di config assessment_headlines.

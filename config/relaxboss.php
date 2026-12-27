@@ -330,6 +330,12 @@ return [
     // Kosong sampai OQ-2 terjawab (RULE-049).
     'umb' => '',
 
+    // Judul kartu di /asesmen, dicocokkan dengan kode instrumen (huruf besar) di nama Asesmen.
+    'assessment_headlines' => [
+        'GAD-7' => 'Pikiran susah berhenti khawatir',
+        'PHQ-9' => 'Sedih atau hampa yang nggak pergi-pergi',
+    ],
+
     // Klaim validasi Asesmen di halaman Publik /asesmen (RULE-049). Isi hanya yang sudah terkonfirmasi;
     // kosongkan array untuk menyembunyikan seluruh bagian.
     'assessment_validation' => [

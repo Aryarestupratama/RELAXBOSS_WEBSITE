@@ -3,117 +3,77 @@
 @section('title', 'Daftar Asesmen | RelaxBoss')
 @section('description', 'Pilih asesmen untuk mengenali kondisimu: stres, kecemasan, dan kelelahan. Gratis, hasilnya bisa kamu lihat lagi kapan saja.')
 
+@php
+    $headlines = (array) config('relaxboss.assessment_headlines', []);
+    // Warna kartu bergiliran.
+    $tones = ['bg-mood-2/30', 'bg-soft-lavender/60', 'bg-mood-4/30', 'bg-mood-3/25'];
+@endphp
+
 @section('content')
-    @php
-        // Hanya lingkaran ikon yang berwarna (pastel Beranda); kartu sendiri putih.
-        $tones = ['bg-soft-lavender', 'bg-soft-sky', 'bg-soft-mint', 'bg-soft-peach'];
-    @endphp
-
-    {{-- 1. Judul: di tengah, tanpa tombol (Masuk dan Daftar sudah ada di navbar) --}}
-    <section class="bg-background" aria-labelledby="judul-asesmen">
-        <div class="mx-auto max-w-6xl px-4 pt-10 pb-8 text-center md:pt-14 md:pb-10">
-            <h1 id="judul-asesmen" data-load class="text-[1.875rem] leading-[1.1] font-bold tracking-tight md:text-5xl lg:text-[3.25rem]">Asesmen</h1>
-            <p data-load class="mx-auto mt-4 max-w-3xl text-base text-text-secondary">
-                <span class="block">Jawab beberapa pertanyaan dan lihat gambaran awal kondisimu.</span>
-                <span class="block">Pilih yang ingin kamu coba, lalu masuk atau daftar gratis untuk mengerjakannya.</span>
-            </p>
-
-            {{-- Validasi: tepat di bawah deskripsi; hanya tampil bila config terisi (RULE-049) --}}
-            @if (count($validation) > 0)
-                <ul data-load class="mx-auto mt-8 grid max-w-3xl gap-4 text-left sm:grid-cols-2" aria-label="Validasi asesmen">
-                    @foreach ($validation as $item)
-                        <li>
-                            <x-ui.card :tone="['lavender', 'sky', 'mint', 'peach'][$loop->index % 4]" class="h-full">
-                                <x-ui.card.content class="flex items-start gap-3">
-                                    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-soft-lavender text-primary" aria-hidden="true">
-                                        <x-icon :name="$item['icon']" class="size-5" />
-                                    </span>
-                                    <div>
-                                        <p class="text-sm font-semibold">{{ $item['title'] }}</p>
-                                        <p class="mt-1 text-sm leading-relaxed text-text-secondary">{{ $item['text'] }}</p>
-                                    </div>
-                                </x-ui.card.content>
-                            </x-ui.card>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-        </div>
-    </section>
-
-    {{-- 2. Kartu asesmen (putih, menonjol lewat bayangan) dan catatan di bawahnya --}}
-    <section class="bg-background" aria-labelledby="judul-daftar-asesmen">
+    <div class="bg-background">
         <div class="mx-auto max-w-6xl px-4 pb-14 md:pb-20">
-            <h2 id="judul-daftar-asesmen" data-reveal class="mb-6 text-center text-2xl leading-tight font-bold tracking-tight md:mb-8 md:text-[2rem]">Daftar asesmen kami</h2>
-
-            @if ($assessments->isEmpty())
-                <div data-reveal="pop" class="mx-auto max-w-xl rounded-3xl bg-card shadow-lift px-5 py-8">
-                    <x-empty-state icon="clipboard-list" title="Daftar asesmen sedang disiapkan.">
-                        <x-button-link href="{{ url('/') }}" class="rounded-full! px-6 text-sm">Kembali ke Beranda</x-button-link>
-                    </x-empty-state>
+            {{-- 1. Judul dan maskot (maskot disembunyikan di HP) --}}
+            <section class="flex items-center justify-between gap-8 py-10 md:py-20" aria-labelledby="judul-asesmen">
+                <div class="min-w-0">
+                    <h1 id="judul-asesmen" data-load class="max-w-xl text-[2rem] leading-[1.2] font-extrabold tracking-tight text-balance md:text-[3.5rem] md:leading-[1.2]">
+                        Kenali dulu, baru cari jalannya.
+                    </h1>
+                    <p data-load class="mt-5 max-w-lg text-base text-text-secondary md:text-lg">
+                        Jawab beberapa pertanyaan singkat tentang dua minggu terakhirmu. Hasilnya gambaran awal, bukan diagnosis.
+                    </p>
                 </div>
-            @else
-                <ul data-stagger class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                    @foreach ($assessments as $item)
-                        <li data-item>
-                            <x-ui.card tag="article" :interactive="true" class="h-full">
-                                <x-ui.card.header>
-                                    <span class="mb-1 grid size-11 place-items-center rounded-full text-primary {{ $tones[$loop->index % 4] }}" aria-hidden="true">
-                                        <x-icon name="clipboard-check" class="size-5" />
-                                    </span>
-                                    <x-ui.card.title tag="h2">
-                                        {{-- Satu tautan; after:inset-0 membuat seluruh kartu bisa diklik --}}
-                                        <a href="{{ url('/asesmen/'.$item['slug']) }}" class="text-text after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none">{{ $item['name'] }}</a>
-                                    </x-ui.card.title>
-                                    <x-ui.card.description>{{ $item['summary'] }}</x-ui.card.description>
-                                </x-ui.card.header>
+                <img src="{{ asset('images/mood/mood-1.webp') }}" width="360" height="360" alt="" class="mr-4 hidden size-40 shrink-0 md:block">
+            </section>
 
-                                <x-ui.card.content class="space-y-3">
-                                    <p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-secondary">
-                                        <span class="inline-flex items-center gap-1.5">
-                                            <x-icon name="clock" class="size-4 text-primary" />
-                                            Sekitar {{ $item['estimated_minutes'] }} menit
-                                        </span>
-                                        <span class="inline-flex items-center gap-1.5">
-                                            <x-icon name="list-checks" class="size-4 text-primary" />
-                                            {{ $item['question_count'] }} pertanyaan
-                                        </span>
-                                    </p>
+            {{-- 2. Daftar asesmen (data dari database) --}}
+            <section aria-labelledby="judul-daftar-asesmen">
+                <h2 id="judul-daftar-asesmen" class="text-2xl leading-tight font-bold tracking-tight md:text-[2.5rem]">Mana yang lagi kamu rasakan?</h2>
 
-                                    @if (count($item['sub_scales']) > 0)
-                                        <ul class="flex flex-wrap gap-1.5" aria-label="Aspek yang diukur">
-                                            @foreach ($item['sub_scales'] as $subScale)
-                                                <li><x-ui.badge>{{ $subScale }}</x-ui.badge></li>
-                                            @endforeach
-                                        </ul>
+                @if ($assessments->isEmpty())
+                    <div class="mx-auto mt-8 max-w-xl rounded-3xl bg-card px-5 py-8 shadow-lift">
+                        <x-empty-state icon="clipboard-list" title="Daftar asesmen sedang disiapkan.">
+                            <x-button-link href="{{ url('/') }}" class="rounded-full! px-6 text-sm">Kembali ke Beranda</x-button-link>
+                        </x-empty-state>
+                    </div>
+                @else
+                    <ul class="mt-6 flex flex-col gap-4 md:mt-10 md:gap-6">
+                        @foreach ($assessments as $item)
+                            @php
+                                // Judul perasaan dicocokkan dari kode instrumen di nama; tanpa padanan, nama jadi judul.
+                                $headline = collect($headlines)->first(fn (string $text, string $code): bool => str_contains(mb_strtoupper($item['name']), $code));
+                            @endphp
+                            <li class="flex flex-col items-start gap-4 rounded-3xl border border-border/70 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 md:p-10 {{ $tones[$loop->index % count($tones)] }}">
+                                <div class="min-w-0">
+                                    @if ($headline)
+                                        <p class="text-sm font-semibold text-text-secondary">{{ $item['name'] }}</p>
                                     @endif
-
+                                    <h3 class="mt-1 text-xl leading-snug font-bold! md:text-[2rem]">{{ $headline ?? $item['name'] }}</h3>
+                                    <p class="mt-2 text-text-secondary md:text-lg">{{ $item['question_count'] }} pertanyaan · sekitar {{ $item['estimated_minutes'] }} menit</p>
                                     @if ($item['is_demo'])
-                                        <x-ui.alert variant="info" :compact="true">Instrumen contoh untuk pengembangan, bukan asesmen yang sebenarnya.</x-ui.alert>
+                                        <p class="mt-1 text-sm text-text-secondary">Instrumen contoh untuk pengembangan, bukan asesmen yang sebenarnya.</p>
                                     @endif
-                                </x-ui.card.content>
+                                </div>
+                                <x-button-link href="{{ url('/asesmen/'.$item['slug']) }}" class="w-full rounded-full! px-7 sm:w-auto" aria-label="Lihat asesmen {{ $item['name'] }}">Lihat asesmen</x-button-link>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
 
-                                {{-- Ajakan di dasar kartu: hiasan, tautan ada di judul --}}
-                                <x-ui.card.footer class="flex-col gap-4">
-                                    <x-ui.separator />
-                                    <span class="flex items-center justify-between text-sm font-semibold text-primary" aria-hidden="true">
-                                        Lihat detail
-                                        <x-icon name="arrow-right" class="size-4 transition-transform duration-200 group-hover:translate-x-1" />
-                                    </span>
-                                </x-ui.card.footer>
-                            </x-ui.card>
-                        </li>
+            {{-- 3. Validasi (hanya bila config terisi, RULE-049) --}}
+            @if (count($validation) > 0)
+                <ul class="mt-14 flex flex-col divide-y divide-border border-y border-border py-2 md:mt-24 md:flex-row md:divide-x md:divide-y-0 md:py-8" aria-label="Validasi asesmen">
+                    @foreach ($validation as $item)
+                        <li class="py-3 text-base font-medium md:px-8 md:py-0 md:text-lg md:first:pl-0">{{ $item['title'] }}</li>
                     @endforeach
                 </ul>
             @endif
 
-            {{-- 3. Catatan --}}
-            <div class="mt-8 space-y-3">
-                @guest
-                    <x-inline-note data-reveal>Masuk dulu untuk mengerjakan asesmen; hasilnya tersimpan di riwayatmu.</x-inline-note>
-                @endguest
-                <x-inline-note data-reveal>Hasil ini bukan diagnosis; untuk penilaian yang tepat, <a href="{{ url('/konsultasi') }}">bicarakan dengan profesional</a>.</x-inline-note>
-            </div>
+            {{-- 4. Catatan --}}
+            <p class="mt-8 text-sm text-text-secondary md:mt-10">
+                @guest Kamu perlu masuk untuk mengerjakan, supaya hasilnya tersimpan di riwayatmu. @endguest
+                Untuk penilaian yang tepat, <a href="{{ url('/konsultasi') }}" class="underline underline-offset-4 hover:text-primary">bicarakan dengan profesional</a>.
+            </p>
         </div>
-    </section>
+    </div>
 @endsection
