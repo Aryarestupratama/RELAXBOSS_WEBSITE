@@ -5,6 +5,9 @@ type MarkdownEditorProps = {
   id: string;
   value: string;
   error?: string;
+  maxLength?: number;
+  /** Matikan bila hitungan karakter ditampilkan di luar kotak. */
+  showCount?: boolean;
   onChange: (value: string) => void;
 };
 
@@ -19,7 +22,7 @@ const TOOLS: Tool[] = [
 ];
 
 /** Kotak tulis Markdown dengan tombol sisip sederhana dan hitungan karakter. */
-export default function MarkdownEditor({ id, value, error, onChange }: MarkdownEditorProps) {
+export default function MarkdownEditor({ id, value, error, maxLength, showCount = true, onChange }: MarkdownEditorProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
 
   const apply = (tool: Tool) => {
@@ -68,12 +71,15 @@ export default function MarkdownEditor({ id, value, error, onChange }: MarkdownE
             {tool.label}
           </button>
         ))}
-        <span className="ml-auto pr-1 text-xs text-text-secondary tabular-nums">{value.length.toLocaleString('id-ID')} karakter</span>
+        {showCount ? (
+          <span className="ml-auto pr-1 text-xs text-text-secondary tabular-nums">{value.length.toLocaleString('id-ID')} karakter</span>
+        ) : null}
       </div>
       <textarea
         ref={ref}
         id={id}
         rows={16}
+        maxLength={maxLength}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
         className="block min-h-80 w-full resize-y bg-card p-4 text-sm leading-6 text-foreground"

@@ -1,30 +1,35 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useForm } from '@inertiajs/react';
-import { CalendarClock, CircleAlert, Eye, LoaderCircle, Megaphone } from 'lucide-react';
 import FormField from '@/Components/shared/FormField';
-import FormSection, { FormSaveBar, FormSectionNav } from '@/Components/shared/FormSection';
+import MarkdownEditor from '@/Components/shared/MarkdownEditor';
 import PageHeader from '@/Components/shared/PageHeader';
-import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
+import StickySaveBar from '@/Components/shared/StickySaveBar';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
-import { Textarea } from '@/Components/ui/textarea';
 import { ARTICLE_PROSE_CLASS, type FormErrors } from '@/lib/adminArticle';
 import type { AnnouncementFormData, AnnouncementFormValues } from '@/lib/adminAnnouncement';
 import { postJson } from '@/lib/http';
-import { cn } from '@/lib/utils';
 
 type AnnouncementFormProps = {
   definition: AnnouncementFormData;
 };
 
-const NOTE_ALERT = 'rounded-2xl border-transparent border-l-4 px-4 py-3 shadow-card';
+/** Cuplikan teks polos dari Markdown untuk contoh tampilan di lonceng. */
+function plainText(markdown: string): string {
+  return markdown
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]*>/g, '')
+    .replace(/^\s*(#{1,6}|>|-)\s+/gm, '')
+    .replace(/[*_`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
-const SECTION_LINKS = [
-  { id: 'sec-isi', label: 'Isi pengumuman', icon: Megaphone },
-  { id: 'sec-publish', label: 'Penerbitan', icon: CalendarClock },
-];
+/** Nilai `datetime-local` menjadi "dd/mm/yyyy hh:mm" tanpa konversi zona (sudah WIB). */
+function dateLabel(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(value);
+  return match ? `${match[3]}/${match[2]}/${match[1]} ${match[4]}` : 'Baru saja';
+}
 
 /** SCR-028: formulir pengumuman (FR-038). Konten global tanpa data pengguna. */
 export default function AnnouncementForm({ definition }: AnnouncementFormProps) {
@@ -37,6 +42,9 @@ export default function AnnouncementForm({ definition }: AnnouncementFormProps) 
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState(false);
+  const [tab, setTab] = useState<'write' | 'preview'>('write');
+  // Galat isi harus terlihat di kotak tulis.
+  const mode = errors.body_markdown ? 'write' : tab;
 
   // Galat validasi: fokus pindah ke kolom pertama yang salah (Design bagian 5).
   useEffect(() => {
@@ -59,6 +67,7 @@ export default function AnnouncementForm({ definition }: AnnouncementFormProps) 
     form.setData(field, event.target.value);
 
   const preview = async () => {
+    setTab('preview');
     setPreviewing(true);
     setPreviewError(null);
 
@@ -80,8 +89,8 @@ export default function AnnouncementForm({ definition }: AnnouncementFormProps) 
     ? 'Menyimpan...'
     : errorCount > 0
       ? `${errorCount} isian perlu diperbaiki.`
-      : form.isDirty
-        ? 'Ada perubahan yang belum disimpan.'
+      : form.isDirty && !isCreate
+        ? 'Ada perubahan belum disimpan'
         : isCreate
           ? 'Isi semua bagian, lalu buat pengumuman.'
           : 'Belum ada perubahan.';
@@ -91,98 +100,76 @@ export default function AnnouncementForm({ definition }: AnnouncementFormProps) 
       <PageHeader
         back={{ href: '/admin/pengumuman', label: 'Semua pengumuman' }}
         title={isCreate ? 'Pengumuman baru' : 'Ubah pengumuman'}
-        description="Tulis kabar pembaruan singkat yang dibaca pengguna di lonceng."
+        className="mb-8"
       />
 
-      {errorCount > 0 ? (
-        <div data-load className="mb-6">
-          <Alert variant="destructive" className={cn(NOTE_ALERT, 'border-l-destructive')}>
-            <CircleAlert aria-hidden="true" />
-            <AlertTitle>Ada isian yang perlu diperbaiki</AlertTitle>
-            <AlertDescription>Periksa kolom yang bertanda galat.</AlertDescription>
-          </Alert>
-        </div>
-      ) : null}
-
-      <div data-load className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start">
-        <FormSectionNav links={SECTION_LINKS} />
-
-        <form onSubmit={submit} noValidate className="min-w-0 space-y-6">
-          <FormSection
-            id="sec-isi"
-            title="Isi pengumuman"
-            intro="Singkat dan jelas, mis. apa yang baru dan di mana melihatnya. Markdown dasar boleh dipakai; HTML mentah dibuang."
-            icon={Megaphone}
-            tone="lavender"
-            aside={
-              <Badge variant="outline">
-                {data.body_markdown.length.toLocaleString('id-ID')}/{definition.body_max_chars.toLocaleString('id-ID')}
-              </Badge>
-            }
-          >
+      <form data-load onSubmit={submit} noValidate>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,45rem)_20rem] lg:items-start lg:justify-between">
+          <div className="min-w-0 space-y-6">
             <FormField id="title" label="Judul" error={errors.title}>
               {(control) => <Input {...control} maxLength={120} value={data.title} onChange={text('title')} />}
             </FormField>
 
-            <FormField id="body_markdown" label="Isi (Markdown)" error={errors.body_markdown}>
-              {(control) => (
-                <Textarea
-                  {...control}
-                  rows={8}
-                  maxLength={definition.body_max_chars}
-                  className="min-h-40 font-mono text-base"
-                  value={data.body_markdown}
-                  onChange={text('body_markdown')}
-                />
-              )}
-            </FormField>
-
-            <div>
-              <Button
-                type="button"
-                variant="outline"
-                className="rounded-full! px-5 text-sm"
-                onClick={preview}
-                disabled={previewing}
-              >
-                {previewing ? (
-                  <LoaderCircle className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                ) : (
-                  <Eye aria-hidden="true" />
-                )}
-                {previewing ? 'Memuat...' : 'Pratinjau isi'}
-              </Button>
-            </div>
-
-            {previewError ? (
-              <Alert variant="destructive" className="rounded-2xl">
-                <CircleAlert aria-hidden="true" />
-                <AlertDescription>{previewError}</AlertDescription>
-              </Alert>
-            ) : null}
-
-            {previewHtml !== null ? (
-              <div aria-live="polite" className="rounded-2xl border border-border bg-surface-alt p-5 md:p-6">
-                <div className="mb-4 flex flex-wrap items-center gap-2">
-                  <Badge variant="lavender">
-                    <Eye aria-hidden="true" />
-                    Pratinjau
-                  </Badge>
-                  <p className="text-sm text-text-secondary">Isi seperti yang dibaca pengguna</p>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <label htmlFor="body_markdown" className="mr-auto text-sm font-semibold">
+                  Isi (Markdown)
+                </label>
+                <span className="mr-2 text-xs text-text-secondary tabular-nums">
+                  {data.body_markdown.length.toLocaleString('id-ID')}/{definition.body_max_chars.toLocaleString('id-ID')}
+                </span>
+                <div role="group" aria-label="Tampilan isi" className="flex gap-1 rounded-full border border-border bg-surface-alt p-1">
+                  {(
+                    [
+                      ['write', 'Tulis', () => setTab('write')],
+                      ['preview', 'Pratinjau', preview],
+                    ] as const
+                  ).map(([value, label, select]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={mode === value}
+                      onClick={select}
+                      className="min-h-9 rounded-full px-4 text-xs font-semibold text-text-secondary aria-pressed:bg-card aria-pressed:text-text aria-pressed:shadow-card md:min-h-7"
+                    >
+                      {label}
+                    </button>
+                  ))}
                 </div>
-                <div className={ARTICLE_PROSE_CLASS} dangerouslySetInnerHTML={{ __html: previewHtml }} />
               </div>
-            ) : null}
-          </FormSection>
 
-          <FormSection
-            id="sec-publish"
-            title="Penerbitan"
-            intro="Hanya pengumuman berstatus Terbit dengan tanggal yang sudah lewat yang terbaca pengguna."
-            icon={CalendarClock}
-            tone="peach"
-          >
-            <div className="grid gap-4 sm:grid-cols-2">
+              {mode === 'write' ? (
+                <MarkdownEditor
+                  id="body_markdown"
+                  value={data.body_markdown}
+                  error={errors.body_markdown}
+                  maxLength={definition.body_max_chars}
+                  showCount={false}
+                  onChange={(value) => form.setData('body_markdown', value)}
+                />
+              ) : (
+                <div aria-live="polite" className="rounded-xl border border-border p-6">
+                  {previewing ? <p className="text-sm text-text-secondary">Memuat pratinjau...</p> : null}
+                  {!previewing && previewError ? <p className="text-sm text-destructive">{previewError}</p> : null}
+                  {!previewing && previewHtml !== null ? (
+                    <div className={ARTICLE_PROSE_CLASS} dangerouslySetInnerHTML={{ __html: previewHtml }} />
+                  ) : null}
+                </div>
+              )}
+
+              {errors.body_markdown ? (
+                <p id="body_markdown-error" className="text-sm text-destructive">
+                  {errors.body_markdown}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="min-w-0 divide-y divide-border border-t border-border lg:border-t-0">
+            <section aria-labelledby="terbit-judul" className="space-y-3 py-6 lg:pt-0">
+              <h2 id="terbit-judul" className="text-sm font-bold">
+                Penerbitan
+              </h2>
               <FormField id="status" label="Status" error={errors.status}>
                 {(control) => (
                   <NativeSelect {...control} value={data.status} onChange={text('status')}>
@@ -198,25 +185,45 @@ export default function AnnouncementForm({ definition }: AnnouncementFormProps) 
               <FormField
                 id="published_at"
                 label="Tanggal terbit (WIB)"
-                hint="Kosongkan agar terbit saat disimpan. Tanggal di masa depan menjadwalkan pengumuman."
+                hint="Kosongkan untuk terbit langsung saat status Terbit."
                 error={errors.published_at}
               >
                 {(control) => (
                   <Input {...control} type="datetime-local" value={data.published_at} onChange={text('published_at')} />
                 )}
               </FormField>
-            </div>
-          </FormSection>
+            </section>
 
-          <FormSaveBar
-            statusText={statusText}
-            hasErrors={errorCount > 0}
-            processing={form.processing}
-            cancelHref="/admin/pengumuman"
-            submitLabel={isCreate ? 'Buat pengumuman' : 'Simpan perubahan'}
-          />
-        </form>
-      </div>
+            <section aria-labelledby="lonceng-judul" className="space-y-3 py-6">
+              <h2 id="lonceng-judul" className="text-sm font-bold">
+                Tampilan di lonceng
+              </h2>
+              <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+                <p className="border-b border-border px-4 py-2 text-sm font-bold">Notifikasi</p>
+                <div className="flex gap-2 p-4">
+                  <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold break-words">{data.title.trim() || 'Judul pengumuman'}</p>
+                    <p className="mt-1 line-clamp-2 text-xs break-words text-text-secondary">
+                      {plainText(data.body_markdown) || 'Isi pengumuman tampil di sini.'}
+                    </p>
+                    <p className="mt-1 text-xs text-text-secondary">{dateLabel(data.published_at)}</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <StickySaveBar
+          statusText={statusText}
+          hasErrors={errorCount > 0}
+          isDirty={form.isDirty && !isCreate}
+          processing={form.processing}
+          cancelHref="/admin/pengumuman"
+          submitLabel={isCreate ? 'Buat pengumuman' : 'Simpan perubahan'}
+        />
+      </form>
     </>
   );
 }
