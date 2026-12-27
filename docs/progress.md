@@ -309,3 +309,4 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 - Sebelum go-live, lakukan backup database lalu `php artisan relaxboss:purge-content` sesuai opsi/perilaku command yang terpasang; verifikasi output sebelum menghapus data. Jangan gunakan SQL lokal untuk menimpa database hosting.
 - Prompt AI tercatat versi `2026-10-27.1`; RULE-047/047A tetap berlaku: periksa `resources/crisis/cases.json` (≥30 kasus) sebelum push bila prompt/keywords berubah.
 - OQ-12: simpan PNG asli dan prompt ilustrasi AI, lalu tinjau lisensi komersial sebelum launch.
+- 2026-12-27: Redesign UI Beranda sesuai mockup (asesmen/artikel dari database, video tersembunyi via config landing_video, Footer publik ikut diubah).

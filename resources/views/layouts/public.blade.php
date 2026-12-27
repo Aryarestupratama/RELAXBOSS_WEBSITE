@@ -91,33 +91,31 @@
         @yield('content')
     </main>
 
-    <footer class="bg-surface-alt">
-        <div class="mx-auto max-w-6xl px-4 pt-9 pb-6">
-            <div class="flex flex-col items-center justify-between gap-5 md:flex-row">
-                <a href="{{ url('/') }}" class="inline-flex min-h-11 items-center gap-2 text-xl font-semibold text-text" aria-label="RelaxBoss, ke Beranda">
-                    <img src="{{ asset('images/logo-relaxboss.png') }}" width="32" height="32" alt="" class="size-8 rounded-lg">
+    <footer class="border-t border-border bg-surface-alt">
+        <div class="mx-auto max-w-6xl px-4 pt-6 pb-4">
+            <div class="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center">
+                <a href="{{ url('/') }}" class="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-text" aria-label="RelaxBoss, ke Beranda">
+                    <img src="{{ asset('images/logo-relaxboss.png') }}" width="28" height="28" alt="" class="size-7 rounded-lg">
                     RelaxBoss
                 </a>
 
                 <nav aria-label="Jelajahi">
-                    <ul class="flex flex-wrap justify-center gap-x-7">
+                    <ul class="flex flex-wrap gap-x-6">
                         @foreach ($navLinks as $label => $link)
                             <li><a href="{{ url($link['href']) }}" class="inline-flex min-h-11 items-center text-sm font-medium text-text-secondary transition-colors hover:text-primary">{{ $label }}</a></li>
                         @endforeach
+                        <li><a href="{{ url('/konsultasi') }}" class="inline-flex min-h-11 items-center text-sm font-medium text-text-secondary transition-colors hover:text-primary">Butuh bantuan?</a></li>
+                        @if (filled(config('relaxboss.social.instagram')))
+                            <li><a href="{{ config('relaxboss.social.instagram') }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram RelaxBoss (membuka tab baru)" class="inline-flex min-h-11 items-center text-sm font-medium text-text-secondary transition-colors hover:text-primary">Instagram</a></li>
+                        @endif
                     </ul>
                 </nav>
-
-                @if (filled(config('relaxboss.social.instagram')))
-                    <a href="{{ config('relaxboss.social.instagram') }}" target="_blank" rel="noopener noreferrer" aria-label="RelaxBoss di Instagram (membuka tab baru)" class="inline-flex size-11 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-soft-lavender hover:text-primary">
-                        <x-icon name="instagram" class="size-6" />
-                    </a>
-                @endif
             </div>
 
-            <div class="mt-6 flex flex-wrap items-center justify-center gap-x-6 border-t border-border pt-5 text-sm text-text-muted">
-                <p>&copy; {{ date('Y') }} RelaxBoss</p>
+            <div class="mt-3 flex flex-wrap items-center gap-x-5 border-t border-border pt-2 text-xs text-text-muted">
                 <a href="{{ url('/privasi') }}" class="inline-flex min-h-11 items-center underline underline-offset-4 transition-colors hover:text-primary">Privasi</a>
                 <a href="{{ url('/ketentuan') }}" class="inline-flex min-h-11 items-center underline underline-offset-4 transition-colors hover:text-primary">Ketentuan</a>
+                <p class="ml-auto">&copy; {{ date('Y') }} RelaxBoss</p>
             </div>
         </div>
     </footer>

@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
+use App\Models\Assessment;
+use App\Services\Article\PublicArticlePresenter;
+use App\Services\Assessment\PublicAssessmentPresenter;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -12,10 +16,24 @@ use Illuminate\Contracts\View\View;
 class PublicPageController extends Controller
 {
     /** SCR-001 */
-    public function home(): View
+    public function home(PublicAssessmentPresenter $assessments, PublicArticlePresenter $articles): View
     {
         return view('public.beranda', [
-            'umb' => (string) config('relaxboss.umb'),
+            'assessments' => Assessment::query()
+                ->publiclyListed()
+                ->with('questions:id,assessment_id,sub_scale')
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->limit(2)
+                ->get()
+                ->map(fn (Assessment $assessment): array => $assessments->listItem($assessment)),
+            'articles' => Article::query()
+                ->published()
+                ->orderByDesc('published_at')
+                ->orderByDesc('id')
+                ->limit(3)
+                ->get()
+                ->map(fn (Article $article): array => $articles->listItem($article)),
         ]);
     }
 
