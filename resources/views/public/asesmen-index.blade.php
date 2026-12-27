@@ -25,17 +25,24 @@
                 <img src="{{ asset('images/mood/mood-1.webp') }}" width="360" height="360" alt="" class="mr-4 hidden size-40 shrink-0 md:block">
             </section>
 
-            {{-- 2. Daftar asesmen (data dari database) --}}
+            @if ($assessments->isEmpty())
+                {{-- 2a. Kosong. Maskot tidur: taruh public/images/mood/mood-tidur.webp untuk mengganti placeholder. --}}
+                <section class="flex flex-col items-center pt-4 pb-4 text-center md:pt-8 md:pb-12" aria-labelledby="judul-kosong">
+                    @if (file_exists(public_path('images/mood/mood-tidur.webp')))
+                        <img src="{{ asset('images/mood/mood-tidur.webp') }}" width="360" height="360" alt="" class="size-28">
+                    @else
+                        <span class="grid size-28 place-items-center rounded-full border-2 border-dashed border-border bg-surface-alt text-2xl font-bold text-text-muted" aria-hidden="true">Zz</span>
+                    @endif
+                    <h2 id="judul-kosong" class="mt-8 text-2xl leading-tight font-bold tracking-tight md:text-[2.5rem]">Asesmennya lagi disiapkan.</h2>
+                    <p class="mt-3 text-text-secondary md:text-lg">Sambil menunggu, kamu bisa baca artikel dulu.</p>
+                    <x-button-link href="{{ url('/artikel') }}" class="mt-7 rounded-full! px-8 shadow-lift">Baca artikel</x-button-link>
+                    <a href="{{ url('/') }}" class="mt-2 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 hover:text-nav-hover">Kembali ke beranda</a>
+                </section>
+            @else
+            {{-- 2b. Daftar asesmen (data dari database) --}}
             <section aria-labelledby="judul-daftar-asesmen">
                 <h2 id="judul-daftar-asesmen" class="text-2xl leading-tight font-bold tracking-tight md:text-[2.5rem]">Mana yang lagi kamu rasakan?</h2>
 
-                @if ($assessments->isEmpty())
-                    <div class="mx-auto mt-8 max-w-xl rounded-3xl bg-card px-5 py-8 shadow-lift">
-                        <x-empty-state icon="clipboard-list" title="Daftar asesmen sedang disiapkan.">
-                            <x-button-link href="{{ url('/') }}" class="rounded-full! px-6 text-sm">Kembali ke Beranda</x-button-link>
-                        </x-empty-state>
-                    </div>
-                @else
                     <ul class="mt-6 flex flex-col gap-4 md:mt-10 md:gap-6">
                         @foreach ($assessments as $item)
                             @php
@@ -57,7 +64,6 @@
                             </li>
                         @endforeach
                     </ul>
-                @endif
             </section>
 
             {{-- 3. Validasi (hanya bila config terisi, RULE-049) --}}
@@ -74,6 +80,7 @@
                 @guest Kamu perlu masuk untuk mengerjakan, supaya hasilnya tersimpan di riwayatmu. @endguest
                 Untuk penilaian yang tepat, <a href="{{ url('/konsultasi') }}" class="underline underline-offset-4 hover:text-primary">bicarakan dengan profesional</a>.
             </p>
+            @endif
         </div>
     </div>
 @endsection
