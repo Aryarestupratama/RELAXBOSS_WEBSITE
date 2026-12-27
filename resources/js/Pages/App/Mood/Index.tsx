@@ -1,16 +1,10 @@
-import { type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
-import { BookOpen, CircleAlert, Info, PenLine } from 'lucide-react';
+import { ArrowRight, CircleAlert } from 'lucide-react';
 import AppShell from '@/Layouts/AppShell';
-import PageHeader from '@/Components/shared/PageHeader';
-import MoodPicker from '@/Components/shared/MoodPicker';
-import { MoodRangeChart } from '@/Components/shared/MoodChart';
-import { Alert, AlertDescription } from '@/Components/ui/alert';
-import { Button } from '@/Components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/Components/ui/card';
-import { Separator } from '@/Components/ui/separator';
-import { moodImage, moodLevel, MOOD_LABELS, weekdayShort } from '@/lib/mood';
+import { AROUSAL_LABELS, moodImage, moodLevel, weekdayShort } from '@/lib/mood';
 import type { ArousalValue, MoodDay, MoodEntryItem, MoodValue } from '@/lib/mood';
+import { cn } from '@/lib/utils';
 
 type IndexProps = {
   today: MoodEntryItem[];
@@ -24,42 +18,117 @@ type FormData = {
   arousal_input: ArousalValue | null;
 };
 
-const cardPadding = 'gap-4 p-5';
+/** Label sama dengan pilihan mood di Dashboard. `tint` = latar panel setelah dipilih. */
+const MOODS: { value: MoodValue; label: string; tint: string }[] = [
+  { value: 1, label: 'Berat banget', tint: 'bg-mood-1/10' },
+  { value: 2, label: 'Lagi sedih', tint: 'bg-mood-2/15' },
+  { value: 3, label: 'Biasa aja', tint: 'bg-mood-3/15' },
+  { value: 4, label: 'Cukup baik', tint: 'bg-mood-4/15' },
+  { value: 5, label: 'Senang', tint: 'bg-mood-5/15' },
+];
 
-/** Satu wajah per hari untuk 7 hari terakhir. Hari tanpa catatan menjadi lingkaran putus-putus (celah, bukan nol). */
-function WeekFaces({ days }: { days: MoodDay[] }) {
+const AROUSALS: ArousalValue[] = ['energized', 'tired'];
+const WEEKDAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+const FOCUS = 'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring';
+
+type Cell = { date: string; day?: MoodDay };
+
+/** Indeks hari dengan Senin = 0. */
+const weekIndex = (date: string): number => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
+
+const addDays = (date: string, amount: number): string => {
+  const next = new Date(`${date}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + amount);
+  return next.toISOString().slice(0, 10);
+};
+
+/** Satu hari: wajah rata-rata, atau lingkaran putus-putus bila tidak ada catatan (termasuk hari yang belum tiba). */
+function DayCell({ cell, compact }: { cell: Cell; compact: boolean }) {
+  const { day, date } = cell;
+  const level = day && day.average !== null ? moodLevel(day.average) : null;
+  const name = day?.label ?? String(Number(date.slice(8)));
+  const status = level ? `${MOODS[level - 1].label}, ${day?.entries.length} catatan` : day ? 'Tidak ada catatan' : 'Belum tiba';
+  const size = compact ? 'size-7 md:size-8' : 'size-9 md:size-14';
+  const circle = compact ? 'size-7 md:size-8' : 'size-9 md:size-14';
+
   return (
-    <ul className="grid grid-cols-7 gap-1 rounded-2xl border border-border/60 bg-card px-1 py-2.5 text-center sm:gap-2 sm:px-2">
-      {days.map((day) => {
-        const weekday = weekdayShort(day.date);
-        const level = day.average === null ? null : moodLevel(day.average);
-        return (
-          <li key={day.date} className="flex flex-col items-center gap-1">
-            {level === null ? (
-              <span className="grid size-9 place-items-center rounded-full border-2 border-dashed border-border sm:size-11">
-                <span className="sr-only">{day.label}: Tidak ada catatan</span>
-              </span>
-            ) : (
-              <span role="img" aria-label={`${day.label}: ${MOOD_LABELS[level]}, ${day.entries.length} catatan`} className="grid size-9 place-items-center sm:size-11">
-                <img src={moodImage(level)} width={48} height={48} alt="" className="size-9 object-contain sm:size-10" />
-              </span>
-            )}
-            <span className={`text-xs ${day.is_today ? 'font-semibold text-text' : 'text-text-secondary'}`}>{weekday}</span>
-          </li>
-        );
-      })}
-    </ul>
+    <li
+      className={cn(
+        'flex flex-col items-center rounded-2xl text-xs text-text-secondary',
+        compact ? 'gap-1 py-2' : 'gap-2 py-2 md:gap-4 md:py-3.5 md:text-sm',
+        day?.is_today && 'bg-soft-lavender/60 font-bold text-text',
+      )}
+    >
+      <span className={cn('grid place-items-center', circle)}>
+        {level ? (
+          <img src={moodImage(level)} width={360} height={360} alt="" className={cn('object-contain', size)} />
+        ) : (
+          <span className={cn('rounded-full border-2 border-dashed', circle, day?.is_today ? 'border-text-muted' : 'border-border')} />
+        )}
+      </span>
+      <span aria-hidden="true">{compact ? Number(date.slice(8)) : day?.is_today ? 'Hari ini' : weekdayShort(date)}</span>
+      <span className="sr-only">
+        {name}
+        {day?.is_today ? ' (hari ini)' : ''}: {status}
+      </span>
+    </li>
   );
 }
 
-/** Satu bagian rentang di kartu Polamu (7 dan 30 hari tampil bersamaan, tanpa tab). */
-function RangeSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Pattern({ days }: { days: MoodDay[] }) {
+  const [range, setRange] = useState<7 | 30>(7);
+  const today = days.find((day) => day.is_today) ?? days[days.length - 1];
+  if (!today) {
+    return null;
+  }
+
+  const byDate = new Map(days.map((day) => [day.date, day]));
+  // 7 hari = minggu berjalan (Senin sampai Minggu). 30 hari = 30 hari terakhir, digenapkan sampai Minggu.
+  const start = range === 7 ? addDays(today.date, -weekIndex(today.date)) : days[0].date;
+  const offset = weekIndex(start);
+  const length = range === 7 ? 7 : Math.ceil((offset + days.length) / 7) * 7 - offset;
+  const cells: Cell[] = Array.from({ length }, (_, index) => {
+    const date = addDays(start, index);
+    return { date, day: byDate.get(date) };
+  });
+
   return (
-    <section aria-labelledby={id} className="space-y-3">
-      <h3 id={id} className="text-sm font-semibold text-text">
-        {title}
-      </h3>
-      {children}
+    <section data-load aria-labelledby="pola-title" className="mt-16 md:mt-24">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="pola-title" className="text-2xl font-extrabold text-text md:text-[2rem]">
+          Polamu
+        </h2>
+        <div role="group" aria-label="Rentang" className="flex rounded-2xl bg-surface-alt p-1">
+          {([7, 30] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={range === value}
+              onClick={() => setRange(value)}
+              className="min-h-9 rounded-xl px-3 text-sm font-medium text-text-secondary aria-pressed:bg-card aria-pressed:font-bold aria-pressed:text-text aria-pressed:shadow-card md:px-4"
+            >
+              {value} hari
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {range === 30 ? (
+        <div aria-hidden="true" className="mt-6 grid grid-cols-7 text-center text-xs text-text-secondary">
+          {WEEKDAYS.map((weekday) => (
+            <span key={weekday}>{weekday}</span>
+          ))}
+        </div>
+      ) : null}
+
+      <ul className={cn('grid grid-cols-7 gap-1 md:gap-4', range === 7 ? 'mt-6 md:mt-10' : 'mt-3')}>
+        {range === 30 ? Array.from({ length: offset }, (_, index) => <li key={`kosong-${index}`} aria-hidden="true" />) : null}
+        {cells.map((cell) => (
+          <DayCell key={cell.date} cell={cell} compact={range === 30} />
+        ))}
+      </ul>
+
+      <p className="mt-5 text-sm text-text-secondary md:mt-10">Polanya mulai kelihatan setelah beberapa hari.</p>
     </section>
   );
 }
@@ -68,13 +137,12 @@ function RangeSection({ id, title, children }: { id: string; title: string; chil
 export default function Index({ limit, remaining, days }: IndexProps) {
   const form = useForm<FormData>({ mood: null, arousal_input: null });
   const errors = form.errors as Partial<Record<string, string>>;
+  const limitReached = remaining <= 0;
+  const selected = limitReached ? undefined : MOODS.find((item) => item.value === form.data.mood);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    form.post('/app/mood', {
-      preserveScroll: true,
-      onSuccess: () => form.reset(),
-    });
+    form.post('/app/mood', { preserveScroll: true, onSuccess: () => form.reset() });
   };
 
   /** Membawa pilihan mood dan tenaga ke Ruang tulis supaya tidak perlu memilih lagi. */
@@ -85,128 +153,112 @@ export default function Index({ limit, remaining, days }: IndexProps) {
     });
   };
 
-  const limitReached = remaining <= 0;
-
-  const weekDays = days.slice(-7);
-  const weekHasData = weekDays.some((day) => day.entries.length > 0);
-  const monthHasData = days.some((day) => day.entries.length > 0);
-
   return (
-    <AppShell title="Mood Tracker" wide staggered>
-      <PageHeader
-        title="Mood Tracker"
-        description="Catat perasaanmu dan lihat polanya dalam seminggu dan sebulan."
-        actions={
-          <Button asChild variant="outline" className="rounded-full! text-[0.8125rem]">
-            <Link href="/app/mood/buku">
-              <BookOpen aria-hidden="true" />
-              Buku harian
-            </Link>
-          </Button>
-        }
-      />
+    <AppShell title="Mood Tracker" staggered>
+      <div className="mx-auto w-full max-w-[47rem] md:pt-10">
+        <section
+          data-load
+          aria-labelledby="mood-title"
+          className={cn('rounded-3xl text-center transition-colors', selected && cn(selected.tint, 'px-3 py-8 md:px-8 md:py-12'))}
+        >
+          <h1 id="mood-title" className="text-[2.125rem] leading-tight font-extrabold tracking-tight text-text md:text-[3.125rem] md:leading-[1.2]">
+            Hari ini rasanya gimana?
+          </h1>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
-        <div className="flex flex-col lg:col-span-5">
-          <Card data-load role="region" aria-labelledby="mood-form-title" className={cardPadding}>
-            <CardHeader>
-              <CardTitle id="mood-form-title" role="heading" aria-level={2} className="text-base">
-                Catat mood
-              </CardTitle>
-              {limitReached ? null : (
-                <CardDescription className="text-[0.8125rem]">
-                  Kamu bisa mencatat {remaining} kali lagi hari ini. Boleh lebih dari sekali, kalau perasaanmu berubah. Mau menuliskannya? Buka Ruang tulis.
-                </CardDescription>
-              )}
-            </CardHeader>
-            <Separator />
-
-            {limitReached ? (
-              <CardContent>
-                <Alert>
-                  <Info aria-hidden="true" />
-                  <AlertDescription>Kamu sudah mencatat {limit} kali hari ini. Besok kamu bisa mencatat lagi.</AlertDescription>
-                </Alert>
-              </CardContent>
-            ) : (
-              <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-                <CardContent>
-                  <MoodPicker
-                    mood={form.data.mood}
-                    arousal={form.data.arousal_input}
-                    onMoodChange={(value) => form.setData('mood', value)}
-                    onArousalChange={(value) => form.setData('arousal_input', value)}
-                    disabled={form.processing}
-                    invalid={Boolean(errors.mood)}
-                    errorId={errors.mood ? 'mood-error' : undefined}
-                  />
-                  {errors.mood ? (
-                    <p id="mood-error" role="alert" className="mt-2 flex items-center gap-1.5 text-sm text-destructive">
-                      <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
-                      {errors.mood}
-                    </p>
-                  ) : null}
-                  {errors.arousal_input ? (
-                    <p role="alert" className="mt-2 flex items-center gap-1.5 text-sm text-destructive">
-                      <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
-                      {errors.arousal_input}
-                    </p>
-                  ) : null}
-                </CardContent>
-
-                <CardFooter className="flex-col gap-2">
-                  <Button type="submit" className="w-full rounded-full! text-sm" disabled={form.processing}>
-                    {form.processing ? 'Memproses...' : 'Catat mood'}
-                  </Button>
-                  <Button type="button" variant="outline" className="w-full rounded-full! text-sm" onClick={openWritingRoom} disabled={form.processing}>
-                    <PenLine aria-hidden="true" />
-                    Tulis di Ruang tulis
-                  </Button>
-                </CardFooter>
-              </form>
-            )}
-          </Card>
-        </div>
-
-        <div className="flex flex-col lg:col-span-7">
-          <Card data-load role="region" aria-labelledby="mood-chart-title" className={cardPadding}>
-            <CardHeader>
-              <CardTitle id="mood-chart-title" role="heading" aria-level={2} className="text-base">
-                Polamu
-              </CardTitle>
-              <CardDescription className="text-[0.8125rem]">Satu titik per hari, dari rata-rata catatanmu.</CardDescription>
-            </CardHeader>
-
-            {monthHasData ? (
-              <CardContent className="flex flex-col gap-6">
-                <RangeSection id="mood-range-7" title="7 hari terakhir">
-                  {weekHasData ? (
-                    <>
-                      <WeekFaces days={weekDays} />
-                      <MoodRangeChart days={days} range={7} height={180} />
-                    </>
-                  ) : (
-                    <p className="rounded-2xl bg-soft-lavender px-4 py-3 text-sm text-text">
-                      Belum ada catatan minggu ini. Bagaimana perasaanmu hari ini?
-                    </p>
-                  )}
-                </RangeSection>
-                <RangeSection id="mood-range-30" title="30 hari terakhir">
-                  <MoodRangeChart days={days} range={30} showCaption={false} height={150} />
-                </RangeSection>
-              </CardContent>
-            ) : (
-              <CardContent>
-                <div className="flex flex-col items-center rounded-2xl bg-soft-lavender px-4 py-6 text-center">
-                  <img src="/images/mood/mood-row.webp" width={240} height={40} alt="" className="h-auto w-full max-w-52" />
-                  <p className="mt-3 max-w-sm text-sm text-text">
-                    Belum ada catatan dalam 30 hari terakhir. Bagaimana perasaanmu hari ini?
-                  </p>
+          {limitReached ? (
+            <p className="mt-6 text-text-secondary">Kamu sudah mencatat {limit} kali hari ini. Besok kamu bisa mencatat lagi.</p>
+          ) : (
+            <form onSubmit={submit} noValidate>
+              <fieldset disabled={form.processing} aria-describedby={errors.mood ? 'mood-error' : undefined} className="mt-6 md:mt-10">
+                <legend className="sr-only">Perasaanmu sekarang</legend>
+                <div className="flex flex-wrap justify-center gap-3 md:gap-4">
+                  {MOODS.map(({ value, label }) => {
+                    const checked = form.data.mood === value;
+                    return (
+                      <label
+                        key={value}
+                        className={cn(
+                          'flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 px-2 py-3 text-xs transition md:w-31 md:gap-6 md:py-5 md:text-sm',
+                          FOCUS,
+                          checked ? 'border-text bg-card font-bold text-text' : 'border-transparent text-text hover:bg-surface-alt/60',
+                          selected && !checked && 'opacity-60',
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="mood"
+                          value={value}
+                          checked={checked}
+                          onChange={() => form.setData('mood', value)}
+                          className="sr-only"
+                        />
+                        <img src={moodImage(value)} width={360} height={360} alt="" className="size-14 object-contain md:size-24" />
+                        <span>{label}</span>
+                      </label>
+                    );
+                  })}
                 </div>
-              </CardContent>
-            )}
-          </Card>
-        </div>
+              </fieldset>
+
+              {[errors.mood, errors.arousal_input].map((error, index) =>
+                error ? (
+                  <p key={index} id={index === 0 ? 'mood-error' : undefined} role="alert" className="mt-4 flex items-center justify-center gap-1.5 text-sm text-destructive">
+                    <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
+                    {error}
+                  </p>
+                ) : null,
+              )}
+
+              {selected ? (
+                <>
+                  <fieldset disabled={form.processing} className="mt-8 md:mt-10">
+                    <legend className="mx-auto text-text">Tenagamu gimana? (boleh dilewati)</legend>
+                    <div className="mt-4 flex justify-center gap-3">
+                      {AROUSALS.map((value) => {
+                        const pressed = form.data.arousal_input === value;
+                        return (
+                          <button
+                            key={value}
+                            type="button"
+                            aria-pressed={pressed}
+                            onClick={() => form.setData('arousal_input', pressed ? null : value)}
+                            className="min-h-11 rounded-full border border-border bg-card px-6 text-sm text-text-secondary aria-pressed:border-2 aria-pressed:border-text aria-pressed:font-bold aria-pressed:text-text"
+                          >
+                            {AROUSAL_LABELS[value]}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                  <div className="mt-8 flex flex-wrap items-center justify-center gap-6">
+                    <button type="submit" disabled={form.processing} className="min-h-12 rounded-full bg-primary px-9 font-semibold text-on-primary hover:bg-nav-hover disabled:opacity-60">
+                      {form.processing ? 'Menyimpan...' : 'Simpan'}
+                    </button>
+                    <button type="button" onClick={openWritingRoom} disabled={form.processing} className="min-h-11 font-medium text-text underline underline-offset-4 hover:text-nav-hover">
+                      Tulis ceritanya
+                    </button>
+                  </div>
+                </>
+              ) : null}
+
+              <p className={cn('text-sm text-text-secondary', selected ? 'mt-6' : 'mt-8 md:mt-10')}>
+                Boleh catat lagi kalau perasaanmu berubah. Sisa {remaining} kali hari ini.
+              </p>
+            </form>
+          )}
+        </section>
+
+        <Pattern days={days} />
+
+        <Link data-load href="/app/mood/buku" className="group mt-16 flex items-center justify-between gap-4 rounded-3xl bg-soft-lavender p-6 md:mt-24 md:p-8">
+          <span>
+            <span className="block text-xl font-bold text-text md:text-2xl">Buku harian</span>
+            <span className="mt-1 block text-text-secondary">Baca lagi yang pernah kamu tulis.</span>
+          </span>
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-text" aria-hidden="true">
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </Link>
       </div>
     </AppShell>
   );

@@ -325,3 +325,4 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 - 2026-12-27: Redesign UI pengerjaan asesmen (layar fokus) sesuai mockup.
 - 2026-12-27: Redesign UI halaman hasil asesmen (SCR-014) sesuai mockup.
 - 2026-12-27: Redesign UI halaman riwayat asesmen (SCR-015) sesuai mockup.
+- 2026-12-27: Redesign UI halaman Mood Tracker (SCR-016) sesuai mockup.
