@@ -44,9 +44,13 @@ final class PublicArticlePresenter
         $updated = Wib::toWib($article->updated_at);
         $wasUpdated = $updated->toDateString() > $published->toDateString();
 
+        // Bagian "Referensi" di akhir isi dipisah: di halaman tampil setelah kotak bantuan.
+        $parts = preg_split('~<h[23]>\s*Referensi\s*</h[23]>~i', $this->renderer->html($article->body_markdown), 2);
+
         return [
             ...$this->listItem($article),
-            'html' => $this->renderer->html($article->body_markdown),
+            'html' => $parts[0],
+            'references' => $parts[1] ?? null,
             'reading_minutes' => $this->renderer->readingMinutes($article->body_markdown),
             'author' => $article->author_name,
             'updated_label' => $wasUpdated ? $updated->locale('id')->translatedFormat('j F Y') : null,

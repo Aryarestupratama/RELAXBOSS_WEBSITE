@@ -23,8 +23,6 @@
     // Halaman pertama menonjolkan satu artikel; sisanya (dan halaman berikutnya) berupa baris.
     $featured = $articles->currentPage() === 1 ? $articles->first() : null;
     $rows = $articles->getCollection()->skip($featured ? 1 : 0)->values();
-    // Gambar masih placeholder (artikel belum punya gambar).
-    $tones = ['bg-soft-lavender/60', 'bg-mood-2/30', 'bg-mood-4/30', 'bg-mood-3/25'];
 @endphp
 
 @section('title', $title)
@@ -88,30 +86,25 @@
                 @endif
 
                 @if ($featured)
-                    <article class="group relative grid items-center gap-5 border-b border-border py-8 md:grid-cols-2 md:gap-12 md:py-12">
-                        <div class="h-56 rounded-3xl bg-mood-3/25 md:h-[21rem]" aria-hidden="true"></div>
-                        <div class="min-w-0">
-                            <p class="text-sm font-semibold text-text-secondary">{{ $featured['category_label'] }}</p>
-                            <h2 class="mt-3 text-h2 leading-tight font-extrabold tracking-tight">
-                                <a href="{{ url('/artikel/'.$featured['slug']) }}" class="text-text after:absolute after:inset-0 group-hover:underline">{{ $featured['title'] }}</a>
-                            </h2>
-                            <p class="mt-4 text-base text-text-secondary">{{ $featured['excerpt'] }}</p>
-                            <p class="mt-4 text-sm text-text-muted">{{ $featured['reading_minutes'] }} menit baca</p>
-                        </div>
+                    <article class="group relative mt-8 rounded-3xl bg-mood-3/30 p-5 transition-shadow hover:shadow-lift-hover md:mt-12 md:p-14">
+                        <p class="text-sm font-semibold text-text">{{ $featured['category_label'] }}</p>
+                        <h2 class="mt-4 max-w-3xl text-h2 leading-tight font-extrabold tracking-tight">
+                            <a href="{{ url('/artikel/'.$featured['slug']) }}" class="text-primary after:absolute after:inset-0 group-hover:underline">{{ $featured['title'] }}</a>
+                        </h2>
+                        <p class="mt-4 max-w-2xl text-base text-text-secondary">{{ $featured['excerpt'] }}</p>
+                        <p class="mt-4 text-sm text-text-secondary">{{ $featured['reading_minutes'] }} menit baca</p>
                     </article>
                 @endif
 
-                <ul data-article-list class="grid md:grid-cols-2 md:gap-x-12">
+                <ul data-article-list class="grid border-t border-border md:grid-cols-2 md:gap-x-12 {{ $featured ? 'mt-10 md:mt-16' : 'mt-8' }}">
                     @foreach ($rows as $item)
-                        <li class="group relative flex min-w-0 gap-4 border-b border-border py-5 md:gap-5 md:py-7">
-                            <span class="size-16 shrink-0 rounded-2xl md:size-20 {{ $tones[$loop->index % 4] }}" aria-hidden="true"></span>
-                            <div class="min-w-0 flex-1">
-                                <p class="text-xs font-semibold text-text-secondary">{{ $item['category_label'] }}</p>
-                                <h2 class="mt-1 text-h3! leading-snug font-bold!">
-                                    <a href="{{ url('/artikel/'.$item['slug']) }}" class="text-text after:absolute after:inset-0 group-hover:underline">{{ $item['title'] }}</a>
-                                </h2>
-                                <p class="mt-1 truncate text-sm text-text-secondary">{{ $item['excerpt'] }}</p>
-                            </div>
+                        <li class="group relative min-w-0 border-b border-border py-6 md:py-7">
+                            <x-article-category :category="$item['category']" :label="$item['category_label']" />
+                            <h2 class="mt-2 text-h3! leading-snug font-bold!">
+                                <a href="{{ url('/artikel/'.$item['slug']) }}" class="text-primary after:absolute after:inset-0 group-hover:underline">{{ $item['title'] }}</a>
+                            </h2>
+                            <p class="mt-2 line-clamp-2 text-sm text-text-secondary">{{ $item['excerpt'] }}</p>
+                            <p class="mt-2 text-xs text-text-muted"><time datetime="{{ $item['published_iso'] }}">{{ $item['published_label'] }}</time></p>
                         </li>
                     @endforeach
                 </ul>

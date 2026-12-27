@@ -111,6 +111,27 @@ function initLoadMore(): void {
     });
 }
 
+/** Garis kemajuan baca di detail artikel: penuh saat akhir isi terlihat. */
+function initReadProgress(): void {
+    const bar = document.querySelector<HTMLElement>('[data-read-progress]');
+    const target = document.querySelector<HTMLElement>('[data-read-target]');
+    if (!bar || !target) return;
+
+    let frame = 0;
+    const update = (): void => {
+        frame = 0;
+        const end = target.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+        bar.style.scale = `${end <= 0 ? 1 : Math.min(1, window.scrollY / end)} 1`;
+    };
+    const schedule = (): void => {
+        if (frame === 0) frame = window.requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    update();
+}
+
 /** Menu HP (details): tutup dengan Esc atau ketukan di luar. */
 function initMobileMenu(): void {
     const menu = document.querySelector<HTMLDetailsElement>('[data-mobile-menu]');
@@ -127,6 +148,8 @@ function initMobileMenu(): void {
 }
 
 initLoadMore();
+
+initReadProgress();
 
 initMobileMenu();
 

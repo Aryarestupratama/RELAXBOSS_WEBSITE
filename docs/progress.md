@@ -340,3 +340,4 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 - 2026-12-27: Isi foto dan video halaman Tentang (SCR-004) beserta penampil media, sesuai mockup.
 - 2026-12-27: Tambah video seminar dan foto asesmen lapangan di halaman Tentang.
 - 2026-12-27: Beranda (SCR-001): pasang video pengenalan dan selaraskan bagian artikel dengan mockup.
+- 2026-12-27: Revisi tampilan daftar artikel (SCR-024) dan detail artikel (SCR-025) sesuai mockup.
