@@ -1,95 +1,116 @@
-import type { FormEvent } from 'react';
-import { useForm } from '@inertiajs/react';
-import FormField from '@/Components/shared/FormField';
-import SwitchField from '@/Components/shared/SwitchField';
-import { Button } from '@/Components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/Components/ui/card';
+import { useState } from 'react';
+import { router } from '@inertiajs/react';
 import { NativeSelect } from '@/Components/ui/native-select';
-import { Separator } from '@/Components/ui/separator';
+import { Switch } from '@/Components/ui/switch';
 import type { NotificationPreferences } from '@/lib/notification';
 
-type NotificationSettingsCardProps = {
-  preferences: NotificationPreferences;
-};
+type Values = Pick<NotificationPreferences, 'mood_reminder_enabled' | 'mood_reminder_hour' | 'nudges_enabled'>;
 
-/** Kartu Notifikasi di Akun (SCR-018, FR-036): dua Switch dan pilihan jam WIB. Keduanya mati sampai dipilih. */
-export default function NotificationSettingsCard({ preferences }: NotificationSettingsCardProps) {
-  const form = useForm({
+const ROWS = [
+  {
+    key: 'mood_reminder_enabled',
+    id: 'notif-mood',
+    label: 'Pengingat catat mood',
+    hint: 'Muncul setelah jam pilihanmu bila hari ini belum ada catatan.',
+  },
+  {
+    key: 'nudges_enabled',
+    id: 'notif-ajakan',
+    label: 'Ajakan lembut',
+    hint: 'Sesekali mengajak mencoba Asesmen atau RelaxMate, dan memberi tahu ada artikel baru. Bisa kamu tutup kapan saja.',
+  },
+] as const;
+
+/** Bagian Notifikasi di Akun (SCR-018, FR-036): dua Switch dan pilihan jam WIB, tersimpan saat diubah. */
+export default function NotificationSettingsCard({ preferences }: { preferences: NotificationPreferences }) {
+  const saved: Values = {
     mood_reminder_enabled: preferences.mood_reminder_enabled,
     mood_reminder_hour: preferences.mood_reminder_hour,
     nudges_enabled: preferences.nudges_enabled,
-  });
-  const errors = form.errors as Partial<Record<string, string>>;
+  };
+  const [values, setValues] = useState(saved);
+  const [status, setStatus] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
   const hours = Array.from(
     { length: Math.max(0, preferences.hour_max - preferences.hour_min + 1) },
     (_, index) => preferences.hour_min + index,
   );
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    form.patch('/app/akun/notifikasi', {
+  const save = (change: Partial<Values>) => {
+    const next = { ...values, ...change };
+    setValues(next);
+    setError(null);
+    router.patch('/app/akun/notifikasi', next, {
       preserveScroll: true,
-      onSuccess: () => form.setDefaults(),
+      preserveState: true,
+      onStart: () => setStatus('Menyimpan...'),
+      onSuccess: () => setStatus('Tersimpan'),
+      // Gagal: kembalikan ke nilai yang tersimpan di server.
+      onError: (errors) => {
+        setValues(saved);
+        setStatus('');
+        setError(Object.values(errors)[0] ?? 'Pengaturan belum tersimpan. Coba lagi.');
+      },
     });
   };
 
   return (
-    <Card data-load role="region" aria-labelledby="judul-notifikasi" className="gap-4 p-5">
-      <CardHeader>
-        <CardTitle id="judul-notifikasi" role="heading" aria-level={2} className="text-base">
+    <section data-load aria-labelledby="judul-notifikasi" className="border-t border-border py-8 md:py-10">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="judul-notifikasi" className="text-xl font-bold text-text md:text-[1.375rem]">
           Notifikasi
-        </CardTitle>
-        <CardDescription className="text-[0.8125rem] leading-relaxed">
-          Muncul di ikon lonceng saat kamu membuka RelaxBoss, tanpa email. Isinya umum dan tidak menyebut hasil atau
-          catatanmu.
-        </CardDescription>
-      </CardHeader>
-      <Separator />
+        </h2>
+        <p role="status" className="text-xs text-text-secondary">
+          {status}
+        </p>
+      </div>
+      <p className="mt-5 text-sm leading-relaxed text-text-secondary">
+        Muncul di ikon lonceng saat kamu membuka RelaxBoss, tanpa email. Isinya umum dan tidak menyebut hasil atau catatanmu.
+      </p>
+      {error ? (
+        <p role="alert" className="mt-3 text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
 
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <CardContent className="space-y-4">
-          <SwitchField
-            id="notif-mood"
-            label="Pengingat catat mood"
-            hint="Muncul setelah jam pilihanmu bila hari ini belum ada catatan."
-            checked={form.data.mood_reminder_enabled}
-            onChange={(checked) => form.setData('mood_reminder_enabled', checked)}
-            error={errors.mood_reminder_enabled}
-          />
-          <FormField id="notif-jam" label="Jam pengingat (WIB)" error={errors.mood_reminder_hour}>
-            {(control) => (
-              <NativeSelect
-                {...control}
-                variant="pill"
-                name="mood_reminder_hour"
-                disabled={!form.data.mood_reminder_enabled}
-                value={String(form.data.mood_reminder_hour)}
-                onChange={(event) => form.setData('mood_reminder_hour', Number(event.target.value))}
-              >
-                {hours.map((hour) => (
-                  <option key={hour} value={hour}>
-                    {String(hour).padStart(2, '0')}.00
-                  </option>
-                ))}
-              </NativeSelect>
-            )}
-          </FormField>
-          <SwitchField
-            id="notif-ajakan"
-            label="Ajakan lembut"
-            hint="Sesekali mengajak mencoba Asesmen atau RelaxMate, dan memberi tahu ada artikel baru. Bisa kamu tutup kapan saja."
-            checked={form.data.nudges_enabled}
-            onChange={(checked) => form.setData('nudges_enabled', checked)}
-            error={errors.nudges_enabled}
-          />
-        </CardContent>
-        <CardFooter className="justify-end">
-          <Button type="submit" className="rounded-full! px-5 text-sm" disabled={form.processing || !form.isDirty}>
-            {form.processing ? 'Menyimpan...' : 'Simpan'}
-          </Button>
-        </CardFooter>
-      </form>
-    </Card>
+      <ul className="mt-5 divide-y divide-border border-t border-border">
+        {ROWS.map(({ key, id, label, hint }) => (
+          <li key={key} className="py-5 last:pb-0">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <label htmlFor={id} className="block cursor-pointer font-bold text-text">
+                  {label}
+                </label>
+                <p id={`${id}-hint`} className="mt-1 text-xs leading-relaxed text-text-secondary">
+                  {hint}
+                </p>
+              </div>
+              <Switch id={id} checked={values[key]} onCheckedChange={(checked) => save({ [key]: checked })} aria-describedby={`${id}-hint`} />
+            </div>
+            {key === 'mood_reminder_enabled' ? (
+              <div className="mt-5 flex items-center justify-between gap-4">
+                <label htmlFor="notif-jam" className="text-sm text-text">
+                  Jam pengingat (WIB)
+                </label>
+                <NativeSelect
+                  id="notif-jam"
+                  variant="pill"
+                  disabled={!values.mood_reminder_enabled}
+                  value={String(values.mood_reminder_hour)}
+                  onChange={(event) => save({ mood_reminder_hour: Number(event.target.value) })}
+                >
+                  {hours.map((hour) => (
+                    <option key={hour} value={hour}>
+                      {String(hour).padStart(2, '0')}.00
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

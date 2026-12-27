@@ -330,3 +330,4 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 - 2026-12-27: Redesign UI Buku harian (SCR-030) sesuai mockup.
 - 2026-12-27: Redesign UI RelaxMate (SCR-017) sesuai mockup.
 - 2026-12-27: Redesign UI obrolan RelaxMate (SCR-017) sesuai mockup.
+- 2026-12-27: Redesign UI halaman Akun (SCR-018) sesuai mockup.

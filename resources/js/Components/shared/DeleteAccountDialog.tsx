@@ -4,7 +4,7 @@ import FormField from '@/Components/shared/FormField';
 import PasswordInput from '@/Components/shared/PasswordInput';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
-import { Dialog, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 
 type DeleteAccountDialogProps = {
   open: boolean;
@@ -62,13 +62,15 @@ export default function DeleteAccountDialog({ open, onClose }: DeleteAccountDial
           onClose();
         }
       }}
+      className="max-w-[28.75rem] md:p-8"
     >
-      <DialogHeader className="relative pr-10">
-        <DialogTitle id="delete-account-title">Hapus akun?</DialogTitle>
-        <DialogDescription id="delete-account-desc" className="text-[0.8125rem]">
-          Semua datamu akan dihapus permanen dan tidak bisa dikembalikan. Masukkan kata sandi untuk melanjutkan.
+      <DialogHeader className="gap-4">
+        <DialogTitle id="delete-account-title" className="text-xl md:text-[1.375rem]">
+          Yakin mau hapus akun?
+        </DialogTitle>
+        <DialogDescription id="delete-account-desc">
+          Semua datamu akan dihapus permanen dan tidak bisa dikembalikan.
         </DialogDescription>
-        <DialogClose onClick={onClose} disabled={form.processing} className="absolute top-0 right-0 mt-0 -mr-2" />
       </DialogHeader>
 
       <form onSubmit={submit} noValidate className="mt-4 space-y-4">
@@ -85,18 +87,20 @@ export default function DeleteAccountDialog({ open, onClose }: DeleteAccountDial
               name="password"
               autoComplete="current-password"
               required
+              placeholder="Masukkan kata sandimu"
+              className="rounded-full!"
               value={form.data.password}
               onChange={(event) => form.setData('password', event.target.value)}
             />
           )}
         </FormField>
 
-        <DialogFooter className="mt-0">
-          <Button type="button" variant="ghost" className="rounded-full! px-5 text-sm" onClick={onClose} disabled={form.processing}>
+        <DialogFooter className="mt-0 pt-3">
+          <Button type="button" variant="outline" className="rounded-full! px-5 text-sm" onClick={onClose} disabled={form.processing}>
             Batal
           </Button>
-          <Button type="submit" variant="destructive" className="rounded-full! px-5 text-sm" disabled={form.processing}>
-            {form.processing ? 'Memproses...' : 'Hapus akun saya'}
+          <Button type="submit" variant="destructive" className="rounded-full! bg-destructive! px-6 text-sm text-white! hover:opacity-90" disabled={form.processing}>
+            {form.processing ? 'Memproses...' : 'Hapus permanen'}
           </Button>
         </DialogFooter>
       </form>

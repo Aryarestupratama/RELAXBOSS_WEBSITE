@@ -1,20 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Check } from 'lucide-react';
 import { router, useForm, usePage } from '@inertiajs/react';
-import { Camera, Check, CircleAlert, CircleCheck, Info, KeyRound, Pencil, Trash2 } from 'lucide-react';
 import AppShell from '@/Layouts/AppShell';
-import PageHeader from '@/Components/shared/PageHeader';
 import DeleteAccountDialog from '@/Components/shared/DeleteAccountDialog';
 import FormField from '@/Components/shared/FormField';
-import InfoItem from '@/Components/shared/InfoItem';
 import NotificationSettingsCard from '@/Components/shared/NotificationSettingsCard';
 import PasswordInput from '@/Components/shared/PasswordInput';
-import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '@/Components/ui/avatar';
-import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/Components/ui/card';
 import { Input } from '@/Components/ui/input';
-import { Separator } from '@/Components/ui/separator';
 import { CONSENT_ERROR, type SharedConsentProps } from '@/lib/consent';
 import type { NotificationPreferences } from '@/lib/notification';
 
@@ -32,6 +26,10 @@ type IndexProps = {
 
 const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 const PILL = 'rounded-full! px-5 text-sm';
+const SECTION = 'border-t border-border py-8 md:py-10';
+const HEADING = 'text-xl font-bold text-text md:text-[1.375rem]';
+const OUTLINE_PILL = 'min-h-11 shrink-0 rounded-full border border-text bg-card px-6 text-sm font-semibold text-text hover:bg-surface-alt';
+const LINK = 'inline-flex min-h-9 items-center text-sm font-semibold underline underline-offset-4 disabled:opacity-60';
 
 type Choice = 'granted' | 'denied';
 
@@ -182,71 +180,51 @@ export default function Index({ profile, avatar_url, is_only_admin, notification
 
   return (
     <AppShell title="Akun" staggered>
-      <div className="mx-auto w-full max-w-2xl min-w-0">
-        <PageHeader title="Akun" description="Data akunmu dan pengaturan privasi." />
+      <div className="mx-auto w-full max-w-[42rem] min-w-0 md:pt-8">
+        <header data-load className="pb-8 md:pb-10">
+          <h1 className="text-[2.375rem] leading-tight font-extrabold tracking-tight text-text md:text-[3.125rem]">Akunmu</h1>
+          <p className="mt-2 text-text-secondary md:mt-3">Data dan privasimu, kamu yang atur.</p>
+        </header>
 
-        <div className="min-w-0 space-y-4">
-          <Card data-load role="region" aria-labelledby="judul-profil" className="gap-5 p-5">
-            <CardHeader className="flex-row items-center justify-between gap-3">
-              <CardTitle id="judul-profil" role="heading" aria-level={2} className="text-base">
-                Profil
-              </CardTitle>
-              {editingProfile ? null : (
-                <Button
-                  id="tombol-ubah-profil"
-                  type="button"
-                  variant="outline"
-                  className={PILL}
-                  onClick={() => setEditingProfile(true)}
-                >
-                  <Pencil aria-hidden="true" />
-                  Ubah profil
-                </Button>
-              )}
-            </CardHeader>
-            <Separator />
-
-            <div className="flex flex-wrap items-center gap-4">
-              <Avatar aria-hidden="true" className="size-16">
-                {avatar_url ? <AvatarImage src={avatar_url} /> : <AvatarFallback className="bg-soft-lavender">{initial}</AvatarFallback>}
-              </Avatar>
-              <div className="min-w-0 flex-1 basis-48">
-                <input
-                  ref={fileRef}
-                  id="foto-profil"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="sr-only"
-                  tabIndex={-1}
-                  aria-label="Pilih foto profil"
-                  onChange={(event) => pickAvatar(event.target.files?.[0])}
-                />
-                <div className="flex flex-wrap gap-2">
-                  <Button type="button" variant="outline" className={PILL} disabled={avatarBusy} onClick={() => fileRef.current?.click()}>
-                    <Camera aria-hidden="true" />
-                    {avatarBusy ? 'Memproses...' : avatar_url ? 'Ganti foto' : 'Unggah foto'}
-                  </Button>
-                  {avatar_url ? (
-                    <Button type="button" variant="ghost" className={PILL} disabled={avatarBusy} onClick={removeAvatar}>
-                      Hapus foto
-                    </Button>
-                  ) : null}
-                </div>
-                <p className="mt-2 text-xs text-text-secondary">
-                  Fotomu hanya terlihat olehmu. JPG, PNG, atau WebP, maksimal 2 MB.
-                </p>
+        <section data-load aria-labelledby="judul-profil" className={SECTION}>
+          <h2 id="judul-profil" className={HEADING}>Profil</h2>
+          <div className="mt-6 flex items-center gap-4 md:gap-5">
+            <Avatar aria-hidden="true" className="size-14 md:size-16">
+              {avatar_url ? <AvatarImage src={avatar_url} /> : <AvatarFallback className="bg-soft-lavender">{initial}</AvatarFallback>}
+            </Avatar>
+            <div className="min-w-0 flex-1">
+              <input
+                ref={fileRef}
+                id="foto-profil"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                tabIndex={-1}
+                aria-label="Pilih foto profil"
+                onChange={(event) => pickAvatar(event.target.files?.[0])}
+              />
+              <div className="flex flex-wrap gap-x-5">
+                <button type="button" className={`${LINK} text-text`} disabled={avatarBusy} onClick={() => fileRef.current?.click()}>
+                  {avatarBusy ? 'Memproses...' : avatar_url ? 'Ganti foto' : 'Unggah foto'}
+                </button>
+                {avatar_url ? (
+                  <button type="button" className={`${LINK} text-text-secondary`} disabled={avatarBusy} onClick={removeAvatar}>
+                    Hapus foto
+                  </button>
+                ) : null}
               </div>
+              <p className="text-xs leading-relaxed text-text-secondary">
+                Fotomu hanya terlihat olehmu. JPG, PNG, atau WebP, maksimal 2 MB.
+              </p>
             </div>
-            {avatarError || pageErrors.avatar ? (
-              <Alert variant="destructive">
-                <CircleAlert aria-hidden="true" />
-                <AlertDescription>{avatarError ?? pageErrors.avatar}</AlertDescription>
-              </Alert>
-            ) : null}
+          </div>
+          {avatarError || pageErrors.avatar ? (
+            <p role="alert" className="mt-3 text-sm text-destructive">{avatarError ?? pageErrors.avatar}</p>
+          ) : null}
 
-            {editingProfile ? (
-              <form onSubmit={submitProfile} noValidate className="flex flex-col gap-5">
-                <CardContent className="grid gap-4 sm:grid-cols-2">
+          {editingProfile ? (
+              <form onSubmit={submitProfile} noValidate className="mt-6 flex flex-col gap-5">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <FormField id="akun-nama" label="Nama" required error={profileErrors.name}>
                     {(control) => (
                       <Input
@@ -288,54 +266,58 @@ export default function Index({ profile, avatar_url, is_only_admin, notification
                       />
                     )}
                   </FormField>
-                </CardContent>
-                <CardFooter className="justify-end gap-2">
+                </div>
+                <div className="flex justify-end gap-2">
                   <Button type="button" variant="outline" className={PILL} disabled={profileForm.processing} onClick={cancelProfile}>
                     Batal
                   </Button>
                   <Button type="submit" className={PILL} disabled={profileForm.processing || !profileForm.isDirty}>
                     {profileForm.processing ? 'Menyimpan...' : 'Simpan'}
                   </Button>
-                </CardFooter>
+                </div>
               </form>
-            ) : (
-              <dl className="grid gap-4 sm:grid-cols-2">
-                <InfoItem label="Nama" value={profile.name} />
-                <InfoItem label="Email" value={profile.email} className="break-all" />
-                <InfoItem label="Jurusan" value={profile.major} />
-                <InfoItem label="Kampus" value={profile.institution_name} />
+          ) : (
+            <>
+              <dl className="mt-6 divide-y divide-border border-y border-border">
+                {(
+                  [
+                    ['Nama', profile.name],
+                    ['Email', profile.email],
+                    ['Jurusan', profile.major],
+                    ['Kampus', profile.institution_name],
+                  ] as const
+                ).map(([label, value]) => (
+                  <div key={label} className="py-4 md:flex md:items-center md:justify-between md:gap-4">
+                    <dt className="text-xs text-text-secondary md:text-sm">{label}</dt>
+                    <dd className={`mt-1 min-w-0 break-words md:mt-0 md:text-right ${value ? 'font-medium text-text' : 'text-text-secondary'}`}>
+                      {value || 'Belum diisi'}
+                    </dd>
+                  </div>
+                ))}
               </dl>
+              <button id="tombol-ubah-profil" type="button" className={`${OUTLINE_PILL} mt-6 md:mt-7`} onClick={() => setEditingProfile(true)}>
+                Ubah profil
+              </button>
+            </>
+          )}
+        </section>
+
+        <section data-load aria-labelledby="judul-sandi" className={SECTION}>
+          <h2 id="judul-sandi" className={HEADING}>Keamanan</h2>
+          <div className="mt-5 flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="font-bold text-text">Kata sandi</p>
+              <p className="mt-1 text-xs leading-relaxed text-text-secondary">Setelah diganti, perangkat lain akan keluar otomatis.</p>
+            </div>
+            {editingPassword ? null : (
+              <button id="tombol-ubah-sandi" type="button" className={OUTLINE_PILL} onClick={() => setEditingPassword(true)}>
+                Ganti
+              </button>
             )}
-          </Card>
-
-          <Card data-load role="region" aria-labelledby="judul-sandi" className="gap-5 p-5">
-            <CardHeader className="flex-row items-center justify-between gap-3">
-              <div className="min-w-0">
-                <CardTitle id="judul-sandi" role="heading" aria-level={2} className="flex items-center gap-2 text-base">
-                  <KeyRound className="size-4.5" aria-hidden="true" />
-                  Keamanan
-                </CardTitle>
-                <CardDescription className="mt-1 text-[0.8125rem]">
-                  Setelah kata sandi diganti, perangkat lain yang sedang masuk akan keluar otomatis.
-                </CardDescription>
-              </div>
-              {editingPassword ? null : (
-                <Button
-                  id="tombol-ubah-sandi"
-                  type="button"
-                  variant="outline"
-                  className={`${PILL} shrink-0`}
-                  onClick={() => setEditingPassword(true)}
-                >
-                  Ganti kata sandi
-                </Button>
-              )}
-            </CardHeader>
-
-            {editingPassword ? (
-              <form onSubmit={submitPassword} noValidate className="flex flex-col gap-5">
-                <Separator />
-                <CardContent className="grid gap-4">
+          </div>
+          {editingPassword ? (
+              <form onSubmit={submitPassword} noValidate className="mt-6 flex flex-col gap-5">
+                <div className="grid gap-4">
                   <FormField id="sandi-sekarang" label="Kata sandi saat ini" required error={passwordErrors.current_password}>
                     {(control) => (
                       <PasswordInput
@@ -369,123 +351,71 @@ export default function Index({ profile, avatar_url, is_only_admin, notification
                       />
                     )}
                   </FormField>
-                </CardContent>
-                <CardFooter className="justify-end gap-2">
+                </div>
+                <div className="flex justify-end gap-2">
                   <Button type="button" variant="outline" className={PILL} disabled={passwordForm.processing} onClick={cancelPassword}>
                     Batal
                   </Button>
                   <Button type="submit" className={PILL} disabled={passwordForm.processing}>
                     {passwordForm.processing ? 'Menyimpan...' : 'Simpan'}
                   </Button>
-                </CardFooter>
+                </div>
               </form>
-            ) : null}
-          </Card>
+          ) : null}
+        </section>
 
-          <NotificationSettingsCard preferences={notification_preferences} />
+        <NotificationSettingsCard preferences={notification_preferences} />
 
-          <Card data-load role="region" aria-labelledby="judul-persetujuan" className="gap-4 p-5">
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2">
-              <CardTitle id="judul-persetujuan" role="heading" aria-level={2} className="text-base">
-                Persetujuan pelatihan
-              </CardTitle>
-              <Badge variant={answered && choice !== null ? 'mint' : 'secondary'} role="status" className="py-1 whitespace-normal">
-                {answered && choice !== null ? (
-                  <CircleCheck aria-hidden="true" />
-                ) : (
-                  <Info aria-hidden="true" />
-                )}
-                {statusText(choice, answered)}
-              </Badge>
-            </CardHeader>
-            <Separator />
+        <section data-load aria-labelledby="judul-persetujuan" className={SECTION}>
+          <h2 id="judul-persetujuan" className={HEADING}>Persetujuan pelatihan</h2>
+          <p className="mt-5 font-bold leading-relaxed text-text">{consent?.texts.training_question}</p>
+          <p className="mt-4 text-sm leading-relaxed text-text-secondary">{consent?.texts.training_text}</p>
+          {answered && choice !== null ? null : (
+            <p className="mt-4 text-sm font-semibold text-text">{statusText(choice, answered)}</p>
+          )}
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            {CHOICES.map(({ value, label }) => {
+              const selected = answered && choice === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={selected}
+                  disabled={saving}
+                  onClick={() => saveChoice(value)}
+                  className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-semibold text-text hover:bg-surface-alt disabled:opacity-60 aria-pressed:border-text aria-pressed:bg-soft-lavender"
+                >
+                  {selected ? <Check className="size-4" aria-hidden="true" /> : null}
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <p role="status" className={`mt-3 text-sm ${failed ? 'text-destructive' : 'text-text-secondary'}`}>
+            {failed ? CONSENT_ERROR : saved ? 'Pilihanmu tersimpan.' : ''}
+          </p>
+        </section>
 
-            <CardContent className="space-y-1">
-              <p className="text-sm font-semibold">{consent?.texts.training_question}</p>
-              <p className="text-[0.8125rem] leading-relaxed text-text-secondary">{consent?.texts.training_text}</p>
-            </CardContent>
-
-            {saved ? (
-              <Alert>
-                <CircleCheck className="text-success!" aria-hidden="true" />
-                <AlertDescription>Pilihanmu tersimpan.</AlertDescription>
-              </Alert>
-            ) : null}
-            {failed ? (
-              <Alert variant="destructive">
-                <CircleAlert aria-hidden="true" />
-                <AlertDescription>{CONSENT_ERROR}</AlertDescription>
-              </Alert>
-            ) : null}
-
-            <CardFooter className="flex-col items-stretch gap-2 sm:flex-row">
-              {CHOICES.map(({ value, label }) => {
-                const selected = answered && choice === value;
-                return (
-                  <Button
-                    key={value}
-                    type="button"
-                    variant="outline"
-                    aria-pressed={selected}
-                    disabled={saving}
-                    onClick={() => saveChoice(value)}
-                    className={`rounded-full! px-5 text-sm ${
-                      selected ? 'border-2 border-primary bg-soft-lavender font-semibold hover:bg-soft-lavender hover:text-primary' : ''
-                    }`}
-                  >
-                    {selected ? <Check aria-hidden="true" /> : null}
-                    {label}
-                  </Button>
-                );
-              })}
-            </CardFooter>
-          </Card>
-
-          <Card
-            data-load
-            role="region"
-            aria-labelledby="judul-hapus-akun"
-            className="gap-4 border-destructive/40 bg-crisis-bg p-5"
+        <section data-load aria-labelledby="judul-hapus-akun" className={SECTION}>
+          <h2 id="judul-hapus-akun" className={HEADING}>Hapus akun</h2>
+          <p className="mt-3 text-sm leading-relaxed text-text-secondary">
+            Semua datamu akan dihapus permanen dan tidak bisa dikembalikan. Data yang sudah diekspor untuk pelatihan model
+            (bila kamu menyetujuinya) tidak ikut terhapus, dan salinan cadangan hilang otomatis sesuai masa simpannya.
+          </p>
+          {is_only_admin ? (
+            <p className="mt-4 text-sm leading-relaxed text-text-secondary">
+              Kamu satu-satunya admin, jadi akun ini belum bisa dihapus. Jadikan orang lain admin lebih dulu.
+            </p>
+          ) : null}
+          <button
+            type="button"
+            className="mt-3 inline-flex min-h-11 items-center text-sm font-bold text-destructive hover:underline disabled:opacity-40 disabled:hover:no-underline"
+            disabled={is_only_admin}
+            onClick={() => setDeleteOpen(true)}
           >
-            <CardHeader>
-              <CardTitle
-                id="judul-hapus-akun"
-                role="heading"
-                aria-level={2}
-                className="flex items-center gap-2 text-base text-crisis-text"
-              >
-                <Trash2 className="size-4.5" aria-hidden="true" />
-                Hapus akun
-              </CardTitle>
-              <CardDescription className="text-[0.8125rem] leading-relaxed">
-                Semua datamu akan dihapus permanen dan tidak bisa dikembalikan. Data yang sudah diekspor untuk
-                pelatihan model (bila kamu menyetujuinya) tidak ikut terhapus, dan salinan cadangan hilang otomatis
-                sesuai masa simpannya.
-              </CardDescription>
-            </CardHeader>
-
-            {is_only_admin ? (
-              <Alert>
-                <Info aria-hidden="true" />
-                <AlertDescription>
-                  Kamu satu-satunya admin, jadi akun ini belum bisa dihapus. Jadikan orang lain admin lebih dulu.
-                </AlertDescription>
-              </Alert>
-            ) : null}
-
-            <CardFooter>
-              <Button
-                type="button"
-                variant="destructive"
-                className="rounded-full! px-5 text-sm"
-                disabled={is_only_admin}
-                onClick={() => setDeleteOpen(true)}
-              >
-                Hapus akun
-              </Button>
-            </CardFooter>
-          </Card>
-        </div>
+            Hapus akun
+          </button>
+        </section>
       </div>
 
       <DeleteAccountDialog open={deleteOpen} onClose={() => setDeleteOpen(false)} />

@@ -43,7 +43,7 @@ const NAV_LINK =
 const MENU_LINK = 'flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm text-text hover:bg-surface-alt';
 
 /** Menu akun di balik inisial. Tertutup lewat Esc, ketukan di luar, atau pindah halaman. */
-function AccountMenu({ initial, isAdmin }: { initial: string; isAdmin: boolean }) {
+function AccountMenu({ initial, isAdmin, active }: { initial: string; isAdmin: boolean; active: boolean }) {
   const ref = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -75,7 +75,7 @@ function AccountMenu({ initial, isAdmin }: { initial: string; isAdmin: boolean }
         aria-label="Menu akun"
         className="grid size-11 cursor-pointer list-none place-items-center [&::-webkit-details-marker]:hidden"
       >
-        <span className="grid size-9 place-items-center rounded-full bg-soft-lavender text-sm font-semibold text-text">{initial}</span>
+        <span className={`grid size-9 place-items-center rounded-full bg-soft-lavender text-sm font-semibold text-text ${active ? 'ring-2 ring-text ring-offset-2 ring-offset-card' : ''}`}>{initial}</span>
       </summary>
       <div className="absolute top-12 right-0 z-50 w-52 rounded-xl border border-border bg-card p-2 shadow-popover">
         <Link href="/app/akun" className={MENU_LINK}>Akun</Link>
@@ -138,7 +138,7 @@ export default function AppShell({ title, wide = false, staggered = false, fill 
                 Bantuan
               </a>
               <NotificationBell variant="bar" active={onNotifications} />
-              <AccountMenu initial={auth?.initial ?? ''} isAdmin={auth?.is_admin === true} />
+              <AccountMenu initial={auth?.initial ?? ''} isAdmin={auth?.is_admin === true} active={isActive(url, '/app/akun')} />
             </div>
           </div>
         </header>
