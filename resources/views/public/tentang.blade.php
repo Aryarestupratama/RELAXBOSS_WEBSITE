@@ -29,15 +29,11 @@
 
 @section('content')
     <div class="bg-background pb-8 md:pb-12">
-        {{-- 1. Judul dan foto tim: foto dari public/images/about/tim.webp, placeholder bila tidak ada --}}
+        {{-- 1. Judul dan foto tim: foto dari public/images/about/tim.webp --}}
         <section class="{{ $wrap }} pt-8 text-center md:pt-12" aria-labelledby="judul-tentang">
             <h1 id="judul-tentang" data-load class="text-h1 leading-[1.2] font-extrabold tracking-tight text-balance">Kami juga pernah burnout.</h1>
             <p data-load class="mx-auto mt-4 max-w-xl text-base text-text-secondary md:mt-6">RelaxBoss lahir dari pengalaman kuliah yang menumpuk, dan dari keinginan supaya mahasiswa lain punya tempat untuk berhenti sebentar.</p>
-            @if (file_exists(public_path('images/about/tim.webp')))
-                <img src="{{ asset('images/about/tim.webp') }}" alt="Foto tim RelaxBoss" width="1280" height="960" class="mt-6 aspect-[4/3] w-full rounded-3xl object-cover object-[center_10%] md:mt-12 md:aspect-auto md:h-[36rem]">
-            @else
-                <div class="mt-6 grid h-40 place-items-center rounded-3xl border border-border bg-surface-alt text-sm text-text-muted md:mt-12 md:h-[28rem]">Foto tim RelaxBoss</div>
-            @endif
+            <img src="{{ asset('images/about/tim.webp') }}" alt="Foto tim RelaxBoss" width="1280" height="960" class="mt-6 aspect-[4/3] w-full rounded-3xl object-cover object-[center_10%] md:mt-12 md:aspect-auto md:h-[36rem]">
         </section>
 
         {{-- 2. Kutipan dan cerita --}}
