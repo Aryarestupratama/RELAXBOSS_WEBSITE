@@ -27,10 +27,7 @@ final class AssessmentController extends Controller
             ->map(fn (Assessment $assessment): array => [
                 'slug' => $assessment->slug,
                 'name' => $assessment->display_name ?? $assessment->name,
-                // Judul perasaan dicocokkan dari kode instrumen di nama, sama dengan halaman Publik /asesmen.
-                'headline' => collect((array) config('relaxboss.assessment_headlines', []))->first(
-                    fn (string $text, string $code): bool => str_contains(mb_strtoupper($assessment->display_name ?? $assessment->name), $code),
-                ),
+                'headline' => $this->headline($assessment->display_name ?? $assessment->name),
                 'description' => $assessment->description,
                 'estimated_minutes' => $assessment->estimated_minutes,
                 'question_count' => $assessment->questions_count,
@@ -45,7 +42,18 @@ final class AssessmentController extends Controller
     {
         $activeAssessment->load('questions:id,assessment_id,sub_scale');
 
-        return Inertia::render('App/Asesmen/Show', ['assessment' => $presenter->detail($activeAssessment)]);
+        $detail = $presenter->detail($activeAssessment);
+
+        // Pembuat dan tanggal validasi hanya bila terisi dan bukan Instrumen contoh (RULE-049).
+        $demo = $activeAssessment->isDemo();
+        $creator = implode(', ', array_filter([$activeAssessment->creator_name, $activeAssessment->creator_institution]));
+
+        return Inertia::render('App/Asesmen/Show', ['assessment' => [
+            ...$detail,
+            'headline' => $this->headline($detail['name']),
+            'creator' => $demo || $creator === '' ? null : $creator,
+            'validated_date' => $demo ? null : $activeAssessment->validated_at?->locale('id')->translatedFormat('j F Y'),
+        ]]);
     }
 
     /** SCR-013: pengerjaan, satu butir per layar. Skor tidak pernah dikirim ke klien. */
@@ -83,5 +91,13 @@ final class AssessmentController extends Controller
         $attempt = $action->handle($request->user(), $activeAssessment, $request->answers());
 
         return redirect()->route('app.attempts.show', $attempt);
+    }
+
+    /** Judul perasaan dicocokkan dari kode instrumen di nama, sama dengan halaman Publik /asesmen. */
+    private function headline(string $name): ?string
+    {
+        return collect((array) config('relaxboss.assessment_headlines', []))->first(
+            fn (string $text, string $code): bool => str_contains(mb_strtoupper($name), $code),
+        );
     }
 }
