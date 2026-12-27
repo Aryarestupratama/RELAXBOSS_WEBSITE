@@ -359,9 +359,12 @@ return [
             'title' => 'Medali Emas',
             'event' => 'Pekan Inovasi Universitas Mercu Buana',
             'year' => '2025',
+            'image' => 'gold-medal.webp', // di public/images/about
         ],
         // Acara yang pernah diikuti RelaxBoss (Tentang, "Jejak RelaxBoss"). Urut seperti tampil. `date` dan `place`
-        // boleh null (tidak ditampilkan); isi hanya yang pasti benar (RULE-049). Kosongkan array untuk menyembunyikan bagian.
+        // boleh null (tidak ditampilkan).
+        // Media: `images` (daftar berkas di public/images/about) atau `video` + `poster` (di public/videos). Kosong = placeholder.
+        // Isi hanya yang pasti benar (RULE-049). Kosongkan array untuk menyembunyikan bagian.
         'events' => [
             [
                 'type' => 'Pameran karya',
@@ -370,6 +373,9 @@ return [
                 'place' => 'Universitas Mercu Buana, Menteng',
                 'description' => 'Pameran karya mahasiswa Fakultas Ilmu Komputer untuk calon mahasiswa dan pengunjung.',
                 'role' => 'Memamerkan RelaxBoss sebagai karya Fakultas Ilmu Komputer.',
+                'video' => 'open-house.mp4',
+                'poster' => 'open-house.webp',
+                'duration' => '00:21',
             ],
             [
                 'type' => 'Expo pendidikan',
@@ -378,6 +384,8 @@ return [
                 'place' => null,
                 'description' => 'Pameran pendidikan dan pelatihan, tempat Universitas Mercu Buana membuka stan.',
                 'role' => 'Mengisi stan Universitas Mercu Buana sebagai proyek hasil kolaborasi Fakultas Psikologi dan Fakultas Ilmu Komputer.',
+                'images' => ['iiete.webp'],
+                'position' => 'object-[center_80%]',
             ],
             [
                 'type' => 'Seminar',

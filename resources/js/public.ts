@@ -3,6 +3,7 @@
  * (dipakai juga area pengguna); penanda daftar isi (data-toc-link) bukan gerak, jadi tetap berjalan
  * walau pengguna meminta pengurangan gerak.
  */
+import { initMediaViewer } from './lib/mediaViewer';
 import { initMotion } from './lib/motion';
 
 /** Daftar isi halaman hukum (Privasi, Ketentuan): menandai bagian yang sedang dibaca lewat aria-current. */
@@ -131,5 +132,7 @@ initMobileMenu();
 initToc();
 
 initInfoTips();
+
+initMediaViewer();
 
 initMotion();

@@ -337,3 +337,4 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 - 2026-12-27: Fade-in diperhalus dan mengikuti scroll; penanda mood Beranda bergeser.
 - 2026-12-27: Perbaiki pertanyaan asesmen yang tampil ganda (key React kembar).
 - 2026-12-27: RelaxMate memperkenalkan panggilan Mates (prompt 2026-12-27.1) dan sapaan di obrolan baru.
+- 2026-12-27: Isi foto dan video halaman Tentang (SCR-004) beserta penampil media, sesuai mockup.
