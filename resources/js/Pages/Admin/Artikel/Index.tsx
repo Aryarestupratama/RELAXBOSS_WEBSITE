@@ -1,24 +1,13 @@
+import { useState } from 'react';
 import { Link } from '@inertiajs/react';
-import {
-  CalendarClock,
-  CircleCheck,
-  ExternalLink,
-  FileText,
-  FlaskConical,
-  Pencil,
-  PenLine,
-  Plus,
-  type LucideIcon,
-} from 'lucide-react';
 import AdminShell from '@/Layouts/AdminShell';
-import DataTable, { type DataTableColumn } from '@/Components/shared/DataTable';
-import DataTableCard from '@/Components/shared/DataTableCard';
-import InlineNote from '@/Components/shared/InlineNote';
-import PageHeader from '@/Components/shared/PageHeader';
+import TablePager from '@/Components/shared/TablePager';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
+import { Input } from '@/Components/ui/input';
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import { STATE_LABEL } from '@/lib/adminArticle';
-import { ROW_BUTTON } from '@/lib/adminTable';
+import { SOFT_PILL } from '@/lib/adminTable';
 
 type ArticleState = 'draft' | 'scheduled' | 'live';
 
@@ -40,47 +29,31 @@ type IndexProps = {
   next_page_url: string | null;
 };
 
-const PILL_BUTTON = 'rounded-full! px-5 text-sm';
+const STATE_VARIANT = { live: 'mint', scheduled: 'sky', draft: 'secondary' } as const;
 
-const STATE_BADGE: Record<ArticleState, { variant: 'mint' | 'sky' | 'secondary'; icon: LucideIcon }> = {
-  live: { variant: 'mint', icon: CircleCheck },
-  scheduled: { variant: 'sky', icon: CalendarClock },
-  draft: { variant: 'secondary', icon: PenLine },
-};
+const FILTERS = [
+  { value: 'all', label: 'Semua' },
+  { value: 'live', label: 'Terbit' },
+  { value: 'draft', label: 'Draf' },
+] as const;
+
+const HEAD = 'h-8 px-4 text-xs font-bold tracking-normal text-text';
 
 function StateBadges({ article }: { article: ArticleRow }) {
-  const { variant, icon: Icon } = STATE_BADGE[article.state];
   return (
     <span className="flex flex-wrap gap-1.5">
-      <Badge variant={variant}>
-        <Icon aria-hidden="true" />
-        {STATE_LABEL[article.state]}
-      </Badge>
-      {article.is_demo ? (
-        <Badge variant="peach">
-          <FlaskConical aria-hidden="true" />
-          Contoh
-        </Badge>
-      ) : null}
+      <Badge variant={STATE_VARIANT[article.state]}>{STATE_LABEL[article.state]}</Badge>
+      {article.is_demo ? <Badge variant="peach">Contoh</Badge> : null}
     </span>
   );
 }
 
-function TitleCell({ article }: { article: ArticleRow }) {
+function Title({ article }: { article: ArticleRow }) {
   return (
-    <span className="flex items-center gap-3">
-      <span
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-soft-sky text-text md:size-9"
-        aria-hidden="true"
-      >
-        <FileText className="size-5" />
-      </span>
-      <span className="min-w-0">
-        <span className="block font-semibold">{article.title}</span>
-        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-secondary">
-          <Badge variant="outline">{article.category_label}</Badge>
-          {article.slug}
-        </span>
+    <span className="min-w-0">
+      <span className="block text-sm font-semibold">{article.title}</span>
+      <span className="mt-0.5 block text-xs font-normal break-all text-text-secondary">
+        {article.category_label} · {article.slug}
       </span>
     </span>
   );
@@ -88,23 +61,16 @@ function TitleCell({ article }: { article: ArticleRow }) {
 
 function Actions({ article }: { article: ArticleRow }) {
   return (
-    <span className="flex flex-wrap justify-end gap-2">
+    <span className="flex justify-end gap-1">
       {article.public_url ? (
-        <Button asChild variant="ghost" className={ROW_BUTTON}>
-          <a
-            href={article.public_url}
-            target="_blank"
-            rel="noopener"
-            aria-label={`Lihat ${article.title} di halaman Publik (tab baru)`}
-          >
-            <ExternalLink className="size-4!" aria-hidden="true" />
+        <Button asChild variant="outline" className={SOFT_PILL}>
+          <a href={article.public_url} target="_blank" rel="noopener" aria-label={`Lihat ${article.title} di halaman Publik (tab baru)`}>
             Lihat
           </a>
         </Button>
       ) : null}
-      <Button asChild variant="outline" className={ROW_BUTTON}>
+      <Button asChild variant="outline" className={SOFT_PILL}>
         <Link href={`/admin/artikel/${article.id}/ubah`} aria-label={`Ubah ${article.title}`}>
-          <Pencil className="size-4!" aria-hidden="true" />
           Ubah
         </Link>
       </Button>
@@ -112,80 +78,142 @@ function Actions({ article }: { article: ArticleRow }) {
   );
 }
 
-const COLUMNS: DataTableColumn<ArticleRow>[] = [
-  { id: 'title', header: 'Artikel', rowHeader: true, cell: (article) => <TitleCell article={article} /> },
-  { id: 'state', header: 'Status', cell: (article) => <StateBadges article={article} /> },
-  {
-    id: 'published',
-    header: 'Terbit (WIB)',
-    className: 'whitespace-nowrap text-text-secondary',
-    cell: (article) => article.published_label ?? '-',
-  },
-  { id: 'updated', header: 'Diubah (WIB)', className: 'whitespace-nowrap text-text-secondary', cell: (article) => article.updated_label },
-  { id: 'actions', header: 'Aksi', hideHeader: true, align: 'right', cell: (article) => <Actions article={article} /> },
-];
+function NewButton() {
+  return (
+    <Button asChild className="rounded-full! px-5 text-sm">
+      <Link href="/admin/artikel/baru">Artikel baru</Link>
+    </Button>
+  );
+}
 
 /** SCR-026: daftar artikel. Konten publik; tidak ada data pengguna. */
 export default function Index({ articles, prev_page_url, next_page_url }: IndexProps) {
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]['value']>('all');
+  const [query, setQuery] = useState('');
+
+  // Saringan hanya berlaku pada baris di halaman ini.
+  const needle = query.trim().toLowerCase();
+  const rows = articles.filter(
+    (article) =>
+      (filter === 'all' || article.state === filter) &&
+      (needle === '' || article.title.toLowerCase().includes(needle) || article.slug.includes(needle)),
+  );
+
   return (
     <AdminShell title="Artikel" staggered>
-      <PageHeader
-        title="Artikel"
-        description="Tulis dan terbitkan artikel edukasi untuk halaman Publik."
-        actions={
-          <Button asChild className={PILL_BUTTON}>
-            <Link href="/admin/artikel/baru">
-              <Plus aria-hidden="true" />
-              Artikel baru
-            </Link>
-          </Button>
-        }
-      />
-
-      <div className="flex flex-col gap-6">
-        <div data-load>
-          <InlineNote>Artikel tidak dihapus (kembalikan ke draf), dan sebelum terbit pastikan tidak ada klaim diagnosis, UMB, atau validasi psikolog yang belum terkonfirmasi.</InlineNote>
+      <header data-load className="flex flex-col items-start gap-3 md:flex-row md:justify-between">
+        <div>
+          <h1 className="text-h1 leading-tight font-bold tracking-tight">Artikel</h1>
+          <p className="mt-1 text-sm text-text-secondary">Tulis dan terbitkan artikel edukasi untuk halaman Publik.</p>
         </div>
+        <NewButton />
+      </header>
 
-        <DataTableCard
-          id="daftar-artikel"
-          title="Daftar artikel"
-          countLabel={articles.length > 0 ? `${articles.length} di halaman ini` : undefined}
-          isEmpty={articles.length === 0}
-          empty={{
-            icon: FileText,
-            message: 'Belum ada artikel. Tulis yang pertama, ya.',
-            action: (
-              <Button asChild className={PILL_BUTTON}>
-                <Link href="/admin/artikel/baru">
-                  <Plus aria-hidden="true" />
-                  Artikel baru
-                </Link>
-              </Button>
-            ),
-          }}
-          pager={{ label: 'Halaman artikel', prevUrl: prev_page_url, nextUrl: next_page_url }}
-        >
-          <DataTable
-            caption="Daftar artikel"
-            columns={COLUMNS}
-            rows={articles}
-            getRowKey={(article) => article.id}
-            minWidthClass="min-w-[44rem]"
-            mobileCard={(article) => (
-              <>
-                <TitleCell article={article} />
-                <StateBadges article={article} />
-                <p className="text-sm text-text-secondary">
-                  Terbit: {article.published_label ?? '-'} · Diubah: {article.updated_label}
-                </p>
-                <div className="flex">
-                  <Actions article={article} />
-                </div>
-              </>
-            )}
-          />
-        </DataTableCard>
+      <div data-load className="mt-6 flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:border-b md:border-border md:pb-4">
+        <div role="group" aria-label="Saring status" className="flex gap-1">
+          {FILTERS.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={filter === value}
+              onClick={() => setFilter(value)}
+              className="min-h-9 rounded-full px-4 text-sm font-medium text-text-secondary aria-pressed:bg-soft-lavender aria-pressed:font-bold aria-pressed:text-text"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <Input
+          type="search"
+          aria-label="Cari judul atau slug"
+          placeholder="Cari judul atau slug..."
+          className="text-sm md:max-w-72"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </div>
+
+      <div data-load className="mt-8">
+        {rows.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 rounded-xl border border-border px-6 py-16 text-center">
+            <h2 className="text-h3 font-bold">{articles.length === 0 ? 'Belum ada artikel' : 'Tidak ada artikel yang cocok'}</h2>
+            <p className="max-w-md text-sm text-text-secondary">
+              {articles.length === 0
+                ? 'Mulai tulis artikel edukasi pertama untuk ditampilkan di halaman Publik.'
+                : 'Ubah saringan atau kata kunci untuk melihat artikel di halaman ini.'}
+            </p>
+            {articles.length === 0 ? <NewButton /> : null}
+          </div>
+        ) : (
+          <>
+            <div className="hidden overflow-hidden rounded-xl border border-border md:block">
+              <Table>
+                <TableCaption className="sr-only">Daftar artikel</TableCaption>
+                <TableHeader>
+                  <TableRow className="bg-surface-alt hover:bg-surface-alt">
+                    <TableHead className={HEAD}>Artikel</TableHead>
+                    <TableHead className={HEAD}>Status</TableHead>
+                    <TableHead className={HEAD}>Terbit (WIB)</TableHead>
+                    <TableHead className={HEAD}>Diubah (WIB)</TableHead>
+                    <TableHead className={`${HEAD} text-right`}>Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rows.map((article) => (
+                    <TableRow key={article.id}>
+                      <TableHead scope="row" className="h-auto px-4 py-3 whitespace-normal text-text">
+                        <Title article={article} />
+                      </TableHead>
+                      <TableCell className="px-4">
+                        <StateBadges article={article} />
+                      </TableCell>
+                      <TableCell className="px-4 whitespace-nowrap text-text-secondary">{article.published_label ?? '-'}</TableCell>
+                      <TableCell className="px-4 whitespace-nowrap text-text-secondary">{article.updated_label}</TableCell>
+                      <TableCell className="px-4 text-right">
+                        <Actions article={article} />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+
+            <ul className="divide-y divide-border rounded-xl border border-border md:hidden">
+              {rows.map((article) => (
+                <li key={article.id} className="p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <Title article={article} />
+                    <StateBadges article={article} />
+                  </div>
+                  <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-border pt-2 text-sm">
+                    <div>
+                      <dt className="text-xs text-text-secondary">Terbit (WIB)</dt>
+                      <dd>{article.published_label ?? '-'}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-text-secondary">Diubah (WIB)</dt>
+                      <dd>{article.updated_label}</dd>
+                    </div>
+                  </dl>
+                  <div className="mt-3">
+                    <Actions article={article} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {prev_page_url || next_page_url ? (
+          <div className="mt-3">
+            <TablePager label="Halaman artikel" prevUrl={prev_page_url} nextUrl={next_page_url} />
+          </div>
+        ) : null}
+
+        <p className="mt-2 text-xs text-text-secondary">
+          Artikel tidak dihapus (kembalikan ke draf), dan sebelum terbit pastikan tidak ada klaim diagnosis, UMB, atau validasi psikolog
+          yang belum terkonfirmasi.
+        </p>
       </div>
     </AdminShell>
   );

@@ -147,7 +147,7 @@ export default function AssessmentQuestionsEditor({
                       {(control) => (
                         <Textarea
                           {...control}
-                          className="min-h-11"
+                          className="min-h-11!"
                           maxLength={500}
                           value={question.text}
                           onChange={(event) => update(index, { text: event.target.value })}

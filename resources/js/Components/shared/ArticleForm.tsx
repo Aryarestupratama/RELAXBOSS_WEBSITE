@@ -1,22 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { useForm } from '@inertiajs/react';
-import {
-  CalendarClock,
-  CircleAlert,
-  ExternalLink,
-  Eye,
-  FileText,
-  FlaskConical,
-  LoaderCircle,
-  PenLine,
-  Search,
-} from 'lucide-react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Link, useForm } from '@inertiajs/react';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
 import FormField from '@/Components/shared/FormField';
-import FormSection, { FormSaveBar, FormSectionNav } from '@/Components/shared/FormSection';
-import InlineNote from '@/Components/shared/InlineNote';
+import MarkdownEditor from '@/Components/shared/MarkdownEditor';
 import PageHeader from '@/Components/shared/PageHeader';
-import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
-import { Badge } from '@/Components/ui/badge';
+import StickySaveBar from '@/Components/shared/StickySaveBar';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
@@ -28,20 +16,24 @@ import {
   type ArticleFormValues,
   type FormErrors,
 } from '@/lib/adminArticle';
+import { SOFT_PILL } from '@/lib/adminTable';
 import { cn } from '@/lib/utils';
 
 type ArticleFormProps = {
   definition: ArticleFormData;
 };
 
-const NOTE_ALERT = 'rounded-2xl border-transparent border-l-4 px-4 py-3 shadow-card';
-
-const SECTION_LINKS = [
-  { id: 'sec-info', label: 'Info artikel', icon: FileText },
-  { id: 'sec-body', label: 'Isi artikel', icon: PenLine },
-  { id: 'sec-seo', label: 'SEO', icon: Search },
-  { id: 'sec-publish', label: 'Penerbitan', icon: CalendarClock },
-];
+function Panel({ title, aside, children }: { title: string; aside?: ReactNode; children?: ReactNode }) {
+  return (
+    <section aria-label={title} className="space-y-3 py-6 first:pt-0">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-sm font-bold">{title}</h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}
 
 /** SCR-026: formulir artikel (API-022 membuat, API-023 mengubah, API-024 pratinjau). Konten publik tanpa data pengguna. */
 export default function ArticleForm({ definition }: ArticleFormProps) {
@@ -54,6 +46,12 @@ export default function ArticleForm({ definition }: ArticleFormProps) {
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState(false);
+  const [tab, setTab] = useState<'write' | 'preview'>('write');
+  const [seoOpen, setSeoOpen] = useState(false);
+
+  // Galat harus terlihat: kembali ke tab Tulis atau buka panel SEO.
+  const mode = errors.body_markdown ? 'write' : tab;
+  const showSeo = seoOpen || Boolean(errors.meta_title || errors.meta_description);
 
   // Galat validasi: fokus pindah ke kolom pertama yang salah (Design bagian 5).
   useEffect(() => {
@@ -76,6 +74,7 @@ export default function ArticleForm({ definition }: ArticleFormProps) {
     form.setData(field, event.target.value);
 
   const preview = async () => {
+    setTab('preview');
     setPreviewing(true);
     setPreviewError(null);
 
@@ -95,53 +94,175 @@ export default function ArticleForm({ definition }: ArticleFormProps) {
     ? 'Menyimpan...'
     : errorCount > 0
       ? `${errorCount} isian perlu diperbaiki.`
-      : form.isDirty
-        ? 'Ada perubahan yang belum disimpan.'
+      : form.isDirty && !isCreate
+        ? 'Ada perubahan belum disimpan'
         : isCreate
           ? 'Isi semua bagian, lalu buat artikel.'
           : 'Belum ada perubahan.';
 
   return (
     <>
-      <PageHeader
-        back={{ href: '/admin/artikel', label: 'Semua artikel' }}
-        title={isCreate ? 'Artikel baru' : 'Ubah artikel'}
-        description="Atur info, isi, SEO, dan penerbitan artikel."
-        actions={
-          definition.public_url ? (
-            <Button asChild variant="outline" className="rounded-full! px-5 text-sm">
-              <a href={definition.public_url} target="_blank" rel="noopener">
-                <ExternalLink className="size-4!" aria-hidden="true" />
-                Lihat di halaman Publik (tab baru)
-              </a>
-            </Button>
-          ) : undefined
-        }
-      />
-
-      {definition.is_demo || errorCount > 0 ? (
-        <div data-load className="mb-6 space-y-3">
-          {definition.is_demo ? (
-            <InlineNote tone="warning" icon={FlaskConical}>Ini artikel contoh (slug berawalan demo-), jadi tidak tampil dan tidak boleh terbit di produksi.</InlineNote>
-          ) : null}
-
-          {errorCount > 0 ? (
-            <Alert variant="destructive" className={cn(NOTE_ALERT, 'border-l-destructive')}>
-              <CircleAlert aria-hidden="true" />
-              <AlertTitle>Ada isian yang perlu diperbaiki</AlertTitle>
-              <AlertDescription>Periksa kolom yang bertanda galat.</AlertDescription>
-            </Alert>
-          ) : null}
+      {isCreate ? (
+        <div data-load className="mb-8 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+          <h1 className="sr-only">Artikel baru</h1>
+          <Link href="/admin/artikel" className="inline-flex min-h-9 items-center gap-2 text-sm font-medium text-text-secondary hover:text-nav-hover">
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Semua Artikel
+          </Link>
+          <p className="text-xs text-text-secondary">Artikel baru{mode === 'preview' ? ' · Mode pratinjau' : ''}</p>
         </div>
+      ) : (
+        <PageHeader
+          back={{ href: '/admin/artikel', label: 'Semua artikel' }}
+          title="Ubah artikel"
+          actions={
+            definition.public_url ? (
+              <Button asChild variant="outline" className={SOFT_PILL}>
+                <a href={definition.public_url} target="_blank" rel="noopener">
+                  Lihat di halaman Publik (tab baru)
+                  <ExternalLink className="size-4!" aria-hidden="true" />
+                </a>
+              </Button>
+            ) : undefined
+          }
+        />
+      )}
+
+      {definition.is_demo ? (
+        <p data-load role="note" className="mb-8 rounded-r-lg border-l-4 border-warning bg-soft-peach/50 px-4 py-2.5 text-sm">
+          Ini artikel contoh (slug berawalan demo-), jadi tidak tampil dan tidak boleh terbit di produksi.
+        </p>
       ) : null}
 
-      <div data-load className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start">
-        <FormSectionNav links={SECTION_LINKS} />
+      <form data-load onSubmit={submit} noValidate>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-16">
+          <div className="min-w-0 space-y-6">
+            <div>
+              <label htmlFor="title" className="sr-only">
+                Judul
+              </label>
+              <textarea
+                id="title"
+                rows={1}
+                maxLength={150}
+                placeholder="Judul artikel"
+                aria-invalid={Boolean(errors.title)}
+                aria-describedby={errors.title ? 'title-error' : undefined}
+                className="field-sizing-content w-full resize-none border-b border-border pb-2 text-h1 leading-tight font-bold tracking-tight placeholder:text-text-muted aria-invalid:border-destructive"
+                value={data.title}
+                onChange={(event) => form.setData('title', event.target.value.replace(/\n/g, ' '))}
+              />
+              {errors.title ? (
+                <p id="title-error" className="mt-1 text-sm text-destructive">
+                  {errors.title}
+                </p>
+              ) : null}
+            </div>
 
-        <form onSubmit={submit} noValidate className="min-w-0 space-y-6">
-          <FormSection id="sec-info" title="Info artikel" icon={FileText} tone="lavender">
-            {isCreate ? (
+            <div>
+              <div className="mb-1.5 flex justify-between gap-3">
+                <label htmlFor="excerpt" className="text-sm font-semibold">
+                  Ringkasan
+                </label>
+                <span className="text-xs text-text-secondary tabular-nums">{data.excerpt.length} / 300 karakter</span>
+              </div>
+              <Textarea
+                id="excerpt"
+                maxLength={300}
+                className="min-h-16! text-sm!"
+                aria-invalid={Boolean(errors.excerpt)}
+                aria-describedby={errors.excerpt ? 'excerpt-error' : undefined}
+                value={data.excerpt}
+                onChange={text('excerpt')}
+              />
+              {errors.excerpt ? (
+                <p id="excerpt-error" className="mt-1 text-sm text-destructive">
+                  {errors.excerpt}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor="body_markdown" className="text-sm font-semibold">
+                  Isi (Markdown)
+                </label>
+                <div role="group" aria-label="Tampilan isi" className="flex gap-1 rounded-full border border-border bg-surface-alt p-1">
+                  {(
+                    [
+                      ['write', 'Tulis', () => setTab('write')],
+                      ['preview', 'Pratinjau', preview],
+                    ] as const
+                  ).map(([value, label, select]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={mode === value}
+                      onClick={select}
+                      className="min-h-9 rounded-full px-4 text-xs font-semibold text-text-secondary aria-pressed:bg-card aria-pressed:text-text aria-pressed:shadow-card md:min-h-7"
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {mode === 'write' ? (
+                <MarkdownEditor
+                  id="body_markdown"
+                  value={data.body_markdown}
+                  error={errors.body_markdown}
+                  onChange={(value) => form.setData('body_markdown', value)}
+                />
+              ) : (
+                <div aria-live="polite" className="rounded-xl border border-border p-6">
+                  {previewing ? <p className="text-sm text-text-secondary">Memuat pratinjau...</p> : null}
+                  {!previewing && previewError ? <p className="text-sm text-destructive">{previewError}</p> : null}
+                  {!previewing && previewHtml !== null ? (
+                    <div className={ARTICLE_PROSE_CLASS} dangerouslySetInnerHTML={{ __html: previewHtml }} />
+                  ) : null}
+                </div>
+              )}
+
+              {errors.body_markdown ? (
+                <p id="body_markdown-error" className="text-sm text-destructive">
+                  {errors.body_markdown}
+                </p>
+              ) : (
+                <p className="text-xs text-text-secondary">Gunakan ## untuk subjudul. HTML mentah dibuang saat ditampilkan.</p>
+              )}
+            </div>
+          </div>
+
+          <div className="min-w-0 divide-y divide-border">
+            <Panel title="Penerbitan">
+              <FormField id="status" label="Status" error={errors.status}>
+                {(control) => (
+                  <NativeSelect {...control} value={data.status} onChange={text('status')}>
+                    {definition.statuses.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                )}
+              </FormField>
+
               <FormField
+                id="published_at"
+                label="Tanggal terbit (WIB)"
+                hint="Kosong berarti terbit saat disimpan; tanggal mendatang menjadwalkan."
+                error={errors.published_at}
+              >
+                {(control) => (
+                  <Input {...control} type="datetime-local" value={data.published_at} onChange={text('published_at')} />
+                )}
+              </FormField>
+            </Panel>
+
+            <Panel title="Info">
+              {isCreate ? (
+                <FormField
                 id="slug"
                 label="Slug"
                 hint="Huruf kecil, angka, dan tanda hubung. Dipakai di alamat halaman dan tidak bisa diubah setelah dibuat."
@@ -149,27 +270,12 @@ export default function ArticleForm({ definition }: ArticleFormProps) {
               >
                 {(control) => <Input {...control} maxLength={120} value={data.slug} onChange={text('slug')} />}
               </FormField>
-            ) : (
-              <div className="rounded-2xl border border-border/60 bg-card px-4 py-3">
-                <p className="text-sm text-text-secondary">Slug (tidak bisa diubah)</p>
-                <p className="mt-0.5 font-semibold">{data.slug}</p>
-              </div>
-            )}
+              ) : (
+                <FormField id="slug" label="Slug (hanya baca)" hint="Slug tidak dapat diubah setelah artikel dibuat.">
+                  {(control) => <Input {...control} readOnly className="bg-surface-alt" value={data.slug} />}
+                </FormField>
+              )}
 
-            <FormField id="title" label="Judul" error={errors.title}>
-              {(control) => <Input {...control} maxLength={150} value={data.title} onChange={text('title')} />}
-            </FormField>
-
-            <FormField
-              id="excerpt"
-              label="Ringkasan"
-              hint={`Tampil di daftar artikel dan jadi deskripsi bawaan. ${data.excerpt.length}/300 karakter.`}
-              error={errors.excerpt}
-            >
-              {(control) => <Textarea {...control} maxLength={300} value={data.excerpt} onChange={text('excerpt')} />}
-            </FormField>
-
-            <div className="grid gap-4 sm:grid-cols-2">
               <FormField id="category" label="Kategori" error={errors.category}>
                 {(control) => (
                   <NativeSelect {...control} value={data.category} onChange={text('category')}>
@@ -187,9 +293,8 @@ export default function ArticleForm({ definition }: ArticleFormProps) {
                   <Input {...control} maxLength={100} value={data.author_name} onChange={text('author_name')} />
                 )}
               </FormField>
-            </div>
 
-            <FormField
+              <FormField
               id="related_assessment_slug"
               label="Asesmen terkait (opsional)"
               hint="Tampil sebagai tautan di bawah artikel, hanya bila Asesmennya aktif dan boleh tampil Publik."
@@ -204,85 +309,30 @@ export default function ArticleForm({ definition }: ArticleFormProps) {
                   <option value="">Tidak ada</option>
                   {definition.assessments.map((assessment) => (
                     <option key={assessment.slug} value={assessment.slug}>
-                      {assessment.name} ({assessment.slug})
+                      {assessment.name}
                     </option>
                   ))}
                 </NativeSelect>
               )}
             </FormField>
-          </FormSection>
+            </Panel>
 
-          <FormSection
-            id="sec-body"
-            title="Isi artikel"
-            intro="Tulis dengan Markdown. Gunakan ## untuk subjudul. HTML mentah dibuang saat ditampilkan."
-            icon={PenLine}
-            tone="sky"
-            aside={<Badge variant="outline">{data.body_markdown.length.toLocaleString('id-ID')} karakter</Badge>}
-          >
-            <FormField id="body_markdown" label="Isi (Markdown)" error={errors.body_markdown}>
-              {(control) => (
-                <Textarea
-                  {...control}
-                  rows={18}
-                  className="min-h-72 font-mono text-base"
-                  value={data.body_markdown}
-                  onChange={text('body_markdown')}
-                />
-              )}
-            </FormField>
-
-            <div>
-              <Button
-                type="button"
-                variant="outline"
-                className="rounded-full! px-5 text-sm"
-                onClick={preview}
-                disabled={previewing}
-              >
-                {previewing ? (
-                  <LoaderCircle className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                ) : (
-                  <Eye aria-hidden="true" />
-                )}
-                {previewing ? 'Memuat...' : 'Pratinjau isi'}
-              </Button>
-            </div>
-
-            {previewError ? (
-              <Alert variant="destructive" className="rounded-2xl">
-                <CircleAlert aria-hidden="true" />
-                <AlertDescription>{previewError}</AlertDescription>
-              </Alert>
-            ) : null}
-
-            {previewHtml !== null ? (
-              <div aria-live="polite" className="rounded-2xl border border-border bg-surface-alt p-5 md:p-6">
-                <div className="mb-4 flex flex-wrap items-center gap-2">
-                  <Badge variant="lavender">
-                    <Eye aria-hidden="true" />
-                    Pratinjau
-                  </Badge>
-                  <p className="text-sm text-text-secondary">Tampilan isi di halaman Publik</p>
-                </div>
-                <div
-                  className={ARTICLE_PROSE_CLASS}
-                  dangerouslySetInnerHTML={{
-                    __html: previewHtml,
-                  }}
-                />
-              </div>
-            ) : null}
-          </FormSection>
-
-          <FormSection
-            id="sec-seo"
-            title="SEO"
-            intro="Opsional. Bila kosong, judul dan ringkasan dipakai (judul dipotong agar muat di hasil pencarian)."
-            icon={Search}
-            tone="mint"
-          >
-            <FormField
+            <Panel
+              title="SEO"
+              aside={
+                <button
+                  type="button"
+                  aria-expanded={showSeo}
+                  onClick={() => setSeoOpen(!showSeo)}
+                  className="min-h-9 px-1 text-xs text-text-secondary hover:text-nav-hover"
+                >
+                  {showSeo ? 'Tutup' : 'Buka'}
+                </button>
+              }
+            >
+              {showSeo ? (
+                <>
+                  <FormField
               id="meta_title"
               label="Judul SEO"
               hint={`Maksimal 60 karakter. ${data.meta_title.length}/60.`}
@@ -291,7 +341,7 @@ export default function ArticleForm({ definition }: ArticleFormProps) {
               {(control) => <Input {...control} maxLength={60} value={data.meta_title} onChange={text('meta_title')} />}
             </FormField>
 
-            <FormField
+                  <FormField
               id="meta_description"
               label="Deskripsi SEO"
               hint={`Maksimal 160 karakter. ${data.meta_description.length}/160.`}
@@ -306,50 +356,28 @@ export default function ArticleForm({ definition }: ArticleFormProps) {
                 />
               )}
             </FormField>
-          </FormSection>
 
-          <FormSection
-            id="sec-publish"
-            title="Penerbitan"
-            intro="Hanya artikel berstatus Terbit dengan tanggal yang sudah lewat yang tampil di halaman Publik."
-            icon={CalendarClock}
-            tone="peach"
-          >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField id="status" label="Status" error={errors.status}>
-                {(control) => (
-                  <NativeSelect {...control} value={data.status} onChange={text('status')}>
-                    {definition.statuses.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                )}
-              </FormField>
+                  <div className="rounded-lg border border-border bg-surface-alt p-2 text-xs">
+                    <p className="text-text-secondary">Pratinjau hasil pencarian</p>
+                    <p className="mt-1 truncate text-success">/artikel/{data.slug}</p>
+                    <p className="mt-1 text-sm font-semibold">{data.meta_title || data.title || 'Judul artikel'}</p>
+                    <p className="mt-1 text-text-secondary">{data.meta_description || data.excerpt}</p>
+                  </div>
+                </>
+              ) : null}
+            </Panel>
+          </div>
+        </div>
 
-              <FormField
-                id="published_at"
-                label="Tanggal terbit (WIB)"
-                hint="Kosongkan agar terbit saat disimpan. Tanggal di masa depan menjadwalkan artikel."
-                error={errors.published_at}
-              >
-                {(control) => (
-                  <Input {...control} type="datetime-local" value={data.published_at} onChange={text('published_at')} />
-                )}
-              </FormField>
-            </div>
-          </FormSection>
-
-          <FormSaveBar
-            statusText={statusText}
-            hasErrors={errorCount > 0}
-            processing={form.processing}
-            cancelHref="/admin/artikel"
-            submitLabel={isCreate ? 'Buat artikel' : 'Simpan perubahan'}
-          />
-        </form>
-      </div>
+        <StickySaveBar
+          statusText={statusText}
+          hasErrors={errorCount > 0}
+          isDirty={form.isDirty && !isCreate}
+          processing={form.processing}
+          cancelHref="/admin/artikel"
+          submitLabel={isCreate ? 'Buat artikel' : 'Simpan perubahan'}
+        />
+      </form>
     </>
   );
 }
