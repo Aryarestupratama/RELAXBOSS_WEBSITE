@@ -394,6 +394,9 @@ return [
                 'place' => 'Aula Gedung Rektorat Lantai 2, Universitas Mercu Buana',
                 'description' => 'Seminar dalam rangka HUT ke-106 RS Soeharto Heerdjan bersama Fakultas Psikologi Universitas Mercu Buana.',
                 'role' => 'Mengisi stan pameran karya.',
+                'video' => 'seminar.mp4',
+                'poster' => 'seminar.webp',
+                'duration' => '00:29',
             ],
             [
                 'type' => 'Asesmen lapangan',
@@ -402,6 +405,7 @@ return [
                 'place' => null,
                 'description' => 'Rangkaian asesmen lapangan akreditasi Program Studi S1 Psikologi.',
                 'role' => 'Mengisi ruang FGD Fakultas Psikologi.',
+                'images' => ['asesmen-lapangan.webp'],
             ],
         ],
     ],
