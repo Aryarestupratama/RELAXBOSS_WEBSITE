@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Enums\ArticleCategory;
 use App\Http\Requests\PublicArticleIndexRequest;
 use App\Models\Article;
+use App\Services\Article\ArticleRenderer;
 use App\Services\Article\ArticleSearch;
 use App\Services\Article\PublicArticlePresenter;
 use Illuminate\Contracts\View\View;
@@ -17,7 +18,7 @@ use Illuminate\Contracts\View\View;
  */
 class PublicArticleController extends Controller
 {
-    public function index(PublicArticleIndexRequest $request, PublicArticlePresenter $presenter, ArticleSearch $search): View
+    public function index(PublicArticleIndexRequest $request, PublicArticlePresenter $presenter, ArticleSearch $search, ArticleRenderer $renderer): View
     {
         $category = $request->category();
         $term = $request->searchTerm();
@@ -44,7 +45,10 @@ class PublicArticleController extends Controller
             ->values();
 
         return view('public.artikel-index', [
-            'articles' => $articles->through(fn (Article $article): array => $presenter->listItem($article)),
+            'articles' => $articles->through(fn (Article $article): array => [
+                ...$presenter->listItem($article),
+                'reading_minutes' => $renderer->readingMinutes($article->body_markdown),
+            ]),
             'categories' => $categories,
             'activeCategory' => $category?->value,
             'activeCategoryLabel' => $category?->label(),

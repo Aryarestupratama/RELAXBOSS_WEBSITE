@@ -81,6 +81,53 @@ function initInfoTips(): void {
     });
 }
 
+/** "Muat lebih banyak" di /artikel: ambil halaman berikutnya lalu tambahkan barisnya. Gagal = buka tautannya biasa. */
+function initLoadMore(): void {
+    const button = document.querySelector<HTMLAnchorElement>('[data-load-more]');
+    const list = document.querySelector('[data-article-list]');
+    if (!button || !list) return;
+
+    button.addEventListener('click', async (event) => {
+        event.preventDefault();
+        if (button.hasAttribute('aria-busy')) return;
+        button.setAttribute('aria-busy', 'true');
+        try {
+            const response = await fetch(button.href);
+            if (!response.ok) throw new Error(String(response.status));
+            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const items = Array.from(page.querySelectorAll('[data-article-list] > li'));
+            list.append(...items);
+            items[0]?.querySelector('a')?.focus({ preventScroll: true });
+
+            const next = page.querySelector<HTMLAnchorElement>('[data-load-more]');
+            if (next) button.href = next.href;
+            else button.parentElement?.remove();
+            button.removeAttribute('aria-busy');
+        } catch {
+            window.location.href = button.href;
+        }
+    });
+}
+
+/** Menu HP (details): tutup dengan Esc atau ketukan di luar. */
+function initMobileMenu(): void {
+    const menu = document.querySelector<HTMLDetailsElement>('[data-mobile-menu]');
+    if (!menu) return;
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !menu.open) return;
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+    });
+    document.addEventListener('click', (event) => {
+        if (!menu.contains(event.target as Node)) menu.open = false;
+    });
+}
+
+initLoadMore();
+
+initMobileMenu();
+
 initToc();
 
 initInfoTips();

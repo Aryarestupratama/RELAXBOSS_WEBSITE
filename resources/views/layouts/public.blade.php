@@ -63,28 +63,37 @@
             <div class="ml-auto flex items-center gap-2">
                 @auth
                     @if (auth()->user()->isAdmin())
-                        <a href="{{ url('/dashboard') }}" data-press class="max-sm:hidden {{ $btnOutline }}">Dashboard</a>
+                        <a href="{{ url('/dashboard') }}" data-press class="max-md:hidden {{ $btnOutline }}">Dashboard</a>
                         <a href="{{ url('/admin') }}" data-press class="{{ $btnSolid }}">Panel Admin</a>
                     @else
                         <a href="{{ url('/dashboard') }}" data-press class="{{ $btnSolid }}">Dashboard</a>
                     @endif
                 @else
-                    <a href="{{ url('/masuk') }}" data-press class="{{ $btnOutline }}">Masuk</a>
-                    <a href="{{ url('/daftar') }}" data-press class="{{ $btnSolid }}"><span class="sm:hidden">Daftar</span><span class="max-sm:hidden">Daftar gratis</span></a>
+                    <a href="{{ url('/masuk') }}" data-press class="max-md:hidden {{ $btnOutline }}">Masuk</a>
+                    <a href="{{ url('/daftar') }}" data-press class="{{ $btnSolid }}">Daftar gratis</a>
                 @endauth
+
+                <details data-mobile-menu class="group relative md:hidden">
+                    <summary class="grid size-10 cursor-pointer list-none place-items-center rounded-lg border border-border text-primary [&::-webkit-details-marker]:hidden" aria-label="Menu">
+                        <x-icon name="menu" class="size-5" />
+                    </summary>
+                    <nav aria-label="Navigasi utama di HP" class="absolute top-12 right-0 z-50 w-56 rounded-xl border border-border bg-card p-2 shadow-popover">
+                        @php $menuLink = 'flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-text hover:bg-surface-alt aria-[current=page]:bg-soft-lavender'; @endphp
+                        @foreach ($navLinks as $label => $link)
+                            <a href="{{ url($link['href']) }}" class="{{ $menuLink }}" @if (request()->is($link['pattern'])) aria-current="page" @endif>{{ $label }}</a>
+                        @endforeach
+                        @guest
+                            <a href="{{ url('/masuk') }}" class="{{ $menuLink }} border-t border-border">Masuk</a>
+                        @else
+                            @if (auth()->user()->isAdmin())
+                                <a href="{{ url('/dashboard') }}" class="{{ $menuLink }} border-t border-border">Dashboard</a>
+                            @endif
+                        @endguest
+                    </nav>
+                </details>
             </div>
         </div>
 
-        <nav aria-label="Navigasi utama di HP" class="border-t border-border md:hidden">
-            <ul class="mx-auto flex max-w-6xl justify-between overflow-x-auto px-2 py-1.5 min-[375px]:px-4">
-                @foreach ($navLinks as $label => $link)
-                    <li>
-                        <a href="{{ url($link['href']) }}" class="{{ $navLink }}"
-                           @if (request()->is($link['pattern'])) aria-current="page" @endif>{{ $label }}</a>
-                    </li>
-                @endforeach
-            </ul>
-        </nav>
     </header>
 
     <main id="konten" class="flex-1">
@@ -99,8 +108,8 @@
                     RelaxBoss
                 </a>
 
-                <nav aria-label="Jelajahi">
-                    <ul class="flex flex-wrap gap-x-6">
+                <nav aria-label="Jelajahi" class="max-md:w-full">
+                    <ul class="grid grid-cols-2 gap-x-6 md:flex md:flex-wrap">
                         @foreach ($navLinks as $label => $link)
                             <li><a href="{{ url($link['href']) }}" class="inline-flex min-h-11 items-center text-sm font-medium text-text-secondary transition-colors hover:text-primary">{{ $label }}</a></li>
                         @endforeach

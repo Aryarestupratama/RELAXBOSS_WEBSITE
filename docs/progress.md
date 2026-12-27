@@ -312,3 +312,4 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 - 2026-12-27: Redesign UI Beranda sesuai mockup (asesmen/artikel dari database, video tersembunyi via config landing_video, Footer publik ikut diubah).
 - 2026-12-27: Redesign UI halaman Asesmen publik (/asesmen) sesuai mockup; judul kartu di config assessment_headlines.
 - 2026-12-27: Tampilan kosong /asesmen sesuai mockup (maskot tidur masih placeholder).
+- 2026-12-27: Redesign UI /artikel sesuai mockup (gambar placeholder); Header HP publik jadi menu hamburger.
