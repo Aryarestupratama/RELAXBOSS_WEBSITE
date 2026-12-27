@@ -12,12 +12,17 @@ export type ToastItem = {
   /** Milidetik sebelum otomatis menghilang. */
   duration: number;
   open: boolean;
+  /** Satu aksi singkat, mis. "Urungkan". */
+  action?: ToastAction;
 };
+
+type ToastAction = { label: string; onClick: () => void };
 
 type ToastOptions = {
   /** Id yang sama tidak menampilkan toast ganda selama toast itu masih terbuka. */
   id?: string;
   duration?: number;
+  action?: ToastAction;
 };
 
 const MAX_VISIBLE = 3;
@@ -40,7 +45,7 @@ function add(tone: ToastTone, message: string, options?: ToastOptions): string {
     return id;
   }
 
-  const next: ToastItem = { id, tone, message, duration: options?.duration ?? DURATION[tone], open: true };
+  const next: ToastItem = { id, tone, message, duration: options?.duration ?? DURATION[tone], open: true, action: options?.action };
   items = [...items.filter((item) => item.id !== id), next].slice(-MAX_VISIBLE);
   emit();
 

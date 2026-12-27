@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { usePage } from '@inertiajs/react';
+import { Toast as ToastPrimitive } from 'radix-ui';
 import { CircleAlert, CircleCheck, Info } from 'lucide-react';
 import { Toast, ToastClose, ToastDescription, ToastProvider, ToastViewport } from '@/Components/ui/toast';
 import { getToasts, subscribeToasts, toast, type ToastTone } from '@/lib/toast';
@@ -62,6 +63,15 @@ export default function Toaster() {
           >
             <Icon className={`mt-0.5 size-4 shrink-0 ${className}`} aria-hidden="true" />
             <ToastDescription>{item.message}</ToastDescription>
+            {item.action ? (
+              <ToastPrimitive.Action
+                altText={item.action.label}
+                onClick={item.action.onClick}
+                className="shrink-0 rounded-md px-1 text-sm font-bold text-primary underline underline-offset-4 hover:text-nav-hover"
+              >
+                {item.action.label}
+              </ToastPrimitive.Action>
+            ) : null}
             <ToastClose />
           </Toast>
         );

@@ -2,8 +2,10 @@ import { useEffect, useRef, type FormEvent } from 'react';
 import { useForm } from '@inertiajs/react';
 import FormField from '@/Components/shared/FormField';
 import { Button } from '@/Components/ui/button';
-import { Dialog, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { Input } from '@/Components/ui/input';
+import { SOFT_PILL } from '@/lib/adminTable';
+import { SHEET_DIALOG, SHEET_HANDLE } from '@/lib/sheet';
 
 type CreateAdminDialogProps = {
   open: boolean;
@@ -47,6 +49,7 @@ export default function CreateAdminDialog({ open, onClose }: CreateAdminDialogPr
   return (
     <Dialog
       ref={ref}
+      className={SHEET_DIALOG}
       aria-labelledby="create-admin-title"
       aria-describedby="create-admin-desc"
       onCancel={(event) => {
@@ -56,16 +59,16 @@ export default function CreateAdminDialog({ open, onClose }: CreateAdminDialogPr
         }
       }}
     >
-      <DialogHeader className="relative pr-10">
+      <span className={SHEET_HANDLE} aria-hidden="true" />
+      <DialogHeader>
         <DialogTitle id="create-admin-title">Tambah admin</DialogTitle>
-        <DialogDescription id="create-admin-desc" className="text-sm">
-          Admin baru menerima tautan lewat email untuk memilih kata sandinya sendiri. Tautan berlaku 60 menit.
+        <DialogDescription id="create-admin-desc">
+          Kirim tautan undangan ke email baru untuk membuat akun admin. Tautan berlaku 60 menit.
         </DialogDescription>
-        <DialogClose onClick={onClose} disabled={form.processing} className="absolute top-0 right-0 mt-0 -mr-2" />
       </DialogHeader>
 
       <form onSubmit={submit} noValidate className="mt-4 space-y-4">
-        <FormField id="admin-baru-nama" label="Nama" required error={errors.name}>
+        <FormField id="admin-baru-nama" label="Nama" error={errors.name}>
           {(control) => (
             <Input
               {...control}
@@ -77,7 +80,7 @@ export default function CreateAdminDialog({ open, onClose }: CreateAdminDialogPr
             />
           )}
         </FormField>
-        <FormField id="admin-baru-email" label="Email" required error={errors.email}>
+        <FormField id="admin-baru-email" label="Email" error={errors.email}>
           {(control) => (
             <Input
               {...control}
@@ -92,10 +95,10 @@ export default function CreateAdminDialog({ open, onClose }: CreateAdminDialogPr
         </FormField>
 
         <DialogFooter className="mt-0">
-          <Button type="button" variant="ghost" className="rounded-full! px-5 text-sm" onClick={onClose} disabled={form.processing}>
+          <Button type="button" variant="outline" className={SOFT_PILL} onClick={onClose} disabled={form.processing}>
             Batal
           </Button>
-          <Button type="submit" className="rounded-full! px-5 text-sm" disabled={form.processing}>
+          <Button type="submit" className="min-h-11 rounded-full! px-5 py-1.5 text-sm md:min-h-9" disabled={form.processing}>
             {form.processing ? 'Memproses...' : 'Buat dan kirim tautan'}
           </Button>
         </DialogFooter>

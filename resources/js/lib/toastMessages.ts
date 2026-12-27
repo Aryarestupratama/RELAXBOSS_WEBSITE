@@ -29,6 +29,6 @@ export const FLASH_MESSAGES: Record<string, FlashMessage> = {
   'assessment-created': { tone: 'success', text: 'Asesmen dibuat. Kamu bisa melanjutkan mengubahnya di sini.' },
   'assessment-updated': { tone: 'success', text: 'Perubahan disimpan.' },
   'user-activated': { tone: 'success', text: 'Akun diaktifkan kembali.' },
-  'user-deactivated': { tone: 'success', text: 'Akun dinonaktifkan. Sesinya langsung diakhiri.' },
+  // 'user-deactivated' ditampilkan halaman Pengguna sendiri karena membawa aksi Urungkan.
   'admin-created': { tone: 'success', text: 'Akun admin dibuat. Tautan atur kata sandi dikirim ke emailnya.' },
 };
