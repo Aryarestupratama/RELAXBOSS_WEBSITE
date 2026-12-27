@@ -219,13 +219,13 @@
     {{-- 7. Ajakan akhir --}}
     <section class="bg-background" aria-labelledby="judul-penutup">
         <div class="mx-auto max-w-6xl px-4 pt-4 pb-12 md:pb-16">
-            <div class="flex items-center justify-between gap-6 rounded-2xl border border-border bg-soft-lavender/60 p-6 md:p-8">
+            <div class="flex flex-col gap-6 rounded-2xl border border-border sm:flex-row sm:items-center sm:justify-between bg-soft-lavender/60 p-6 md:p-8">
                 <div>
                     <h2 id="judul-penutup" class="{{ $h2 }}">Nggak harus beres hari ini.</h2>
                     <p class="mt-2 text-text-secondary">Cukup mulai dari satu hal kecil.</p>
                     <x-account-cta label="Buat akun gratis" class="mt-4 rounded-full! px-5 text-sm" />
                 </div>
-                <img src="{{ asset('images/mood/mood-4.webp') }}" width="360" height="360" alt="" loading="lazy" class="hidden size-24 shrink-0 sm:block md:mr-6 md:size-28">
+                <img src="{{ asset('images/mood/blob-tenang.webp') }}" width="512" height="426" alt="" loading="lazy" class="h-auto w-35 shrink-0 self-center md:mr-6 md:w-50">
             </div>
         </div>
     </section>

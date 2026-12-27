@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ClipboardCheck, ClipboardList, Clock, History, ListChecks } from 'lucide-react';
+import { ClipboardCheck, Clock, History, ListChecks } from 'lucide-react';
 import AppShell from '@/Layouts/AppShell';
 import ActionTile from '@/Components/shared/ActionTile';
 import EmptyState from '@/Components/shared/EmptyState';
@@ -45,7 +45,7 @@ export default function Index({ assessments }: IndexProps) {
         {assessments.length === 0 ? (
           <Card data-load="pop" className="mx-auto max-w-md px-6 py-8">
             <EmptyState
-              icon={ClipboardList}
+              image={{ src: '/images/mood/blob-tidur.webp', width: 512, height: 496, className: 'w-35 md:w-50' }}
               title="Belum ada asesmen"
               message="Belum ada asesmen yang tersedia. Coba lagi nanti, ya."
               action={

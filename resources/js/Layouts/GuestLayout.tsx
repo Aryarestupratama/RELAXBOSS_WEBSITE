@@ -7,11 +7,11 @@ import Toaster from '@/Components/shared/Toaster';
 import { Card } from '@/Components/ui/card';
 import { useEnter, useFloat } from '@/lib/useMotion';
 
-type Illustration = 'masuk' | 'daftar';
+type Illustration = 'masuk' | 'daftar' | 'bantuan';
 
 type GuestLayoutProps = {
   title: string;
-  /** Ilustrasi panel kiri (hanya tampil di layar lebar). Halaman lain memakai 'masuk'. */
+  /** Ilustrasi panel kiri (hanya tampil di layar lebar). Halaman selain Masuk dan Daftar memakai 'bantuan'. */
   illustration?: Illustration;
   /** Tab Masuk / Daftar di atas formulir. Kosong untuk Lupa Sandi, Reset Sandi, dan Verifikasi Email. */
   tab?: 'masuk' | 'daftar';
@@ -20,9 +20,10 @@ type GuestLayoutProps = {
   children: ReactNode;
 };
 
-const ILLUSTRATIONS: Record<Illustration, { src: string; alt: string }> = {
-  masuk: { src: '/images/auth/auth-masuk.webp', alt: '' },
-  daftar: { src: '/images/auth/auth-daftar.webp', alt: '' },
+const ILLUSTRATIONS: Record<Illustration, { src: string; width: number; height: number; className: string }> = {
+  masuk: { src: '/images/mood/blob-senang.webp', width: 512, height: 428, className: 'w-50' },
+  daftar: { src: '/images/mood/blob-tenang.webp', width: 512, height: 426, className: 'w-50' },
+  bantuan: { src: '/images/auth/auth-masuk.webp', width: 800, height: 800, className: 'w-full max-w-[17rem]' },
 };
 
 /**
@@ -32,7 +33,7 @@ const ILLUSTRATIONS: Record<Illustration, { src: string; alt: string }> = {
  * Gerak: isi formulir masuk bergantian (`data-m-enter`), maskot melayang pelan; keduanya mati
  * bila pengguna meminta pengurangan gerak.
  */
-export default function GuestLayout({ title, illustration = 'masuk', tab, wide = false, children }: GuestLayoutProps) {
+export default function GuestLayout({ title, illustration = 'bantuan', tab, wide = false, children }: GuestLayoutProps) {
   const enter = useEnter<HTMLDivElement>();
   const float = useFloat<HTMLDivElement>();
   const art = ILLUSTRATIONS[illustration];
@@ -58,10 +59,10 @@ export default function GuestLayout({ title, illustration = 'masuk', tab, wide =
               <div ref={float}>
                 <img
                   src={art.src}
-                  width={800}
-                  height={800}
-                  alt={art.alt}
-                  className="w-full max-w-[17rem] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-700"
+                  width={art.width}
+                  height={art.height}
+                  alt=""
+                  className={`h-auto ${art.className} motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-700`}
                 />
               </div>
             </div>

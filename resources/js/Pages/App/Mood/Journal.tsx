@@ -130,6 +130,7 @@ export default function Journal({ entries: firstPage, next_before }: JournalProp
       {!entry ? (
         <Card data-load className="mx-auto max-w-3xl p-6">
           <CardContent className="flex flex-col items-center gap-3 text-center">
+            <img src="/images/mood/blob-buku.webp" width={512} height={496} alt="" className="h-auto w-35 md:w-50" />
             <h2 className="text-lg font-semibold text-text">Belum ada catatan</h2>
             <p className="text-sm text-text-secondary">
               Tulis yang pertama kapan pun kamu siap. Tidak ada yang salah dengan apa pun yang kamu tulis.

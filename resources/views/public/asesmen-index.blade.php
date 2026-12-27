@@ -12,8 +12,8 @@
 @section('content')
     <div class="bg-background">
         <div class="mx-auto max-w-6xl px-4 pb-14 md:pb-20">
-            {{-- 1. Judul dan maskot (maskot disembunyikan di HP) --}}
-            <section class="flex items-center justify-between gap-8 py-10 md:py-20" aria-labelledby="judul-asesmen">
+            {{-- 1. Judul dan maskot (di HP maskot di bawah judul) --}}
+            <section class="flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between md:gap-8 md:py-20" aria-labelledby="judul-asesmen">
                 <div class="min-w-0">
                     <h1 id="judul-asesmen" data-load class="max-w-xl text-[2rem] leading-[1.2] font-extrabold tracking-tight text-balance md:text-[3.5rem] md:leading-[1.2]">
                         Kenali dulu, baru cari jalannya.
@@ -22,17 +22,13 @@
                         Jawab beberapa pertanyaan singkat tentang dua minggu terakhirmu. Hasilnya gambaran awal, bukan diagnosis.
                     </p>
                 </div>
-                <img src="{{ asset('images/mood/mood-1.webp') }}" width="360" height="360" alt="" class="mr-4 hidden size-40 shrink-0 md:block">
+                <img src="{{ asset('images/mood/blob-tenang.webp') }}" width="512" height="426" alt="" class="h-auto w-35 shrink-0 self-center md:mr-4 md:w-50">
             </section>
 
             @if ($assessments->isEmpty())
-                {{-- 2a. Kosong. Maskot tidur: taruh public/images/mood/mood-tidur.webp untuk mengganti placeholder. --}}
+                {{-- 2a. Kosong. --}}
                 <section class="flex flex-col items-center pt-4 pb-4 text-center md:pt-8 md:pb-12" aria-labelledby="judul-kosong">
-                    @if (file_exists(public_path('images/mood/mood-tidur.webp')))
-                        <img src="{{ asset('images/mood/mood-tidur.webp') }}" width="360" height="360" alt="" class="size-28">
-                    @else
-                        <span class="grid size-28 place-items-center rounded-full border-2 border-dashed border-border bg-surface-alt text-2xl font-bold text-text-muted" aria-hidden="true">Zz</span>
-                    @endif
+                    <img src="{{ asset('images/mood/blob-tidur.webp') }}" width="512" height="496" alt="" class="h-auto w-35 shrink-0 md:w-50">
                     <h2 id="judul-kosong" class="mt-8 text-2xl leading-tight font-bold tracking-tight md:text-[2.5rem]">Asesmennya lagi disiapkan.</h2>
                     <p class="mt-3 text-text-secondary md:text-lg">Sambil menunggu, kamu bisa baca artikel dulu.</p>
                     <x-button-link href="{{ url('/artikel') }}" class="mt-7 rounded-full! px-8 shadow-lift">Baca artikel</x-button-link>

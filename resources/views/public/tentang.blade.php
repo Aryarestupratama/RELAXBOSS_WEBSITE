@@ -145,7 +145,7 @@
         {{-- 8. Ajakan akhir --}}
         <section class="{{ $wrap }} mt-10 md:mt-32" aria-labelledby="judul-coba">
             <div class="flex flex-col items-center gap-4 rounded-3xl bg-soft-lavender p-6 text-center md:flex-row md:gap-8 md:p-16 md:text-left">
-                <img src="{{ asset('images/mood/mood-1.webp') }}" width="360" height="360" alt="" class="size-20 shrink-0 md:size-24">
+                <img src="{{ asset('images/mood/blob-tenang.webp') }}" width="512" height="426" alt="" loading="lazy" class="h-auto w-35 shrink-0 md:w-36 lg:w-50">
                 <h2 id="judul-coba" class="{{ $h2 }} md:flex-1">Mau coba pelan-pelan?</h2>
                 <x-account-cta label="Buat akun gratis" class="w-full rounded-full! px-8 md:w-auto" />
             </div>

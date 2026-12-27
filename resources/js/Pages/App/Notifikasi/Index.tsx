@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { Bell, BookOpen, CircleAlert, ClipboardCheck, Megaphone, MessageCircle, Smile, type LucideIcon } from 'lucide-react';
+import { BookOpen, CircleAlert, ClipboardCheck, Megaphone, MessageCircle, Smile, type LucideIcon } from 'lucide-react';
 import AppShell from '@/Layouts/AppShell';
 import EmptyState from '@/Components/shared/EmptyState';
 import PageHeader from '@/Components/shared/PageHeader';
@@ -85,7 +85,7 @@ export default function Index({ items }: IndexProps) {
         {items.length === 0 ? (
           <Card data-load className="p-6">
             <EmptyState
-              icon={Bell}
+              image={{ src: '/images/mood/blob-tidur.webp', width: 512, height: 496, className: 'w-20' }}
               message="Belum ada yang perlu dibaca."
               action={
                 <Button asChild variant="outline" className={PILL}>
