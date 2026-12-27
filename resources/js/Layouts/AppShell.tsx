@@ -137,7 +137,7 @@ export default function AppShell({ title, wide = false, staggered = false, fill 
               <a href="/konsultasi" className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-text hover:text-nav-hover">
                 Bantuan
               </a>
-              <NotificationBell variant="bar" active={onNotifications} />
+              <NotificationBell active={onNotifications} />
               <AccountMenu initial={auth?.initial ?? ''} isAdmin={auth?.is_admin === true} active={isActive(url, '/app/akun')} />
             </div>
           </div>
