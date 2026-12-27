@@ -28,7 +28,8 @@ type AppShellProps = {
 };
 
 function isActive(currentUrl: string, href: string): boolean {
-  const path = currentUrl.split('?')[0];
+  // Hasil dan riwayat asesmen (/app/riwayat) termasuk menu Asesmen.
+  const path = currentUrl.split('?')[0].replace(/^\/app\/riwayat/, '/app/asesmen');
   return path === href || path.startsWith(`${href}/`);
 }
 

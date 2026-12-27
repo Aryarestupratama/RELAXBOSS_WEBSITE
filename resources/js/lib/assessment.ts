@@ -19,7 +19,7 @@ export function severityOf(value: string): SeverityLevel {
 }
 
 /** Bank teks Design: Rekomendasi AI (SCR-014, FR-010). */
-export const AI_REC_TITLE = 'Rekomendasi untukmu';
+export const AI_REC_TITLE = 'Saran untukmu';
 export const AI_REC_LABEL = 'Disusun oleh AI';
 export const AI_REC_SUMMARY_TITLE = 'Ringkasan';
 export const AI_REC_LOADING = 'Menyusun rekomendasi untukmu...';

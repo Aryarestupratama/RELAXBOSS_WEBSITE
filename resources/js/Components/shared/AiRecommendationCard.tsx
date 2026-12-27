@@ -1,10 +1,7 @@
 import { useMemo } from 'react';
 import { Sparkles } from 'lucide-react';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
-import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
-import { Separator } from '@/Components/ui/separator';
 import {
   AI_REC_ENABLE,
   AI_REC_LABEL,
@@ -13,7 +10,6 @@ import {
   AI_REC_NEEDS_CONSENT,
   AI_REC_RETRY,
   AI_REC_SKIP_TYPING,
-  AI_REC_SUMMARY_TITLE,
   AI_REC_TITLE,
   AI_REC_WAITING_CONTEXT,
 } from '@/lib/assessment';
@@ -41,43 +37,42 @@ const SKELETON_WIDTHS = ['w-full', 'w-[92%]', 'w-[96%]', 'w-[58%]'];
  * CMP-004a (TASK-056). Kotak Rekomendasi AI di hasil Asesmen (SCR-014, FR-010): selalu hadir di tempat yang sama selama AI
  * relevan (butuh consent, menunggu konteks, menyusun, siap, atau gagal), jadi tidak lagi hilang lalu muncul lagi. Selagi AI
  * menyusun tampil animasi menunggu; begitu hasil tiba, ringkasan lalu rekomendasi diketik huruf demi huruf (hasil tersimpan
- * dari riwayat langsung tampil). Selalu berlabel "Disusun oleh AI" (`Badge`). Teks dirender sebagai teks biasa (bukan HTML),
+ * dari riwayat langsung tampil). Saat menyusun dan siap berlabel "Disusun oleh AI". Teks dirender sebagai teks biasa (bukan HTML),
  * jeda baris dipertahankan.
  */
 export default function AiRecommendationCard(props: AiRecommendationCardProps) {
   return (
-    <Card tone="lavender" role="region" aria-labelledby="ai-rec-title" className="gap-3 p-5">
-      <CardHeader className="items-start gap-2">
-        <Badge variant="outline">
-          <Sparkles className="text-primary" aria-hidden="true" />
-          {AI_REC_LABEL}
-        </Badge>
-        <CardTitle id="ai-rec-title" role="heading" aria-level={2} className="text-base font-bold">
+    <section aria-labelledby="ai-rec-title" className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="ai-rec-title" className="text-xl font-bold text-text md:text-[1.375rem]">
           {AI_REC_TITLE}
-        </CardTitle>
-      </CardHeader>
+        </h2>
+        {props.phase === 'loading' || props.phase === 'ready' ? (
+          <p className="text-xs text-text-secondary">{AI_REC_LABEL}</p>
+        ) : null}
+      </div>
 
       {props.phase === 'consent' ? (
-        <CardContent>
+        <div>
           <p className="text-sm leading-relaxed text-text-secondary">
             {AI_REC_NEEDS_CONSENT}{' '}
             <button type="button" onClick={props.onEnable} className={`${linkClass} min-h-11`}>
               {AI_REC_ENABLE}
             </button>
           </p>
-        </CardContent>
+        </div>
       ) : null}
 
       {props.phase === 'context' ? (
-        <CardContent>
+        <div>
           <p className="text-sm leading-relaxed text-text-secondary">{AI_REC_WAITING_CONTEXT}</p>
-        </CardContent>
+        </div>
       ) : null}
 
       {props.phase === 'loading' ? <Thinking /> : null}
 
       {props.phase === 'error' ? (
-        <CardContent>
+        <div>
           <Alert>
             <AlertDescription>
               <p>{props.message}</p>
@@ -88,20 +83,20 @@ export default function AiRecommendationCard(props: AiRecommendationCardProps) {
               ) : null}
             </AlertDescription>
           </Alert>
-        </CardContent>
+        </div>
       ) : null}
 
       {props.phase === 'ready' ? (
         <Result recommendation={props.recommendation} summary={props.summary} animate={props.animate} />
       ) : null}
-    </Card>
+    </section>
   );
 }
 
 /** Animasi menunggu: ikon berdenyut, tiga titik, dan garis kerangka berkilau. Pembaca layar mendengar satu kalimat status. */
 function Thinking() {
   return (
-    <CardContent className="space-y-3" aria-busy="true">
+    <div className="space-y-3" aria-busy="true">
       <p role="status" className="flex items-center gap-2.5 text-sm text-text-secondary">
         <Sparkles className="ai-sparkle size-4 text-primary" aria-hidden="true" />
         <span>{AI_REC_LOADING}</span>
@@ -117,7 +112,7 @@ function Thinking() {
         ))}
       </div>
       <p className="text-[0.8125rem] text-text-secondary">{AI_REC_LOADING_HINT}</p>
-    </CardContent>
+    </div>
   );
 }
 
@@ -133,23 +128,16 @@ function Result({ recommendation, summary, animate }: ResultProps) {
   return (
     <>
       {summary ? (
-        <>
-          <CardContent>
-            <h3 className="text-[0.8125rem] font-semibold text-text-secondary">{AI_REC_SUMMARY_TITLE}</h3>
-            <Typed text={summary} shown={shown[0]} caret={typing && caretIn === 0} animate={animate} className="mt-0.5" />
-          </CardContent>
-          <Separator className="bg-text/10" />
-        </>
+        <Typed text={summary} shown={shown[0]} caret={typing && caretIn === 0} animate={animate} className="font-bold text-text md:text-lg" />
       ) : null}
 
-      <CardContent>
-        <Typed
-          text={recommendation}
-          shown={shown[summary ? 1 : 0]}
-          caret={typing && caretIn === (summary ? 1 : 0)}
-          animate={animate}
-        />
-      </CardContent>
+      <Typed
+        text={recommendation}
+        shown={shown[summary ? 1 : 0]}
+        caret={typing && caretIn === (summary ? 1 : 0)}
+        animate={animate}
+        className="text-text-secondary md:text-base"
+      />
 
       {typing ? (
         <div className="flex justify-end">
