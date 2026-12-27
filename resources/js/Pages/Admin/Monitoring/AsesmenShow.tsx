@@ -1,13 +1,9 @@
-import { CalendarDays, ClipboardList, Lock } from 'lucide-react';
 import AdminShell from '@/Layouts/AdminShell';
-import InlineNote from '@/Components/shared/InlineNote';
-import MonitoringHeader from '@/Components/shared/MonitoringHeader';
-import MonitoringItem from '@/Components/shared/MonitoringItem';
 import MonitoringMeta from '@/Components/shared/MonitoringMeta';
 import { Badge } from '@/Components/ui/badge';
-import { Card } from '@/Components/ui/card';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import { formatDate, type SubScaleResult } from '@/lib/adminMonitoring';
+import { cn } from '@/lib/utils';
 
 type AsesmenShowProps = {
   attempt: {
@@ -19,7 +15,7 @@ type AsesmenShowProps = {
   };
 };
 
-const ROW_HEAD = 'h-auto px-3 py-3 text-sm font-semibold tracking-normal whitespace-normal text-text';
+const HEAD = 'h-8 px-4 text-xs font-bold tracking-normal text-text';
 
 /**
  * SCR-022, detail hasil Asesmen: hasil per subskala dan Rekomendasi AI. Tanpa jawaban per butir dan tanpa
@@ -28,78 +24,64 @@ const ROW_HEAD = 'h-auto px-3 py-3 text-sm font-semibold tracking-normal whitesp
 export default function AsesmenShow({ attempt }: AsesmenShowProps) {
   return (
     <AdminShell title={`Hasil ${attempt.pseudo_id}`} staggered>
-      <MonitoringHeader current="asesmen" back={{ href: '/admin/monitoring/asesmen', label: 'Kembali ke daftar' }} />
-
-      <div className="flex flex-col gap-6">
+      <div className="mx-auto w-full max-w-[44.5rem] space-y-6">
         <MonitoringMeta
+          backHref="/admin/monitoring/asesmen"
           title={
             <>
               Hasil <span className="font-mono">{attempt.pseudo_id}</span>
             </>
           }
-          note="Pembukaan ini sudah dicatat."
-          items={[
-            { icon: ClipboardList, label: 'Asesmen', value: attempt.assessment },
-            { icon: CalendarDays, label: 'Tanggal', value: formatDate(attempt.date) },
-          ]}
-        />
+        >
+          {attempt.assessment} · {formatDate(attempt.date)}
+        </MonitoringMeta>
 
-        <div data-load>
-          <InlineNote>Jawaban per butir dan jawaban PFA tidak ditampilkan untuk admin.</InlineNote>
-        </div>
+        <p data-load className="rounded-xl border border-border bg-surface-alt px-4 py-2 text-xs text-text-secondary">
+          Jawaban per butir dan jawaban PFA tidak ditampilkan untuk admin.
+        </p>
 
-        <section aria-labelledby="hasil-subskala" data-load className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="hasil-subskala" className="text-h3 leading-snug font-bold tracking-tight">
-              Hasil per subskala
-            </h2>
-            <Badge variant="outline">{attempt.sub_scales.length} subskala</Badge>
-          </div>
-
-          <Card className="gap-0 p-3">
-            <Table className="min-w-[32rem]">
+        <section data-load aria-labelledby="hasil-subskala">
+          <h2 id="hasil-subskala" className="mb-2 text-h3 leading-snug font-bold tracking-tight">
+            Hasil per subskala
+          </h2>
+          <div className="overflow-hidden rounded-xl border border-border">
+            <Table>
               <TableCaption className="sr-only">Hasil per subskala</TableCaption>
               <TableHeader>
-                <TableRow className="border-0 bg-soft-lavender/40 hover:bg-soft-lavender/40 [&>th:first-child]:rounded-l-xl [&>th:last-child]:rounded-r-xl">
-                  <TableHead>Subskala</TableHead>
-                  <TableHead>Skor</TableHead>
-                  <TableHead>Tingkat</TableHead>
-                  <TableHead>Interpretasi</TableHead>
+                <TableRow className="bg-surface-alt hover:bg-surface-alt">
+                  <TableHead className={HEAD}>Subskala</TableHead>
+                  <TableHead className={HEAD}>Skor</TableHead>
+                  <TableHead className={HEAD}>Tingkat</TableHead>
+                  <TableHead className={HEAD}>Interpretasi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {attempt.sub_scales.map((scale) => (
                   <TableRow key={scale.name}>
-                    <TableHead scope="row" className={ROW_HEAD}>
+                    <TableHead scope="row" className="h-auto px-4 py-3 text-sm font-medium whitespace-normal text-text">
                       {scale.name}
                     </TableHead>
-                    <TableCell className="font-semibold tabular-nums">{scale.score}</TableCell>
-                    <TableCell>
-                      <Badge variant="sky">{scale.severity}</Badge>
+                    <TableCell className="px-4 tabular-nums">{scale.score}</TableCell>
+                    <TableCell className="px-4">
+                      <Badge variant="outline" className={cn(['Sedang', 'Berat'].includes(scale.severity) && 'text-warning')}>
+                        {scale.severity}
+                      </Badge>
                     </TableCell>
-                    <TableCell className="min-w-48 text-text-secondary">{scale.interpretation}</TableCell>
+                    <TableCell className="px-4 whitespace-normal text-text-secondary">{scale.interpretation}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-          </Card>
+          </div>
         </section>
 
-        <section aria-labelledby="rekomendasi-ai" data-load className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="rekomendasi-ai" className="text-h3 leading-snug font-bold tracking-tight">
-              Rekomendasi AI
-            </h2>
-            <Badge variant="outline">
-              <Lock aria-hidden="true" />
-              Hanya baca
-            </Badge>
-          </div>
-          <ul>
-            <MonitoringItem title="Rekomendasi AI" kind="ai">
-              {attempt.recommendation ?? 'Belum ada Rekomendasi AI untuk hasil ini.'}
-            </MonitoringItem>
-          </ul>
+        <section data-load aria-labelledby="rekomendasi-ai">
+          <h2 id="rekomendasi-ai" className="mb-2 text-h3 leading-snug font-bold tracking-tight">
+            Rekomendasi AI
+          </h2>
+          <p className="border-y border-border bg-surface-alt/60 p-4 text-sm break-words whitespace-pre-wrap">
+            {attempt.recommendation ?? 'Belum ada Rekomendasi AI untuk hasil ini.'}
+          </p>
         </section>
       </div>
     </AdminShell>

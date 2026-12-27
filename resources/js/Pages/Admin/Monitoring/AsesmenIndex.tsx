@@ -1,16 +1,9 @@
-import { Link } from '@inertiajs/react';
-import { ArrowRight, CalendarDays, CircleCheck, CircleDashed, ClipboardList } from 'lucide-react';
 import AdminShell from '@/Layouts/AdminShell';
-import DataTable, { type DataTableColumn } from '@/Components/shared/DataTable';
-import DataTableCard from '@/Components/shared/DataTableCard';
+import MonitoringFilter from '@/Components/shared/MonitoringFilter';
 import MonitoringHeader from '@/Components/shared/MonitoringHeader';
-import MonitoringPseudoId from '@/Components/shared/MonitoringPseudoId';
-import TableFilterTabs from '@/Components/shared/TableFilterTabs';
-import TableToolbar from '@/Components/shared/TableToolbar';
+import MonitoringList from '@/Components/shared/MonitoringList';
 import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
 import { formatDate, type AttemptFilter, type AttemptRow } from '@/lib/adminMonitoring';
-import { ROW_BUTTON } from '@/lib/adminTable';
 
 type AsesmenIndexProps = {
   filter: AttemptFilter;
@@ -24,43 +17,14 @@ const FILTERS: { key: AttemptFilter; label: string }[] = [
   { key: 'semua', label: 'Semua hasil' },
 ];
 
-const EMPTY: Record<AttemptFilter, string> = {
-  ai: 'Belum ada rekomendasi AI untuk ditinjau.',
-  semua: 'Belum ada hasil Asesmen.',
+const EMPTY: Record<AttemptFilter, { title: string; hint: string }> = {
+  ai: { title: 'Belum ada rekomendasi AI untuk ditinjau', hint: 'Hasil dengan rekomendasi AI akan muncul di sini.' },
+  semua: { title: 'Belum ada hasil asesmen', hint: 'Hasil asesmen akan muncul di sini saat tersedia.' },
 };
 
 function AiBadge({ row }: { row: AttemptRow }) {
-  return row.has_ai_recommendation ? (
-    <Badge variant="mint">
-      <CircleCheck aria-hidden="true" />
-      Ada
-    </Badge>
-  ) : (
-    <Badge variant="secondary">
-      <CircleDashed aria-hidden="true" />
-      Belum ada
-    </Badge>
-  );
+  return row.has_ai_recommendation ? <Badge variant="mint">Ada</Badge> : <Badge>Belum ada</Badge>;
 }
-
-function OpenButton({ row }: { row: AttemptRow }) {
-  return (
-    <Button asChild variant="outline" className={ROW_BUTTON}>
-      <Link href={`/admin/monitoring/asesmen/${row.id}`} aria-label={`Buka hasil ${row.pseudo_id}`}>
-        Buka
-        <ArrowRight aria-hidden="true" />
-      </Link>
-    </Button>
-  );
-}
-
-const COLUMNS: DataTableColumn<AttemptRow>[] = [
-  { id: 'pseudo', header: 'ID semu', rowHeader: true, cell: (row) => <MonitoringPseudoId value={row.pseudo_id} /> },
-  { id: 'date', header: 'Tanggal', className: 'whitespace-nowrap text-text-secondary', cell: (row) => formatDate(row.date) },
-  { id: 'assessment', header: 'Asesmen', className: 'font-medium', cell: (row) => row.assessment },
-  { id: 'ai', header: 'Rekomendasi AI', cell: (row) => <AiBadge row={row} /> },
-  { id: 'open', header: 'Aksi', hideHeader: true, align: 'right', cell: (row) => <OpenButton row={row} /> },
-];
 
 /** SCR-022, tab Asesmen: daftar hasil tanpa isi dan tanpa pemilik. Isi dibuka lewat halaman detail (tercatat). */
 export default function AsesmenIndex({ filter, rows, prev_page_url, next_page_url }: AsesmenIndexProps) {
@@ -68,43 +32,33 @@ export default function AsesmenIndex({ filter, rows, prev_page_url, next_page_ur
     <AdminShell title="Monitoring Asesmen" staggered>
       <MonitoringHeader current="asesmen" />
 
-      <DataTableCard
-        id="daftar-hasil"
-        title="Hasil untuk ditinjau"
-        countLabel={rows.length > 0 ? `${rows.length} di halaman ini` : undefined}
-        toolbar={
-          <TableToolbar>
-            <TableFilterTabs label="Saringan hasil Asesmen" basePath="/admin/monitoring/asesmen" options={FILTERS} current={filter} />
-          </TableToolbar>
-        }
-        isEmpty={rows.length === 0}
-        empty={{ icon: ClipboardList, message: EMPTY[filter] }}
-        pager={{ label: 'Halaman hasil Asesmen', prevUrl: prev_page_url, nextUrl: next_page_url }}
-      >
-        <DataTable
+      <section data-load aria-labelledby="daftar-judul">
+        <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <h2 id="daftar-judul" className="text-h3 leading-snug font-bold tracking-tight">
+            Hasil untuk ditinjau
+          </h2>
+          <MonitoringFilter label="Saringan hasil Asesmen" basePath="/admin/monitoring/asesmen" options={FILTERS} current={filter} />
+        </div>
+
+        <MonitoringList
           caption="Daftar hasil Asesmen untuk ditinjau"
-          columns={COLUMNS}
-          rows={rows}
-          getRowKey={(row) => row.id}
-          minWidthClass="min-w-[36rem]"
-          mobileCard={(row) => (
-            <>
-              <MonitoringPseudoId value={row.pseudo_id} />
-              <p className="font-medium">{row.assessment}</p>
-              <p className="inline-flex items-center gap-1.5 text-sm text-text-secondary">
-                <CalendarDays className="size-4" aria-hidden="true" />
-                {formatDate(row.date)}
-              </p>
-              <span className="flex flex-wrap gap-1.5">
-                <AiBadge row={row} />
-              </span>
-              <div>
-                <OpenButton row={row} />
-              </div>
-            </>
-          )}
+          headers={['ID semu', 'Tanggal', 'Asesmen', 'Rekomendasi AI']}
+          rows={rows.map((row) => ({
+            key: row.id,
+            href: `/admin/monitoring/asesmen/${row.id}`,
+            pseudoId: row.pseudo_id,
+            date: formatDate(row.date),
+            cells: [row.assessment, <AiBadge row={row} />],
+            badge: <AiBadge row={row} />,
+            summary: row.assessment,
+            meta: formatDate(row.date),
+          }))}
+          empty={EMPTY[filter]}
+          pagerLabel="Halaman hasil Asesmen"
+          prevUrl={prev_page_url}
+          nextUrl={next_page_url}
         />
-      </DataTableCard>
+      </section>
     </AdminShell>
   );
 }

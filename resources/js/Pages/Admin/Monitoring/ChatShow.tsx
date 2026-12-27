@@ -1,10 +1,8 @@
-import { CalendarDays, Lock, MessagesSquare, ShieldAlert, Sparkles, Tag, TriangleAlert } from 'lucide-react';
 import AdminShell from '@/Layouts/AdminShell';
-import MonitoringHeader from '@/Components/shared/MonitoringHeader';
-import MonitoringItem from '@/Components/shared/MonitoringItem';
 import MonitoringMeta from '@/Components/shared/MonitoringMeta';
 import { Badge } from '@/Components/ui/badge';
 import { formatDate, type MonitoringMessage } from '@/lib/adminMonitoring';
+import { cn } from '@/lib/utils';
 
 type ChatShowProps = {
   conversation: {
@@ -21,70 +19,53 @@ type ChatShowProps = {
 export default function ChatShow({ conversation, messages }: ChatShowProps) {
   return (
     <AdminShell title={`Percakapan ${conversation.pseudo_id}`} staggered>
-      <MonitoringHeader current="chat" back={{ href: '/admin/monitoring/chat', label: 'Kembali ke daftar' }} />
-
-      <div className="flex flex-col gap-6">
+      <div className="mx-auto w-full max-w-[44.5rem]">
         <MonitoringMeta
+          backHref="/admin/monitoring/chat"
           title={
             <>
               Percakapan <span className="font-mono">{conversation.pseudo_id}</span>
             </>
           }
-          note="Pembukaan ini sudah dicatat."
-          items={[
-            { icon: CalendarDays, label: 'Tanggal', value: formatDate(conversation.date) },
-            { icon: MessagesSquare, label: 'Giliran', value: conversation.total_turns },
-            { icon: Tag, label: 'Intent awal', value: conversation.initial_intent ?? '-' },
-            { icon: ShieldAlert, label: 'Krisis', value: conversation.has_crisis ? 'Ya' : 'Tidak' },
-          ]}
-        />
+        >
+          Tanggal {formatDate(conversation.date)} · Giliran {conversation.total_turns} · Intent awal {conversation.initial_intent ?? '-'} ·
+          Krisis <span className={cn(conversation.has_crisis && 'font-bold text-crisis-text')}>{conversation.has_crisis ? 'Ya' : 'Tidak'}</span>
+        </MonitoringMeta>
 
-        <section aria-labelledby="isi-percakapan" data-load className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="isi-percakapan" className="text-h3 leading-snug font-bold tracking-tight">
-              Isi Percakapan
-            </h2>
-            <Badge variant="outline">
-              <Lock aria-hidden="true" />
-              Hanya baca
-            </Badge>
-          </div>
+        <ol data-load aria-label="Isi Percakapan" className="mt-6 divide-y divide-border border-y border-border">
+          {messages.map((message) => {
+            const fromUser = message.role === 'user';
+            const crisisIntent = message.is_crisis || Boolean(message.intent?.startsWith('Krisis'));
 
-          <ol className="flex flex-col gap-3">
-            {messages.map((message) => (
-              <MonitoringItem
+            return (
+              <li
                 key={message.id}
-                title={message.role === 'user' ? 'Pengguna' : 'RelaxMate'}
-                kind={message.role === 'user' ? 'user' : 'assistant'}
-                crisis={message.is_crisis}
-                badges={
-                  <>
-                    {message.is_crisis ? (
-                      <Badge variant="crisis">
-                        <TriangleAlert aria-hidden="true" />
-                        Krisis
-                      </Badge>
-                    ) : null}
-                    {message.intent ? <Badge variant="outline">{message.intent}</Badge> : null}
+                className={cn(
+                  'space-y-1.5 p-4',
+                  fromUser && 'bg-surface-alt',
+                  fromUser && message.is_crisis && 'shadow-[inset_4px_0_0_var(--destructive)]',
+                )}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-xs font-bold">{fromUser ? 'Pengguna' : 'RelaxMate'}</h2>
+                  {message.is_crisis ? <Badge variant="crisis">{fromUser ? 'Pemicu krisis' : 'Krisis'}</Badge> : null}
+                </div>
+                <p className="text-sm break-words whitespace-pre-wrap">{message.content}</p>
+                {message.intent || message.confidence !== null || message.suggestion ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {message.intent ? <Badge variant={crisisIntent ? 'crisis' : 'secondary'}>{message.intent}</Badge> : null}
                     {message.confidence !== null ? (
                       <Badge variant={message.low_confidence ? 'peach' : 'secondary'}>
                         Keyakinan {message.confidence}%{message.low_confidence ? ' (rendah)' : ''}
                       </Badge>
                     ) : null}
-                    {message.suggestion ? (
-                      <Badge variant="mint">
-                        <Sparkles aria-hidden="true" />
-                        {message.suggestion}
-                      </Badge>
-                    ) : null}
-                  </>
-                }
-              >
-                {message.content}
-              </MonitoringItem>
-            ))}
-          </ol>
-        </section>
+                    {message.suggestion ? <Badge>{message.suggestion}</Badge> : null}
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </AdminShell>
   );
