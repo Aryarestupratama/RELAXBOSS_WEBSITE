@@ -1,38 +1,63 @@
-import { useEffect, type ReactNode, useLayoutEffect } from 'react';
+import { useEffect, useRef, type ReactNode, useLayoutEffect } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import {
-  Activity,
-  ArrowLeft,
-  BookOpen,
-  ClipboardCheck,
-  LayoutDashboard,
-  LogOut,
-  Megaphone,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
 import Logo from '@/Components/shared/Logo';
-import LogoutButton from '@/Components/shared/LogoutButton';
 import Toaster from '@/Components/shared/Toaster';
 import { Badge } from '@/Components/ui/badge';
-import { Card } from '@/Components/ui/card';
-import { Separator } from '@/Components/ui/separator';
 import { initMotion } from '@/lib/motion';
 
-type NavItem = {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-};
-
-const NAV_ITEMS: NavItem[] = [
-  { label: 'Ringkasan', href: '/admin', icon: LayoutDashboard },
-  { label: 'Asesmen', href: '/admin/asesmen', icon: ClipboardCheck },
-  { label: 'Artikel', href: '/admin/artikel', icon: BookOpen },
-  { label: 'Info', href: '/admin/pengumuman', icon: Megaphone },
-  { label: 'Pengguna', href: '/admin/pengguna', icon: Users },
-  { label: 'Monitoring', href: '/admin/monitoring', icon: Activity },
+const NAV_ITEMS = [
+  { label: 'Ringkasan', href: '/admin' },
+  { label: 'Asesmen', href: '/admin/asesmen' },
+  { label: 'Artikel', href: '/admin/artikel' },
+  { label: 'Info', href: '/admin/pengumuman' },
+  { label: 'Pengguna', href: '/admin/pengguna' },
+  { label: 'Monitoring', href: '/admin/monitoring' },
 ];
+
+const NAV_LINK =
+  'inline-flex min-h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap text-text-secondary transition-colors hover:text-nav-hover aria-[current=page]:bg-soft-lavender aria-[current=page]:px-4 aria-[current=page]:font-bold aria-[current=page]:text-text';
+
+const MENU_LINK = 'flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm text-text hover:bg-surface-alt';
+
+/** Menu akun di balik inisial. Tertutup lewat Esc atau ketukan di luar. */
+function AdminMenu({ initial }: { initial: string }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const close = (event: Event) => {
+      const menu = ref.current;
+      if (!menu?.open) return;
+      if (event instanceof KeyboardEvent) {
+        if (event.key === 'Escape') {
+          menu.open = false;
+          menu.querySelector('summary')?.focus();
+        }
+      } else if (!menu.contains(event.target as Node)) {
+        menu.open = false;
+      }
+    };
+    document.addEventListener('keydown', close);
+    document.addEventListener('click', close);
+    return () => {
+      document.removeEventListener('keydown', close);
+      document.removeEventListener('click', close);
+    };
+  }, []);
+
+  return (
+    <details ref={ref} className="relative">
+      <summary aria-label="Menu akun" className="grid size-11 cursor-pointer list-none place-items-center [&::-webkit-details-marker]:hidden">
+        <span className="grid size-8 place-items-center rounded-full bg-soft-lavender text-sm font-bold text-text">{initial}</span>
+      </summary>
+      <div className="absolute top-12 right-0 z-50 w-44 rounded-xl border border-border bg-card p-2 shadow-popover">
+        <Link href="/app/akun" className={MENU_LINK}>Akun</Link>
+        <button type="button" onClick={() => router.post('/keluar')} className={`${MENU_LINK} text-text-secondary`}>
+          Keluar
+        </button>
+      </div>
+    </details>
+  );
+}
 
 type AdminShellProps = {
   title: string;
@@ -46,34 +71,39 @@ function isActive(currentUrl: string, href: string): boolean {
   return href === '/admin' ? path === href : path === href || path.startsWith(`${href}/`);
 }
 
-/* Satu kurva gerak dengan AppShell dan motion.ts. */
-const EASE = 'ease-[cubic-bezier(0.2,0.7,0.2,1)]';
-
-/* Item rail: pola yang sama dengan AppShell (hover pil --primary, aktif --soft-lavender dengan teks --text). */
-const railItem =
-  `group relative isolate flex h-14 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-medium text-primary transition-all duration-300 ${EASE} ` +
-  'before:absolute before:inset-0 before:-z-10 before:scale-75 before:rounded-xl before:bg-primary before:opacity-0 before:transition-all before:duration-300 before:ease-[cubic-bezier(0.2,0.7,0.2,1)] ' +
-  'hover:text-on-primary hover:before:scale-100 hover:before:opacity-100 ' +
-  'aria-[current=page]:bg-soft-lavender aria-[current=page]:text-text aria-[current=page]:shadow-lift aria-[current=page]:before:opacity-0';
-
-const iconMotion = `size-5 transition-transform duration-300 ${EASE} group-hover:-translate-y-0.5 group-hover:scale-110 group-aria-[current=page]:scale-110`;
-
 /**
  * Kerangka area admin (SCR-019 dst.). Bukan pengganti pemeriksaan server: middleware `admin` menjaga route.
- * Layar >= 768px: rail ikon di kiri dalam `Card` (pola sama dengan `AppShell`). HP: bar atas dan bar tab di bawah.
+ * Bar atas di semua layar; menu di tengah (>= 1024px) atau baris gulir di bawahnya (layar lebih sempit).
  */
 export default function AdminShell({ title, staggered = false, children }: AdminShellProps) {
-  const { url } = usePage();
+  const { url, props } = usePage();
+  const initial = (props as { auth?: { initial: string } | null }).auth?.initial ?? '';
+  const tabs = useRef<HTMLUListElement>(null);
 
   useLayoutEffect(() => {
     initMotion();
   }, [url]);
 
+  // Di layar sempit, tab aktif digeser ke tengah agar tidak tersembunyi di luar layar.
+  useEffect(() => {
+    const list = tabs.current;
+    const active = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (list && active) list.scrollLeft = active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
+  }, [url]);
+
+  const links = NAV_ITEMS.map(({ label, href }) => (
+    <li key={href}>
+      <Link href={href} aria-current={isActive(url, href) ? 'page' : undefined} className={NAV_LINK}>
+        {label}
+      </Link>
+    </li>
+  ));
+
   return (
     <>
       <Head title={`${title} | Admin RelaxBoss`} />
       <Toaster />
-      <div className="min-h-screen bg-background pb-16 md:pb-0 md:pl-28">
+      <div className="min-h-screen bg-background">
         <a
           href="#konten"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:shadow-popover"
@@ -81,105 +111,33 @@ export default function AdminShell({ title, staggered = false, children }: Admin
           Lewati ke konten
         </a>
 
-        {/* Rail (>= 768px) */}
-        <aside className="fixed inset-y-3 left-3 z-40 hidden w-24 md:block">
-          <Card className="h-full justify-between rounded-2xl border-[1.5px] border-primary py-5">
-            <div className="flex w-full flex-col items-center gap-5 px-2.5">
-              <div className="flex flex-col items-center gap-1.5">
-                <a href="/" aria-label="RelaxBoss, ke Beranda" data-press className="inline-flex min-h-11 items-center">
-                  <img src="/images/logo-relaxboss.png" width={36} height={36} alt="" className="size-9 rounded-lg" />
-                </a>
-                <Badge variant="lavender">Admin</Badge>
-              </div>
-              <Separator className="w-10" />
-              <nav aria-label="Navigasi admin" className="flex w-full flex-col gap-2">
-                {NAV_ITEMS.map(({ label, href, icon: Icon }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    data-press
-                    aria-current={isActive(url, href) ? 'page' : undefined}
-                    className={railItem}
-                  >
-                    <Icon className={iconMotion} aria-hidden="true" />
-                    {label}
-                  </Link>
-                ))}
-              </nav>
+        <header className="relative z-40 border-b border-border bg-card lg:sticky lg:top-0">
+          <div className="flex h-16 items-center justify-between gap-2 px-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-6">
+            <div className="flex min-w-0 items-center gap-2 justify-self-start">
+              <span className="contents max-[389px]:[&_img+span]:sr-only">
+                <Logo />
+              </span>
+              <Badge>Admin</Badge>
             </div>
-            <div className="flex w-full flex-col items-center gap-2 px-2.5">
-              <Separator className="mb-1 w-10" />
-              {/* Dashboard pengguna adalah halaman Inertia lain; tautan biasa sudah cukup */}
-              <Link href="/dashboard" data-press className={railItem}>
-                <ArrowLeft className={iconMotion} aria-hidden="true" />
-                Aplikasi
+            <nav aria-label="Navigasi admin" className="hidden lg:block">
+              <ul className="flex items-center gap-1">{links}</ul>
+            </nav>
+            <div className="flex items-center gap-1 justify-self-end md:gap-3">
+              <Link href="/dashboard" className="inline-flex min-h-11 items-center text-xs font-medium whitespace-nowrap text-primary hover:text-nav-hover md:text-sm">
+                Kembali ke aplikasi
               </Link>
-              <button type="button" data-press onClick={() => router.post('/keluar')} className={railItem}>
-                <LogOut className={iconMotion} aria-hidden="true" />
-                Keluar
-              </button>
-            </div>
-          </Card>
-        </aside>
-
-        {/* Bar atas (HP) */}
-        <header className="border-b border-border bg-card md:hidden">
-          <div className="flex items-center justify-between gap-2 px-3 py-1.5 min-[26rem]:gap-3 min-[26rem]:px-4">
-            <div className="flex min-w-0 items-center gap-2">
-              <Logo compact />
-              <Badge variant="lavender">Admin</Badge>
-            </div>
-            <div className="flex items-center gap-1">
-              <Link
-                href="/dashboard"
-                className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-primary"
-              >
-                Aplikasi
-              </Link>
-              <LogoutButton className="px-2" />
+              <AdminMenu initial={initial} />
             </div>
           </div>
         </header>
 
-        <main id="konten" className="mx-auto w-full max-w-7xl px-4 py-5 md:px-6 md:py-7">
-          <div data-load={staggered ? undefined : ''}>
-            <p className="mb-3 hidden text-sm font-medium text-text-secondary md:block">RelaxBoss / Admin</p>
-            {children}
-          </div>
-        </main>
-
-        {/* Bar tab (HP) */}
-        <nav
-          aria-label="Navigasi admin bawah"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/90 backdrop-blur md:hidden"
-        >
-          <ul className="grid grid-cols-6">
-            {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
-              const active = isActive(url, href);
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    data-press
-                    aria-current={active ? 'page' : undefined}
-                    className={`group flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium tracking-tight transition-colors min-[360px]:text-xs duration-300 ${EASE} ${
-                      active ? 'text-primary' : 'text-text-secondary hover:text-nav-hover'
-                    }`}
-                  >
-                    <span
-                      className={`flex h-6 w-11 items-center justify-center rounded-full transition-all duration-300 ${EASE} ${
-                        active ? 'bg-brand-soft/30' : 'group-hover:bg-nav-hover/[0.07]'
-                      }`}
-                    >
-                      <Icon className="size-[1.125rem]" aria-hidden="true" />
-                    </span>
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+        <nav aria-label="Navigasi admin" className="border-b border-border bg-card lg:hidden">
+          <ul ref={tabs} className="relative flex gap-1 overflow-x-auto px-4 py-1.5">{links}</ul>
         </nav>
+
+        <main id="konten" className="mx-auto w-full max-w-[75rem] px-4 py-6 md:px-6 md:py-8">
+          <div data-load={staggered ? undefined : ''}>{children}</div>
+        </main>
       </div>
     </>
   );

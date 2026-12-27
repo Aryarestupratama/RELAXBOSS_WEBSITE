@@ -59,7 +59,7 @@ type SectionLink = { id: string; label: string; icon: LucideIcon };
 /** Daftar loncat ke bagian (>= 1024px, menempel di kiri). Tautan `#id` biasa, tanpa JS. */
 export function FormSectionNav({ links }: { links: SectionLink[] }) {
   return (
-    <nav aria-label="Bagian formulir" className="hidden lg:sticky lg:top-6 lg:block">
+    <nav aria-label="Bagian formulir" className="hidden lg:sticky lg:top-22 lg:block">
       <Card className="gap-1 p-2">
         <p className="px-3 pt-2 pb-1 text-xs font-semibold tracking-wide text-text-secondary">Di halaman ini</p>
         <ul>
@@ -88,10 +88,10 @@ type FormSaveBarProps = {
   submitLabel: string;
 };
 
-/** Bar simpan yang menempel di bawah; di HP naik di atas bar tab AdminShell. Harus di dalam `<form>`. */
+/** Bar simpan yang menempel di bawah; Harus di dalam `<form>`. */
 export function FormSaveBar({ statusText, hasErrors, processing, cancelHref, submitLabel }: FormSaveBarProps) {
   return (
-    <div className="sticky bottom-20 z-30 md:bottom-4">
+    <div className="sticky bottom-4 z-30">
       <Card className="flex-row flex-wrap items-center justify-between gap-3 rounded-2xl bg-card/90 px-4 py-3 shadow-popover backdrop-blur">
         <p aria-live="polite" className={cn('text-sm font-medium', hasErrors ? 'text-destructive' : 'text-text-secondary')}>
           {statusText}

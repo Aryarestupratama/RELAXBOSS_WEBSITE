@@ -1,21 +1,9 @@
-import type { ReactNode } from 'react';
-import {
-  CalendarDays,
-  ClipboardCheck,
-  ClipboardList,
-  LifeBuoy,
-  MessageCircle,
-  Smile,
-  UserCheck,
-  Users,
-} from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { ClipboardList, Info, Users } from 'lucide-react';
 import AdminShell from '@/Layouts/AdminShell';
-import InlineNote from '@/Components/shared/InlineNote';
-import PageHeader from '@/Components/shared/PageHeader';
-import StatCard from '@/Components/shared/StatCard';
 import { Badge } from '@/Components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
+import { cn } from '@/lib/utils';
 
 type AiRow = {
   feature: string;
@@ -54,69 +42,127 @@ type DashboardProps = {
 
 const numberFormat = new Intl.NumberFormat('id-ID');
 
-/** Judul kolom angka: rata kanan. */
-const NUM_HEAD = 'text-right';
 /** Sel judul baris: `th scope="row"` dengan tampilan sel biasa. */
-const ROW_HEAD = 'h-auto px-3 py-3 text-sm font-normal tracking-normal whitespace-normal text-text';
+const ROW_HEAD = 'h-auto px-4 py-2.5 text-sm font-normal tracking-normal whitespace-normal text-text';
+const COL_HEAD = 'h-9 px-4 tracking-normal text-primary';
+const NUM = 'px-4 py-2.5 text-right tabular-nums';
+const PANEL = 'overflow-hidden rounded-xl border border-border bg-card';
 
-function Section({
-  id,
-  title,
-  note,
-  children,
-}: {
-  id: string;
-  title: string;
-  note?: string;
-  children: ReactNode;
-}) {
+function Heading({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} data-load className="flex flex-col gap-3">
-      <div>
-        <h2 id={id} className="text-h3 leading-snug font-bold tracking-tight">
-          {title}
-        </h2>
-        {note ? <p className="mt-0.5 text-sm text-text-secondary">{note}</p> : null}
-      </div>
+    <h2 id={id} className="text-h3 leading-snug font-bold tracking-tight text-primary">
       {children}
-    </section>
+    </h2>
   );
 }
 
-function AiTable({ caption, rows }: { caption: string; rows: AiRow[] }) {
+/** Persen dari teks server ("5%", "≥ 40%") untuk lebar batang dan garis target. */
+function toPercent(text: string): number {
+  return Math.min(100, Math.max(0, Number.parseFloat(text.replace(/[^\d.,]/g, '').replace(',', '.')) || 0));
+}
+
+function KpiCard({ item, minGroup }: { item: Kpi; minGroup: number }) {
+  const [open, setOpen] = useState(false);
+  const panel = `kpi-${item.code}`;
+
   return (
-    <Card className="gap-3 p-5">
-      <CardHeader>
-        <CardTitle className="text-base font-bold">{caption}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <Table className="min-w-[28rem]">
-          <TableCaption className="sr-only">{caption}</TableCaption>
-          <TableHeader>
+    <li className={cn(PANEL, 'p-4')}>
+      <div className="flex items-center gap-2">
+        <Badge variant="lavender">{item.code}</Badge>
+        <h3 className="flex-1 text-sm font-bold text-primary">{item.title}</h3>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panel}
+          aria-label={`Penjelasan ${item.title}`}
+          onClick={() => setOpen(!open)}
+          className="-m-2 grid size-10 place-items-center rounded-full text-text-secondary hover:bg-surface-alt hover:text-primary"
+        >
+          <Info className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+      {item.value === null ? (
+        <p className="mt-3 text-lg leading-8 font-bold text-text-secondary">Belum cukup data</p>
+      ) : (
+        <p className="mt-3 text-h2 leading-8 font-bold text-primary tabular-nums">{item.value}</p>
+      )}
+      <div className="relative mt-2 h-2 rounded-full bg-surface-alt" aria-hidden="true">
+        {item.value === null ? null : (
+          <>
+            <div className="h-full rounded-full bg-primary" style={{ width: `${toPercent(item.value)}%` }} />
+            <span className="absolute inset-y-0 w-0.5 bg-text-muted" style={{ left: `${toPercent(item.target)}%` }} />
+          </>
+        )}
+      </div>
+      <p className="mt-2 flex justify-between gap-3 text-xs text-text-secondary">
+        <span>Target {item.target}</span>
+        <span>Kohort {item.cohort}</span>
+      </p>
+      <p id={panel} hidden={!open} className="mt-2 rounded-lg border border-border bg-surface-alt p-2.5 text-xs leading-relaxed text-text-secondary">
+        {item.description}
+        {item.value === null ? ` Persentase tampil bila kohort minimal ${minGroup} orang.` : ''}
+      </p>
+    </li>
+  );
+}
+
+const PERIODS = [
+  { key: 'today', label: 'Hari ini' },
+  { key: 'last_30_days', label: '30 hari terakhir' },
+] as const;
+
+function AiUsage({ ai }: { ai: Stats['ai'] }) {
+  const [period, setPeriod] = useState<keyof Stats['ai']>('today');
+  const label = PERIODS.find((item) => item.key === period)?.label ?? '';
+
+  return (
+    <section aria-labelledby="ai" data-load className="flex flex-col gap-4">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Heading id="ai">Pemakaian AI</Heading>
+        <div role="group" aria-label="Rentang waktu" className="flex gap-1 rounded-full border border-border bg-surface-alt p-1">
+          {PERIODS.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              aria-pressed={period === item.key}
+              onClick={() => setPeriod(item.key)}
+              className="min-h-9 rounded-full px-4 text-sm font-medium text-text-secondary transition-colors hover:text-primary aria-pressed:bg-card aria-pressed:font-bold aria-pressed:text-primary aria-pressed:shadow-card"
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className={PANEL}>
+        <Table className="min-w-[32rem]">
+          <TableCaption className="sr-only">Pemakaian AI, {label}</TableCaption>
+          <TableHeader className="bg-surface-alt">
             <TableRow className="hover:bg-transparent">
-              <TableHead>Fitur</TableHead>
-              <TableHead className={NUM_HEAD}>Request</TableHead>
-              <TableHead className={NUM_HEAD}>Dibatasi (429)</TableHead>
-              <TableHead className={NUM_HEAD}>Galat</TableHead>
-              <TableHead className={NUM_HEAD}>Token</TableHead>
+              <TableHead className={COL_HEAD}>Fitur</TableHead>
+              {['Request', 'Dibatasi (429)', 'Galat', 'Token'].map((title) => (
+                <TableHead key={title} className={cn(COL_HEAD, 'text-right')}>
+                  {title}
+                </TableHead>
+              ))}
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.map((row) => (
+            {ai[period].map((row) => (
               <TableRow key={row.feature}>
                 <TableHead scope="row" className={ROW_HEAD}>
                   {row.feature}
                 </TableHead>
-                <TableCell className="text-right tabular-nums">{numberFormat.format(row.requests)}</TableCell>
-                <TableCell className="text-right tabular-nums">{numberFormat.format(row.rate_limited)}</TableCell>
-                <TableCell className="text-right tabular-nums">{numberFormat.format(row.errors)}</TableCell>
-                <TableCell className="text-right font-semibold tabular-nums">{numberFormat.format(row.tokens)}</TableCell>
+                <TableCell className={cn(NUM, 'font-bold text-primary')}>{numberFormat.format(row.requests)}</TableCell>
+                <TableCell className={cn(NUM, 'text-text-secondary')}>{numberFormat.format(row.rate_limited)}</TableCell>
+                <TableCell className={cn(NUM, 'text-text-secondary')}>{numberFormat.format(row.errors)}</TableCell>
+                <TableCell className={cn(NUM, 'font-bold text-primary')}>{numberFormat.format(row.tokens)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
-      </CardContent>
-    </Card>
+      </div>
+      <p className="-mt-2 text-xs text-text-secondary">Hari dihitung dalam UTC. Token adalah jumlah token prompt dan jawaban.</p>
+    </section>
   );
 }
 
@@ -124,131 +170,106 @@ function AiTable({ caption, rows }: { caption: string; rows: AiRow[] }) {
 export default function Dashboard({ stats, min_group_size }: DashboardProps) {
   const { users, usage, crisis, kpi, ai } = stats;
 
+  const totals = [
+    { label: 'Akun terdaftar', value: users.registered },
+    { label: 'Akun terverifikasi', value: users.verified },
+    { label: 'Asesmen selesai', value: usage.assessments_total },
+    { label: 'Mood Entry dibuat', value: usage.mood_entries },
+    { label: 'Percakapan dimulai', value: usage.conversations },
+  ];
+  const crisisTotals = [
+    { label: 'Total', value: crisis.total },
+    { label: '30 hari terakhir', value: crisis.last_30_days },
+    { label: 'Dari chat', value: crisis.rule },
+    { label: 'Dari jawaban PFA', value: crisis.pfa_rule },
+  ];
+
   return (
     <AdminShell title="Ringkasan" staggered>
-      <PageHeader title="Ringkasan" description="Angka agregat tanpa identitas." />
+      <header data-load>
+        <h1 className="text-h1 leading-tight font-bold tracking-tight text-primary">Ringkasan</h1>
+        <p className="mt-1 text-sm text-text-secondary">Angka agregat tanpa identitas.</p>
+        <p role="note" className="mt-2 w-fit rounded-lg border border-border bg-surface-alt px-4 py-2 text-xs text-text-secondary">
+          Angka di bawah {min_group_size} tampil sebagai &quot;&lt;{min_group_size}&quot; demi privasi, dan akun admin tidak dihitung.
+        </p>
+      </header>
 
-      <div className="flex flex-col gap-7">
-        <div data-load>
-          <InlineNote>Angka di bawah {min_group_size} tampil sebagai &quot;&lt;{min_group_size}&quot; demi privasi, dan akun admin tidak dihitung.</InlineNote>
-        </div>
-
+      <div className="mt-8 flex flex-col gap-8">
         {users.empty ? (
-          <Card tone="lavender" data-load className="items-center gap-3 px-6 py-8 text-center">
-            <span className="grid size-12 place-items-center rounded-full bg-soft-lavender text-primary" aria-hidden="true">
-              <Users className="size-6" />
-            </span>
-            <p className="max-w-sm text-sm text-text">
-              Belum ada pengguna. Angka akan muncul setelah ada yang mendaftar.
-            </p>
-          </Card>
+          <div data-load className={cn(PANEL, 'flex flex-col items-center gap-3 px-6 py-8 text-center')}>
+            <Users className="size-6 text-primary" aria-hidden="true" />
+            <p className="max-w-sm text-sm text-text">Belum ada pengguna. Angka akan muncul setelah ada yang mendaftar.</p>
+          </div>
         ) : null}
 
-        <Section id="pengguna" title="Pengguna">
-          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <StatCard label="Akun terdaftar" value={users.registered} icon={Users} tone="lavender" />
-            <StatCard label="Akun terverifikasi" value={users.verified} icon={UserCheck} tone="sky" />
-          </dl>
-        </Section>
+        <dl data-load className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-5">
+          {totals.map((item) => (
+            <div key={item.label} className="bg-card p-4 last:col-span-2 lg:last:col-span-1">
+              <dt className="text-sm text-text-secondary">{item.label}</dt>
+              <dd className="mt-1 text-h2 leading-tight font-bold text-primary tabular-nums">{item.value}</dd>
+            </div>
+          ))}
+        </dl>
 
-        <Section id="pemakaian" title="Pemakaian fitur">
-          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-1">
-              <StatCard label="Asesmen selesai" value={usage.assessments_total} icon={ClipboardCheck} tone="peach" />
-              <StatCard label="Mood Entry dibuat" value={usage.mood_entries} icon={Smile} tone="mint" />
-              <StatCard label="Percakapan dimulai" value={usage.conversations} icon={MessageCircle} tone="lavender" />
-            </dl>
-
-            <Card className="gap-3 p-5 lg:col-span-7">
-              <CardHeader>
-                <CardTitle className="text-base font-bold">Asesmen selesai per jenis</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {usage.assessments_by_type.length === 0 ? (
-                  <div className="flex flex-col items-center gap-2 rounded-2xl border border-border/60 bg-card px-6 py-8 text-center">
-                    <ClipboardList className="size-8 text-text-muted" aria-hidden="true" />
-                    <p className="text-sm text-text-secondary">Belum ada Asesmen yang selesai.</p>
-                  </div>
-                ) : (
-                  <Table className="min-w-[18rem]">
-                    <TableCaption className="sr-only">Asesmen selesai per jenis</TableCaption>
-                    <TableHeader>
-                      <TableRow className="hover:bg-transparent">
-                        <TableHead>Asesmen</TableHead>
-                        <TableHead className={NUM_HEAD}>Selesai</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {usage.assessments_by_type.map((row) => (
-                        <TableRow key={row.name}>
-                          <TableHead scope="row" className={ROW_HEAD}>
-                            {row.name}
-                          </TableHead>
-                          <TableCell className="text-right font-semibold tabular-nums">{row.total}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-        </Section>
-
-        <Section id="kpi" title="Indikator keberhasilan">
-          <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <section aria-labelledby="kpi" data-load className="flex flex-col gap-4">
+          <Heading id="kpi">Indikator keberhasilan</Heading>
+          <ul className="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
             {kpi.map((item) => (
-              <li key={item.code} className="flex">
-                <Card className="w-full gap-4 p-5">
-                  <CardHeader className="gap-2">
-                    <Badge variant="outline" className="w-fit">
-                      {item.code}
-                    </Badge>
-                    <CardTitle className="text-base font-bold">{item.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="flex flex-col gap-2">
-                    {item.value === null ? (
-                      <p className="text-base font-semibold text-text-muted">Belum cukup data</p>
-                    ) : (
-                      <p className="text-h2 leading-none font-bold tracking-tight tabular-nums">{item.value}</p>
-                    )}
-                    {item.value === null ? (
-                      <CardDescription>Persentase tampil bila kohort minimal {min_group_size} orang.</CardDescription>
-                    ) : (
-                      <div className="flex flex-wrap gap-1.5">
-                        <Badge variant="mint">Target {item.target}</Badge>
-                        <Badge variant="secondary">Kohort: {item.cohort} orang</Badge>
-                      </div>
-                    )}
-                  </CardContent>
-                  <p className="mt-auto rounded-2xl border border-border/60 bg-card p-3 text-sm leading-relaxed text-text-secondary">
-                    {item.description}
-                  </p>
-                </Card>
-              </li>
+              <KpiCard key={item.code} item={item} minGroup={min_group_size} />
             ))}
           </ul>
-        </Section>
+        </section>
 
-        <Section id="krisis" title="Crisis Response terpicu" note="Hanya hitungan, tanpa isi pesan dan tanpa identitas.">
-          <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            <StatCard tone="crisis" label="Total" value={crisis.total} icon={LifeBuoy} />
-            <StatCard tone="crisis" label="30 hari terakhir" value={crisis.last_30_days} icon={CalendarDays} />
-            <StatCard tone="crisis" label="Dari chat" value={crisis.rule} icon={MessageCircle} />
-            <StatCard tone="crisis" label="Dari jawaban PFA" value={crisis.pfa_rule} icon={ClipboardList} />
-          </dl>
-        </Section>
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-4">
+          <section aria-labelledby="jenis" data-load className="flex min-w-0 flex-col gap-4">
+            <Heading id="jenis">Asesmen selesai per jenis</Heading>
+            {usage.assessments_by_type.length === 0 ? (
+              <div className={cn(PANEL, 'flex flex-col items-center gap-2 px-6 py-8 text-center')}>
+                <ClipboardList className="size-8 text-text-muted" aria-hidden="true" />
+                <p className="text-sm text-text-secondary">Belum ada Asesmen yang selesai.</p>
+              </div>
+            ) : (
+              <div className={PANEL}>
+                <Table>
+                  <TableCaption className="sr-only">Asesmen selesai per jenis</TableCaption>
+                  <TableHeader className="bg-surface-alt">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className={COL_HEAD}>Jenis asesmen</TableHead>
+                      <TableHead className={cn(COL_HEAD, 'text-right')}>Selesai</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {usage.assessments_by_type.map((row) => (
+                      <TableRow key={row.name}>
+                        <TableHead scope="row" className={ROW_HEAD}>
+                          {row.name}
+                        </TableHead>
+                        <TableCell className={cn(NUM, 'font-bold text-primary')}>{row.total}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </section>
 
-        <Section
-          id="ai"
-          title="Pemakaian AI"
-          note="Hari dihitung dalam UTC. Token adalah jumlah token prompt dan jawaban."
-        >
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <AiTable caption="Hari ini" rows={ai.today} />
-            <AiTable caption="30 hari terakhir" rows={ai.last_30_days} />
-          </div>
-        </Section>
+          <section aria-labelledby="krisis" data-load className="flex min-w-0 flex-col gap-4">
+            <Heading id="krisis">Crisis Response terpicu</Heading>
+            <div>
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-l-2 border-border border-l-destructive bg-border sm:grid-cols-4">
+                {crisisTotals.map((item) => (
+                  <div key={item.label} className="bg-card p-4">
+                    <dt className="text-xs text-text-secondary">{item.label}</dt>
+                    <dd className="mt-1 text-h2 leading-tight font-bold text-primary tabular-nums">{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-2 text-xs text-text-secondary">Hanya hitungan, tanpa isi pesan dan tanpa identitas.</p>
+            </div>
+          </section>
+        </div>
+
+        <AiUsage ai={ai} />
       </div>
     </AdminShell>
   );
