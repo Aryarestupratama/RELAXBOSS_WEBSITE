@@ -3,9 +3,9 @@
  * Hanya token dari app.css (RULE-050): tanpa heksadesimal.
  */
 
-/** Input ringkas 40px; fokus memberi lingkar lavender lembut di samping cincin fokus global. */
+/** Input 52px; fokus memberi lingkar lavender lembut di samping cincin fokus global. */
 export const AUTH_INPUT =
-  'min-h-10 px-3 py-1.5 text-sm transition-[border-color,box-shadow] duration-200 hover:border-primary focus-visible:border-primary focus-visible:shadow-[0_0_0_4px_var(--soft-lavender)]';
+  'min-h-13 rounded-xl px-4 py-2 text-base transition-[border-color,box-shadow] duration-200 hover:border-primary focus-visible:border-primary focus-visible:shadow-[0_0_0_4px_var(--soft-lavender)]';
 
 /** Tautan teks: garis bawah lembut yang menebal dan berubah ke --nav-hover saat hover. */
 export const AUTH_LINK =

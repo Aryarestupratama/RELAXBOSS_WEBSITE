@@ -27,8 +27,8 @@ export default function FormField({ id, label, error, hint, required = false, co
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
 
   return (
-    <Field className={compact ? 'gap-1' : 'gap-1.5'}>
-      <FieldLabel htmlFor={id} className={compact ? 'text-[0.8125rem]' : undefined}>
+    <Field className={compact ? 'gap-1.5' : 'gap-1.5'}>
+      <FieldLabel htmlFor={id} className={compact ? 'text-sm' : undefined}>
         {label}
         {required ? <RequiredMark /> : null}
       </FieldLabel>

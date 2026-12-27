@@ -1,91 +1,83 @@
 import type { ReactNode } from 'react';
-import { Head } from '@inertiajs/react';
-import AuthShowcase from '@/Components/shared/AuthShowcase';
-import AuthTabs from '@/Components/shared/AuthTabs';
+import { Head, Link } from '@inertiajs/react';
 import Logo from '@/Components/shared/Logo';
 import Toaster from '@/Components/shared/Toaster';
-import { Card } from '@/Components/ui/card';
+import { AUTH_LINK } from '@/lib/authStyles';
 import { useEnter, useFloat } from '@/lib/useMotion';
 
-type Illustration = 'masuk' | 'daftar' | 'bantuan';
+type Variant = 'masuk' | 'daftar' | 'bantuan';
 
 type GuestLayoutProps = {
   title: string;
-  /** Ilustrasi panel kiri (hanya tampil di layar lebar). Halaman selain Masuk dan Daftar memakai 'bantuan'. */
-  illustration?: Illustration;
-  /** Tab Masuk / Daftar di atas formulir. Kosong untuk Lupa Sandi, Reset Sandi, dan Verifikasi Email. */
-  tab?: 'masuk' | 'daftar';
-  /** Kolom formulir lebih lebar di layar lebar, untuk formulir panjang (Daftar). */
-  wide?: boolean;
+  /** Isi panel dan tautan pindah halaman. Lupa Sandi, Reset Sandi, dan Verifikasi Email memakai 'bantuan'. */
+  variant?: Variant;
   children: ReactNode;
 };
 
-const ILLUSTRATIONS: Record<Illustration, { src: string; width: number; height: number; className: string }> = {
-  masuk: { src: '/images/mood/blob-senang.webp', width: 512, height: 428, className: 'w-50' },
-  daftar: { src: '/images/mood/blob-tenang.webp', width: 512, height: 426, className: 'w-50' },
-  bantuan: { src: '/images/auth/auth-masuk.webp', width: 800, height: 800, className: 'w-full max-w-[17rem]' },
-};
+const PANELS = {
+  masuk: {
+    heading: 'Senang kamu balik lagi.',
+    text: 'Nggak apa-apa kalau sudah lama nggak mampir.',
+    art: { src: '/images/mood/blob-senang.webp', width: 512, height: 428 },
+    other: { question: 'Belum punya akun?', label: 'Daftar', href: '/daftar' },
+  },
+  daftar: {
+    heading: 'Mulai pelan-pelan aja.',
+    text: 'Satu akun untuk menyimpan perasaan, cerita, dan hasil asesmenmu.',
+    art: { src: '/images/mood/blob-tenang.webp', width: 512, height: 426 },
+    other: { question: 'Sudah punya akun?', label: 'Masuk', href: '/masuk' },
+  },
+  bantuan: {
+    heading: 'Pelan-pelan juga tidak apa-apa.',
+    text: 'Ikuti langkahnya untuk kembali ke akunmu.',
+    art: { src: '/images/auth/auth-masuk.webp', width: 800, height: 800 },
+    other: null,
+  },
+} as const;
 
 /**
- * Kerangka halaman tamu (Masuk, Daftar, Lupa Sandi, Reset Sandi, Verifikasi Email).
- * Satu kartu putih melayang di atas `--surface-alt`: panel ilustrasi lavender di kiri (>= 1024px)
- * dan formulir di kanan. HP: panel disembunyikan, logo di atas kartu.
- * Gerak: isi formulir masuk bergantian (`data-m-enter`), maskot melayang pelan; keduanya mati
- * bila pengguna meminta pengurangan gerak.
+ * Kerangka halaman tamu. Layar lebar (>= 1024px): panel lavender di kiri, formulir di kanan.
+ * HP: panel jadi kepala ringkas di atas formulir. Maskot melayang pelan dan isi formulir masuk
+ * bergantian (`data-m-enter`); keduanya mati bila pengguna meminta pengurangan gerak.
  */
-export default function GuestLayout({ title, illustration = 'bantuan', tab, wide = false, children }: GuestLayoutProps) {
-  const enter = useEnter<HTMLDivElement>();
+export default function GuestLayout({ title, variant = 'bantuan', children }: GuestLayoutProps) {
+  const enter = useEnter<HTMLElement>();
   const float = useFloat<HTMLDivElement>();
-  const art = ILLUSTRATIONS[illustration];
+  const { heading, text, art, other } = PANELS[variant];
 
   return (
     <>
       <Head title={`${title} | RelaxBoss`} />
       <Toaster />
-      <div className="flex min-h-screen items-center justify-center bg-surface-alt px-4 py-6 sm:py-10">
-        <Card
-          className={`grid w-full gap-0 p-2 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-98 motion-safe:duration-700 lg:min-h-[34rem] lg:max-w-[60rem] lg:grid-cols-[0.9fr_1.1fr] lg:p-2.5 max-lg:max-w-md`}
-        >
-          <aside className="relative hidden flex-col overflow-hidden rounded-2xl bg-soft-lavender p-6 lg:flex" aria-label="RelaxBoss">
-            <span className="pointer-events-none absolute -top-16 -right-14 size-52 rounded-full bg-card/50" aria-hidden="true" />
-            <span className="pointer-events-none absolute top-1/2 -left-20 size-48 rounded-full bg-soft-lavender" aria-hidden="true" />
-            <span className="pointer-events-none absolute right-6 bottom-36 size-16 rounded-full bg-card/50" aria-hidden="true" />
-
-            <div className="relative">
-              <Logo />
-            </div>
-
-            <div className="relative flex flex-1 items-center justify-center py-3">
-              <div ref={float}>
-                <img
-                  src={art.src}
-                  width={art.width}
-                  height={art.height}
-                  alt=""
-                  className={`h-auto ${art.className} motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-700`}
-                />
-              </div>
-            </div>
-
-            <div className="relative">
-              <AuthShowcase />
-            </div>
-          </aside>
-
-          <div className="flex flex-col items-center justify-center px-3 py-6 sm:px-8 lg:px-10 lg:py-6">
-            <div className="mb-4 lg:hidden">
-              <Logo />
-            </div>
-            <main id="konten" ref={enter} className={`w-full ${wide ? 'max-w-[26rem]' : 'max-w-[20rem]'}`}>
-              {tab ? (
-                <div data-m-enter className="mb-5">
-                  <AuthTabs active={tab} />
-                </div>
-              ) : null}
-              {children}
-            </main>
+      <div className="flex min-h-screen flex-col bg-card lg:grid lg:grid-cols-[44%_minmax(0,1fr)] lg:items-start">
+        <aside className="flex flex-col bg-soft-lavender px-5 pt-4 pb-6 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:p-12 lg:pt-8" aria-label="RelaxBoss">
+          <div>
+            <Logo />
           </div>
-        </Card>
+          <div className="mt-3 flex items-center gap-5 lg:mt-0 lg:flex-1 lg:flex-col lg:items-start lg:justify-center lg:gap-10">
+            <div ref={float} className="shrink-0">
+              <img src={art.src} width={art.width} height={art.height} alt="" className="h-auto w-16 lg:w-50" />
+            </div>
+            <div>
+              <p className="text-2xl leading-tight font-extrabold tracking-tight text-text lg:text-[2.5rem]">{heading}</p>
+              <p className="mt-1.5 max-w-md text-sm leading-relaxed text-text-secondary lg:mt-4 lg:text-lg">{text}</p>
+            </div>
+          </div>
+        </aside>
+
+        <div className="relative flex flex-1 flex-col px-5 py-7 lg:min-h-screen lg:px-12 lg:py-20">
+          {other ? (
+            <p className="mb-6 text-right text-sm text-text-secondary lg:absolute lg:top-8 lg:right-12 lg:mb-0">
+              {other.question}{' '}
+              <Link href={other.href} className={AUTH_LINK}>
+                {other.label}
+              </Link>
+            </p>
+          ) : null}
+          <main id="konten" ref={enter} className="mx-auto w-full max-w-[27.5rem] lg:my-auto">
+            {children}
+          </main>
+        </div>
       </div>
     </>
   );

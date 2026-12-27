@@ -30,13 +30,12 @@ export default function Masuk({ status }: MasukProps) {
   };
 
   return (
-    <GuestLayout title="Masuk" illustration="masuk" tab="masuk">
-      <div data-m-enter className="text-center">
-        <h1 className="text-[1.625rem] leading-tight font-semibold tracking-tight">Masuk</h1>
-        <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-text-secondary">Senang kamu kembali. Masuk untuk melanjutkan.</p>
+    <GuestLayout title="Masuk" variant="masuk">
+      <div data-m-enter>
+        <h1 className="text-[2rem] leading-tight font-extrabold tracking-tight lg:text-[2.5rem]">Masuk</h1>
       </div>
 
-      <form data-m-enter onSubmit={submit} noValidate className="mt-5 space-y-3.5">
+      <form data-m-enter onSubmit={submit} noValidate className="mt-6 space-y-4">
         {status === 'password-reset' ? (
           <Alert className="px-3 py-2.5 text-[0.8125rem]">
             <CircleCheck className="text-success!" aria-hidden="true" />
@@ -91,7 +90,7 @@ export default function Masuk({ status }: MasukProps) {
           )}
         </FormField>
 
-        <div className="-mt-1 text-right text-[0.8125rem]">
+        <div className="text-right text-sm">
           <Link href="/lupa-sandi" className={AUTH_LINK}>
             Lupa kata sandi?
           </Link>
@@ -99,13 +98,6 @@ export default function Masuk({ status }: MasukProps) {
 
         <AuthSubmitButton processing={form.processing}>Masuk</AuthSubmitButton>
       </form>
-
-      <p data-m-enter className="mt-5 text-center text-[0.8125rem] text-text-secondary">
-        Belum punya akun?{' '}
-        <Link href="/daftar" className={AUTH_LINK}>
-          Daftar
-        </Link>
-      </p>
     </GuestLayout>
   );
 }

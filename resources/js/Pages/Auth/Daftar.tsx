@@ -1,12 +1,11 @@
-import { useEffect, type FormEvent } from 'react';
-import { Link, useForm } from '@inertiajs/react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useForm } from '@inertiajs/react';
 import { CircleAlert } from 'lucide-react';
 import GuestLayout from '@/Layouts/GuestLayout';
 import AuthSubmitButton from '@/Components/shared/AuthSubmitButton';
 import AuthCheckbox from '@/Components/shared/AuthCheckbox';
 import FormField from '@/Components/shared/FormField';
 import PasswordInput from '@/Components/shared/PasswordInput';
-import RequiredMark from '@/Components/shared/RequiredMark';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Input } from '@/Components/ui/input';
 import { AUTH_INPUT, AUTH_LINK } from '@/lib/authStyles';
@@ -26,6 +25,9 @@ export default function Daftar({ minPasswordLength }: DaftarProps) {
     terms: false,
   });
   const errors = form.errors as Partial<Record<string, string>>;
+  const [open, setOpen] = useState(false);
+  // Galat di kolom opsional membuka lipatannya supaya pesannya terlihat.
+  const showOptional = open || Boolean(errors.major || errors.institution_name);
 
   // Galat validasi: fokus pindah ke kolom pertama yang salah (Design bagian 5).
   useEffect(() => {
@@ -40,13 +42,13 @@ export default function Daftar({ minPasswordLength }: DaftarProps) {
   };
 
   return (
-    <GuestLayout title="Daftar" illustration="daftar" tab="daftar" wide>
-      <div data-m-enter className="text-center">
-        <h1 className="text-[1.625rem] leading-tight font-semibold tracking-tight">Buat akunmu</h1>
-        <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-text-secondary">Mulai dari satu langkah kecil. Setelah mendaftar, kami kirim tautan verifikasi ke emailmu.</p>
+    <GuestLayout title="Daftar" variant="daftar">
+      <div data-m-enter>
+        <h1 className="text-[2rem] leading-tight font-extrabold tracking-tight lg:text-[2.5rem]">Buat akunmu</h1>
+        <p className="mt-2 text-base leading-relaxed text-text-secondary">Setelah daftar, cek emailmu untuk tautan verifikasi.</p>
       </div>
 
-      <form data-m-enter onSubmit={submit} noValidate className="mt-5 space-y-3">
+      <form data-m-enter onSubmit={submit} noValidate className="mt-6 space-y-4">
         {errors.register ? (
           <Alert variant="destructive" className="px-3 py-2.5 text-[0.8125rem]">
             <CircleAlert aria-hidden="true" />
@@ -54,8 +56,8 @@ export default function Daftar({ minPasswordLength }: DaftarProps) {
           </Alert>
         ) : null}
 
-        <div className="space-y-3 sm:grid sm:grid-cols-2 sm:items-start sm:gap-3 sm:space-y-0">
-          <FormField id="name" label="Nama" required compact error={errors.name}>
+        <div className="space-y-4">
+          <FormField id="name" label="Nama" compact error={errors.name}>
             {(control) => (
               <Input
                 {...control}
@@ -69,7 +71,7 @@ export default function Daftar({ minPasswordLength }: DaftarProps) {
             )}
           </FormField>
 
-          <FormField id="email" label="Email" required compact error={errors.email}>
+          <FormField id="email" label="Email" compact error={errors.email}>
             {(control) => (
               <Input
                 {...control}
@@ -88,7 +90,6 @@ export default function Daftar({ minPasswordLength }: DaftarProps) {
         <FormField
           id="password"
           label="Kata sandi"
-          required
           compact
           hint={`Minimal ${minPasswordLength} karakter.`}
           error={errors.password}
@@ -106,10 +107,20 @@ export default function Daftar({ minPasswordLength }: DaftarProps) {
           )}
         </FormField>
 
-        <div className="space-y-3 sm:grid sm:grid-cols-2 sm:items-start sm:gap-3 sm:space-y-0">
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:text-nav-hover"
+          aria-expanded={showOptional}
+          aria-controls="opsional"
+          onClick={() => setOpen((current) => !current)}
+        >
+          {showOptional ? '−' : '+'} Tambah jurusan dan kampus (opsional)
+        </button>
+
+        <div id="opsional" className="space-y-4" hidden={!showOptional}>
           <FormField
             id="major"
-            label="Jurusan (opsional)"
+            label="Jurusan"
             compact
             hint="Untuk konteks RelaxMate."
             error={errors.major}
@@ -128,7 +139,7 @@ export default function Daftar({ minPasswordLength }: DaftarProps) {
 
           <FormField
             id="institution_name"
-            label="Kampus (opsional)"
+            label="Kampus"
             compact
             hint="Tidak dikirim ke AI."
             error={errors.institution_name}
@@ -153,7 +164,7 @@ export default function Daftar({ minPasswordLength }: DaftarProps) {
           onChange={(checked) => form.setData('terms', checked)}
           error={errors.terms}
           label={
-            <span className="text-[0.8125rem] leading-snug text-text-secondary lg:whitespace-nowrap">
+            <span className="text-sm leading-snug text-text-secondary">
               Saya telah membaca{' '}
               <a href="/ketentuan" target="_blank" rel="noopener noreferrer" className={AUTH_LINK}>
                 Ketentuan
@@ -163,7 +174,7 @@ export default function Daftar({ minPasswordLength }: DaftarProps) {
                 <a href="/privasi" target="_blank" rel="noopener noreferrer" className={AUTH_LINK}>
                   Kebijakan privasi
                 </a>
-                .<RequiredMark />
+                .
               </span>
             </span>
           }
@@ -173,13 +184,6 @@ export default function Daftar({ minPasswordLength }: DaftarProps) {
           Daftar
         </AuthSubmitButton>
       </form>
-
-      <p data-m-enter className="mt-4 text-center text-[0.8125rem] text-text-secondary">
-        Sudah punya akun?{' '}
-        <Link href="/masuk" className={AUTH_LINK}>
-          Masuk
-        </Link>
-      </p>
     </GuestLayout>
   );
 }

@@ -5,7 +5,7 @@ import { Input } from '@/Components/ui/input';
 import { AUTH_INPUT } from '@/lib/authStyles';
 
 type PasswordInputProps = Omit<ComponentProps<'input'>, 'type'> & {
-  /** Ukuran ringkas untuk halaman tamu (tinggi 40px). */
+  /** Ukuran ringkas untuk halaman tamu (tinggi 52px). */
   compact?: boolean;
 };
 
@@ -18,13 +18,13 @@ export default function PasswordInput({ className = '', compact = false, ...prop
       <Input
         {...props}
         type={visible ? 'text' : 'password'}
-        className={`${compact ? `${AUTH_INPUT} pr-11` : 'pr-14'} ${className}`}
+        className={`${compact ? `${AUTH_INPUT} pr-13` : 'pr-14'} ${className}`}
       />
       <Button
         type="button"
         variant="ghost"
         size="icon"
-        className={compact ? 'absolute top-0 right-0 size-10 rounded-lg text-text-secondary hover:bg-transparent hover:text-nav-hover' : 'absolute top-0 right-0'}
+        className={compact ? 'absolute top-0 right-0 size-13 rounded-xl text-text-secondary hover:bg-transparent hover:text-nav-hover' : 'absolute top-0 right-0'}
         aria-label={visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
         aria-pressed={visible}
         onClick={() => setVisible((current) => !current)}
