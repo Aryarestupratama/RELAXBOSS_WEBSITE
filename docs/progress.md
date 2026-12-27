@@ -334,3 +334,4 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 - 2026-12-27: Redesign UI notifikasi (CMP-045, SCR-027) sesuai mockup.
 - 2026-12-27: Skala teks jadi token (hero, h1-h3, isi, keterangan) dan ukuran di view diseragamkan.
 - 2026-12-27: Animasi halus seluruh website (token gerak, penanda geser, dialog, transisi halaman); krisis tanpa animasi.
+- 2026-12-27: Fade-in diperhalus dan mengikuti scroll; penanda mood Beranda bergeser.

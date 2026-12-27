@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, type ReactNode, useLayoutEffect } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
   Activity,
@@ -65,7 +65,7 @@ const iconMotion = `size-5 transition-transform duration-300 ${EASE} group-hover
 export default function AdminShell({ title, staggered = false, children }: AdminShellProps) {
   const { url } = usePage();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     initMotion();
   }, [url]);
 

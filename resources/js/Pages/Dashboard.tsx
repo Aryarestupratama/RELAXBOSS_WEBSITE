@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type CSSProperties, type FormEvent } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import AppShell from '@/Layouts/AppShell';
@@ -60,7 +60,11 @@ export default function Dashboard({ first_name, week, last_attempt, article }: D
           <p id="tanya-mood" className="mt-2 text-h3 text-text-secondary">Hari ini rasanya gimana?</p>
 
           <form onSubmit={saveMood} noValidate>
-            <div role="radiogroup" aria-labelledby="tanya-mood" className="mt-6 flex flex-wrap justify-center gap-3 md:mt-10 md:gap-7">
+            <div
+              role="radiogroup"
+              aria-labelledby="tanya-mood"
+              data-slide="mood"
+              style={{ '--tint': form.data.mood ? `color-mix(in srgb, var(--mood-${form.data.mood}) 18%, transparent)` : 'transparent' } as CSSProperties} className="mt-6 flex flex-wrap justify-center gap-3 md:mt-10 md:gap-7">
               {MOODS.map(({ value, label, selected }) => (
                 <label
                   key={value}

@@ -13,7 +13,7 @@
         {{-- 1. Kepala: pilihan dokumen, judul, pengantar, tanggal --}}
         <header class="text-center">
             <nav data-load aria-label="Dokumen hukum">
-                <ul data-slide="pill" data-slide-name="legal" class="inline-flex items-center divide-x divide-border [view-transition-name:legal-tabs]">
+                <ul data-slide="pill" data-slide-name="legal" class="inline-flex items-center divide-x divide-border">
                     @foreach ($docs as $key => $name)
                         <li class="px-2">
                             <a href="{{ url('/'.$key) }}" @if ($key === $active) aria-current="page" @endif

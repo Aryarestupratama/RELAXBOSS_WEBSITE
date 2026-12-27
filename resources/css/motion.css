@@ -4,15 +4,15 @@
    yang menempel (WCAG 2.4.11). Elemen lain disembunyikan oleh JS sendiri, jadi tanpa JS
    semuanya tampil normal. */
 
+/* Fade-in mengikuti scroll (lib/reveal.ts). */
+[data-rv="wait"] { opacity: 0; }
+[data-rv="in"] { animation: reveal 700ms cubic-bezier(0.33, 1, 0.68, 1) var(--rv-delay, 0ms) backwards; }
+@keyframes reveal { from { opacity: 0; translate: 0 16px; } }
+@keyframes mo-failsafe { to { opacity: 1; } }
+@media print { [data-rv] { opacity: 1 !important; } }
+/* Halaman Blade: tahan sebentar sampai JS siap agar tidak berkedip; tetap tampil bila JS gagal. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    [data-load] {
-        opacity: 0;
-        animation: mo-failsafe 0.01s linear 3s forwards;
-    }
-}
-
-@keyframes mo-failsafe {
-    to { opacity: 1; }
+    main[data-rv-wait]:not(:has([data-no-motion])) { opacity: 0; animation: mo-failsafe 0.01s linear 1.5s forwards; }
 }
 
 @media (min-width: 768px) {
@@ -46,15 +46,6 @@
 .anim-open { display: grid; grid-template-rows: 1fr; animation: open-down var(--dur-med) var(--ease-soft); }
 .anim-open > div { min-height: 0; overflow: clip; overflow-clip-margin: 8px; }
 
-/* Halaman aplikasi: bagian muncul berurutan (CSS saja, jadi tetap tampil tanpa JS). */
-[data-seq] > * > * { animation: rise var(--dur-med) var(--ease-soft) backwards; }
-[data-seq] > * > :nth-child(2) { animation-delay: 60ms; }
-[data-seq] > * > :nth-child(3) { animation-delay: 120ms; }
-[data-seq] > * > :nth-child(4) { animation-delay: 180ms; }
-[data-seq] > * > :nth-child(5) { animation-delay: 240ms; }
-[data-seq] > * > :nth-child(6) { animation-delay: 300ms; }
-[data-seq] > * > :nth-child(n + 7) { animation-delay: 350ms; }
-
 /* ── Penanda aktif yang bergeser (lib/slider.ts) ──────────── */
 [data-slid] { position: relative; isolation: isolate; }
 [data-slid]::before {
@@ -73,11 +64,23 @@
 [data-slide="pill"]::before { background: var(--soft-lavender); }
 [data-slide="card"]::before { background: var(--card); box-shadow: var(--shadow-card); }
 [data-slide="ring"]::before { background: var(--card); border: 2px solid var(--text); }
+[data-slide="mood"]::before { background: var(--tint); border: 2px solid var(--primary); animation: fade var(--dur-med) var(--ease-soft); }
+[data-slide="mood"][data-slid="ready"]::before { transition: translate var(--dur-med) var(--ease-soft), width var(--dur-med) var(--ease-soft), height var(--dur-med) var(--ease-soft), background-color var(--dur-med) var(--ease-soft); }
 [data-slide="line"]::before { border-bottom: 2px solid var(--primary); border-radius: 0; }
-[data-slid] [data-slide-active] { background-color: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+/* Latar asli item dimatikan seketika (tanpa transisi) supaya tidak tampil dobel dengan penanda yang sedang bergeser. */
+[data-slid] [data-slide-active] { background-color: transparent !important; border-color: transparent !important; box-shadow: none !important; transition-property: color !important; }
+/* Sebelum penanda terpasang, latar item aktif ditahan agar tidak berkedip; kembali sendiri bila JS gagal. */
+@keyframes slide-wait { from, to { background-color: transparent; border-color: transparent; } }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-slide="pill"]:not([data-slid]) [aria-current="page"]:not(:has([data-pill])),
+    [data-slide="pill"]:not([data-slid]) [aria-current="page"] [data-pill],
+    [data-slide="line"]:not([data-slid]) [aria-current="page"] { animation: slide-wait 1.5s; }
+}
 
 /* Mood: blob terpilih membesar sedikit, latar berganti halus. */
+[data-slide="mood"] img,
 [data-slide="ring"] img { transition: scale var(--dur-med) var(--ease-soft); }
+[data-slide="mood"] label:has(:checked) img,
 [data-slide="ring"] label:has(:checked) img { scale: 1.08; }
 .mood-panel { transition: background-color var(--dur-slow) var(--ease-soft), padding var(--dur-med) var(--ease-soft); }
 
@@ -133,22 +136,12 @@ details[data-accordion][open]::details-content { block-size: auto; }
     transition: border-color var(--dur-med) var(--ease-soft), box-shadow var(--dur-med) var(--ease-soft), outline-color var(--dur-med) var(--ease-soft), outline-offset var(--dur-med) var(--ease-soft);
 }
 
-/* ── Pindah halaman (Blade): crossfade, penanda ikut bergeser ── */
-@media (prefers-reduced-motion: no-preference) {
-    @view-transition { navigation: auto; }
-}
-::view-transition { pointer-events: none; }
-::view-transition-group(*) { animation-duration: var(--dur-med); animation-timing-function: var(--ease-soft); }
-html:has([data-no-motion-page])::view-transition-group(*),
-html:has([data-no-motion-page])::view-transition-old(*),
-html:has([data-no-motion-page])::view-transition-new(*) { animation: none; }
-
 /* ── Krisis dan nomor darurat: selalu langsung tampil ─────── */
-[data-no-motion], [data-no-motion] *, :has(> [data-no-motion]), [data-load]:has([data-no-motion]), [data-reveal]:has([data-no-motion]), [data-seq] > * > :has([data-no-motion]) {
+[data-no-motion], [data-no-motion] *, :has(> [data-no-motion]), [data-load]:has([data-no-motion]), [data-reveal]:has([data-no-motion]) {
     animation: none !important;
     transition: none !important;
 }
-[data-no-motion], :has(> [data-no-motion]), [data-load]:has([data-no-motion]), [data-reveal]:has([data-no-motion]), [data-seq] > * > :has([data-no-motion]) {
+[data-no-motion], :has(> [data-no-motion]), [data-load]:has([data-no-motion]), [data-reveal]:has([data-no-motion]) {
     opacity: 1 !important;
     transform: none !important;
 }

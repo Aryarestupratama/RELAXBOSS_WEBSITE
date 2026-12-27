@@ -30,7 +30,7 @@ export function useEnter<T extends HTMLElement>(): RefObject<T | null> {
       item.style.opacity = '0';
     });
     const controls = items.map((item, index) =>
-      animate(item, { opacity: [0, 1], y: [12, 0] }, { duration: 0.25, delay: Math.min(index * 0.06, 0.35), ease: EASE }),
+      animate(item, { opacity: [0, 1], y: [12, 0] }, { duration: 0.7, delay: Math.min(index * 0.09, 0.45), ease: [0.33, 1, 0.68, 1] }),
     );
     return () => {
       controls.forEach((control) => control.cancel());

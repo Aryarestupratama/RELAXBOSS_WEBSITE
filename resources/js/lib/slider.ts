@@ -3,7 +3,22 @@
  * lalu digambar lewat ::before (motion.css). data-slide-name mengingat posisi antar halaman Inertia.
  */
 const ACTIVE = '[aria-current="page"], [aria-pressed="true"], [data-state="active"], label:has(input:checked)';
-const memory = new Map<string, Record<string, string>>();
+// Di sessionStorage agar halaman Blade (muat ulang penuh) juga bergeser dari posisi sebelumnya.
+const key = (name: string) => `slide:${name}`;
+const recall = (name: string): Record<string, string> | null => {
+  try {
+    return JSON.parse(sessionStorage.getItem(key(name)) ?? 'null');
+  } catch {
+    return null;
+  }
+};
+const remember = (name: string, vars: Record<string, string>) => {
+  try {
+    sessionStorage.setItem(key(name), JSON.stringify(vars));
+  } catch {
+    // Penyimpanan diblokir: penanda langsung di tempat barunya.
+  }
+};
 let started = false;
 
 function place(box: HTMLElement): void {
@@ -28,18 +43,21 @@ function place(box: HTMLElement): void {
   const apply = (vars: Record<string, string>) => Object.entries(vars).forEach(([key, value]) => box.style.setProperty(key, value));
   const name = box.dataset.slideName;
   if (!box.dataset.slid) {
-    apply((name && memory.get(name)) || next);
+    apply((name && recall(name)) || next);
     box.dataset.slid = 'on';
     void box.offsetWidth;
     box.dataset.slid = 'ready';
   }
   apply(next);
   item.setAttribute('data-slide-active', '');
-  if (name) memory.set(name, next);
+  if (name) remember(name, next);
 }
 
+let flush: () => void = () => {};
+
 export function initSliders(): void {
-  if (started) return; // pengamat di bawah menangkap halaman baru
+  // Halaman Inertia baru: pasang sebelum layar digambar, bukan menunggu frame berikutnya.
+  if (started) return flush();
   started = true;
   let frame = 0;
   const seen = new WeakSet<Element>();
@@ -57,7 +75,8 @@ export function initSliders(): void {
   function schedule(): void {
     frame ||= requestAnimationFrame(update);
   }
-  schedule();
+  flush = update;
+  update();
   new MutationObserver((records) => {
     schedule();
     // Pesan obrolan baru naik halus (hanya yang ditambahkan setelah daftar tampil).

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode, useLayoutEffect } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import NotificationBell from '@/Components/shared/NotificationBell';
 import Toaster from '@/Components/shared/Toaster';
@@ -98,7 +98,7 @@ export default function AppShell({ title, wide = false, staggered = false, fill 
   const auth = (props as { auth?: { is_admin: boolean; initial: string } | null }).auth;
   const onNotifications = isActive(url, '/app/notifikasi');
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     initMotion();
   }, [url]);
 
@@ -149,7 +149,7 @@ export default function AppShell({ title, wide = false, staggered = false, fill 
             fill ? 'flex min-h-0 flex-1 flex-col' : ''
           } [&_h1:not([class])]:text-h1 [&_h2:not([class])]:text-h3`}
         >
-          <div data-seq={staggered ? undefined : ''} className={fill ? 'flex min-h-0 flex-1 flex-col' : undefined}>
+          <div className={fill ? 'flex min-h-0 flex-1 flex-col' : undefined}>
             {children}
           </div>
         </main>

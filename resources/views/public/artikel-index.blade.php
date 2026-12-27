@@ -45,8 +45,8 @@
             <p data-load class="mt-4 max-w-sm text-base text-text-secondary sm:max-w-none">Pendek, gampang dipahami, dan bisa dibaca pelan-pelan.</p>
 
             <div class="mt-6 flex flex-col gap-3 border-b border-border pb-5 md:mt-12 md:flex-row md:items-center md:justify-between md:gap-6">
-                <nav aria-label="Kategori artikel" class="min-w-0 overflow-x-auto">
-                    <ul data-slide="line" data-slide-name="kategori" class="[view-transition-name:kategori] flex gap-3 min-[390px]:gap-4 md:gap-6">
+                <nav aria-label="Kategori artikel" class="min-w-0 overflow-x-auto overflow-y-hidden">
+                    <ul data-slide="line" data-slide-name="kategori" class="flex gap-3 min-[390px]:gap-4 md:gap-6">
                         <li><a href="{{ $withTerm(null) }}" @if ($activeCategory === null) aria-current="page" @endif class="{{ $tab }}">Semua</a></li>
                         @foreach ($categories as $category)
                             <li><a href="{{ $withTerm($category['value']) }}" @if ($activeCategory === $category['value']) aria-current="page" @endif class="{{ $tab }}">{{ $category['label'] }}</a></li>
