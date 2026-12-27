@@ -159,7 +159,7 @@ export default function Kerjakan({ assessment }: KerjakanProps) {
             {question.text}
           </h1>
 
-          <div key={question.id} className={`mt-8 md:mt-10 ${back ? 'anim-prev' : 'anim-next'}`}>
+          <div key={`opsi-${question.id}`} className={`mt-8 md:mt-10 ${back ? 'anim-prev' : 'anim-next'}`}>
             <LikertScale
               key={question.id}
               name={`butir-${question.id}`}
