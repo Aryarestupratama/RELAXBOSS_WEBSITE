@@ -1,17 +1,15 @@
-@props(['id', 'title', 'icon', 'number' => null, 'tone' => 'yellow'])
-{{--
-    Satu bagian dokumen hukum. Berada di dalam lembar putih bersama bagian lain (dipisah garis tipis), bukan kartu sendiri.
-    Label "Bagian 01" mengikuti nomor di daftar isi; isi sejajar dengan judul. `tone` dipertahankan agar pemanggil lama tidak berubah.
---}}
-<section id="{{ $id }}" aria-labelledby="{{ $id }}-judul" data-reveal class="scroll-mt-24 px-6 py-8 md:px-10 md:py-10">
-    @if ($number !== null)
-        <p class="text-xs font-semibold tracking-[0.14em] text-primary uppercase">Bagian {{ sprintf('%02d', $number) }}</p>
-    @endif
-    <div class="{{ $number !== null ? 'mt-3' : '' }} flex items-center gap-3">
-        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-soft-lavender text-text" aria-hidden="true"><x-icon name="{{ $icon }}" class="size-[1.125rem]" /></span>
-        <h2 id="{{ $id }}-judul" class="text-xl leading-snug font-bold tracking-tight md:text-2xl">{{ $title }}</h2>
-    </div>
-    <div class="mt-4 space-y-3 leading-relaxed text-text-secondary md:pl-[3.25rem] [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:decoration-primary/40 [&_a]:underline-offset-4 [&_a]:transition-colors [&_a:hover]:text-nav-hover [&_a:hover]:decoration-nav-hover">
-        {{ $slot }}
+@props(['id', 'title', 'number' => null, 'highlight' => false])
+{{-- Satu bagian dokumen hukum, dipisah garis tipis. `highlight` memberi kotak ungu muda. --}}
+<section id="{{ $id }}" aria-labelledby="{{ $id }}-judul" data-reveal class="scroll-mt-24 border-b border-border py-8 md:py-12 lg:first-of-type:pt-0">
+    <div class="{{ $highlight ? 'rounded-2xl bg-soft-lavender p-4 md:p-8' : '' }}">
+        <div class="flex items-baseline gap-3">
+            @if ($number !== null)
+                <span class="text-xs tabular-nums text-text-muted" aria-hidden="true">{{ sprintf('%02d', $number) }}</span>
+            @endif
+            <h2 id="{{ $id }}-judul" class="text-xl! leading-snug font-extrabold! tracking-tight md:text-[1.75rem]!">{{ $title }}</h2>
+        </div>
+        <div class="mt-3 space-y-3 leading-relaxed md:mt-4 {{ $highlight ? 'text-text' : 'text-text-secondary' }} [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-nav-hover">
+            {{ $slot }}
+        </div>
     </div>
 </section>

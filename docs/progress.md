@@ -315,3 +315,4 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 - 2026-12-27: Redesign UI /artikel sesuai mockup (gambar placeholder); Header HP publik jadi menu hamburger.
 - 2026-12-27: Redesign UI /konsultasi sesuai mockup (kontak tetap dari config).
 - 2026-12-27: Redesign UI /tentang sesuai mockup (foto tim dan acara masih placeholder).
+- 2026-12-27: Redesign UI /privasi sesuai mockup (komponen legal bersama, /ketentuan ikut).
