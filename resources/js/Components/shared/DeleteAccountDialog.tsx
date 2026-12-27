@@ -65,7 +65,7 @@ export default function DeleteAccountDialog({ open, onClose }: DeleteAccountDial
       className="max-w-[28.75rem] md:p-8"
     >
       <DialogHeader className="gap-4">
-        <DialogTitle id="delete-account-title" className="text-xl md:text-[1.375rem]">
+        <DialogTitle id="delete-account-title" className="text-h3">
           Yakin mau hapus akun?
         </DialogTitle>
         <DialogDescription id="delete-account-desc">

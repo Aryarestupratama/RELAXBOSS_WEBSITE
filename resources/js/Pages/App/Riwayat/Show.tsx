@@ -58,7 +58,7 @@ const OPENING: Record<SeverityLevel, [title: string, text: string]> = {
 };
 
 const SECTION = 'border-t border-border py-8 md:py-10';
-const HEADING = 'text-xl font-bold text-text md:text-[1.375rem]';
+const HEADING = 'text-h3 font-bold text-text';
 const TEXT_LINK = 'inline-flex min-h-11 items-center font-semibold text-text underline underline-offset-4 hover:text-nav-hover';
 const pillButton = 'rounded-full! px-5 text-sm';
 
@@ -73,7 +73,7 @@ function HelpBox() {
         {contact ? (
           <>
             <p className="text-xs font-semibold text-text-secondary">Bisa dihubungi sekarang</p>
-            <p className="mt-1 text-xl font-bold text-text md:text-[1.375rem]">
+            <p className="mt-1 text-h3 font-bold text-text">
               {contact.name.replace(/\s*\(.*\)$/, '')} · {contact.phone}
             </p>
             {contact.dummy ? <p className="mt-1 text-xs text-text-secondary">{CRISIS_DUMMY_LABEL}</p> : null}
@@ -182,10 +182,10 @@ function ShowContent({ attempt, max_answer_chars }: ShowProps) {
           <p className="text-xs text-text-secondary md:text-sm">
             {attempt.assessment_name} · {attempt.completed_at.split(',')[0]}
           </p>
-          <h1 className="mt-4 text-[2rem] leading-tight font-extrabold tracking-tight text-text md:text-[2.875rem] md:leading-[1.2]">
+          <h1 className="mt-4 text-h1 leading-tight font-extrabold tracking-tight text-text md:leading-[1.2]">
             {openingTitle}
           </h1>
-          <p className="mt-4 leading-relaxed text-text-secondary md:text-xl">{openingText}</p>
+          <p className="mt-4 leading-relaxed text-text-secondary text-h3">{openingText}</p>
         </header>
 
         {attempt.crisis ? (
@@ -204,7 +204,7 @@ function ShowContent({ attempt, max_answer_chars }: ShowProps) {
                 <li key={item.name}>
                   {multiple ? <p className="text-sm text-text-secondary">{item.name}</p> : null}
                   <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                    <h3 className="text-base font-bold text-text md:text-lg">{item.interpretation}</h3>
+                    <h3 className="text-h3 font-bold text-text">{item.interpretation}</h3>
                     <p className="text-sm text-text" aria-hidden="true">
                       Skor {item.score} dari {item.max_score}
                     </p>
@@ -283,7 +283,7 @@ function ShowContent({ attempt, max_answer_chars }: ShowProps) {
               {savedAnswers.map(([name, text]) => (
                 <div key={name} className="mt-3">
                   {multiple ? <p className="text-sm text-text-secondary">{name}</p> : null}
-                  <p className="leading-relaxed break-words whitespace-pre-wrap text-text md:text-lg">{text}</p>
+                  <p className="leading-relaxed break-words whitespace-pre-wrap text-text text-base">{text}</p>
                 </div>
               ))}
             </section>

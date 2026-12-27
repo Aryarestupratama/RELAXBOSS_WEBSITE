@@ -233,7 +233,7 @@ export default function Show({
           type="button"
           onClick={start}
           disabled={starting}
-          className="inline-flex min-h-11 items-center gap-2 justify-self-end text-left text-[0.8125rem] font-medium text-text hover:text-nav-hover disabled:opacity-60 md:text-sm"
+          className="inline-flex min-h-11 items-center gap-2 justify-self-end text-left text-sm font-medium text-text hover:text-nav-hover disabled:opacity-60 md:text-sm"
         >
           <Plus className="size-4 shrink-0" aria-hidden="true" />
           {starting ? 'Memproses...' : 'Percakapan baru'}

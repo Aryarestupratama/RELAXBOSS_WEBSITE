@@ -15,7 +15,7 @@ function FieldSet({ className, ...props }: ComponentProps<'fieldset'>) {
 }
 
 function FieldLegend({ className, ...props }: ComponentProps<'legend'>) {
-  return <legend data-slot="field-legend" className={cn('mb-2 text-[0.9375rem] font-semibold text-text', className)} {...props} />;
+  return <legend data-slot="field-legend" className={cn('mb-2 text-sm font-semibold text-text', className)} {...props} />;
 }
 
 function FieldLabel({ className, ...props }: ComponentProps<typeof Label>) {

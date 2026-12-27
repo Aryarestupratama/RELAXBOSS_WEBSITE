@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from '@/lib/utils'
 
 /**
  * Alert RelaxBoss (Design CMP-016).

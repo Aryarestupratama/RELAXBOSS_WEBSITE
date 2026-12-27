@@ -41,7 +41,7 @@ export default function ChatShow({ conversation, messages }: ChatShowProps) {
 
         <section aria-labelledby="isi-percakapan" data-load className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="isi-percakapan" className="text-lg leading-snug font-bold tracking-tight">
+            <h2 id="isi-percakapan" className="text-h3 leading-snug font-bold tracking-tight">
               Isi Percakapan
             </h2>
             <Badge variant="outline">

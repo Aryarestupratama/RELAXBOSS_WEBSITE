@@ -46,9 +46,9 @@ export default function Show({ assessment }: ShowProps) {
         </Link>
 
         <header data-load className="mt-4 md:mt-8">
-          {headline ? <p className="mb-3 text-[0.8125rem] font-semibold text-text-secondary md:text-sm">{name}</p> : null}
-          <h1 className="text-[2.125rem] leading-tight font-extrabold tracking-tight md:text-[3.125rem] md:leading-[1.2]">{headline ?? name}</h1>
-          <p className="mt-4 text-base leading-relaxed text-text-secondary md:mt-5 md:text-xl">
+          {headline ? <p className="mb-3 text-sm font-semibold text-text-secondary md:text-sm">{name}</p> : null}
+          <h1 className="text-h1 leading-tight font-extrabold tracking-tight md:leading-[1.2]">{headline ?? name}</h1>
+          <p className="mt-4 text-h3 leading-relaxed text-text-secondary md:mt-5">
             {count} pertanyaan{headline ? ' tentang dua minggu terakhirmu' : ''}. Sekitar {minutes} menit, dan nggak ada jawaban benar atau salah.
           </p>
           {assessment.is_demo ? (
@@ -56,7 +56,7 @@ export default function Show({ assessment }: ShowProps) {
           ) : null}
           <Link
             href={`/app/asesmen/${assessment.slug}/kerjakan`}
-            className="mt-8 flex min-h-13 items-center justify-center rounded-full bg-primary px-10 text-base font-semibold text-on-primary shadow-lift transition-colors hover:bg-nav-hover md:mt-10 md:inline-flex md:min-h-14 md:text-lg"
+            className="mt-8 flex min-h-13 items-center justify-center rounded-full bg-primary px-10 text-base font-semibold text-on-primary shadow-lift transition-colors hover:bg-nav-hover md:mt-10 md:inline-flex md:min-h-14"
           >
             Mulai
           </Link>
@@ -64,7 +64,7 @@ export default function Show({ assessment }: ShowProps) {
         </header>
 
         <details data-load className="group mt-10 border-t border-border md:mt-14">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 text-lg font-bold text-text [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 text-base font-bold text-text [&::-webkit-details-marker]:hidden">
             Tentang instrumen ini
             <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>

@@ -151,7 +151,7 @@ export default function ArticleForm({ definition }: ArticleFormProps) {
               </FormField>
             ) : (
               <div className="rounded-2xl border border-border/60 bg-card px-4 py-3">
-                <p className="text-[0.8125rem] text-text-secondary">Slug (tidak bisa diubah)</p>
+                <p className="text-sm text-text-secondary">Slug (tidak bisa diubah)</p>
                 <p className="mt-0.5 font-semibold">{data.slug}</p>
               </div>
             )}

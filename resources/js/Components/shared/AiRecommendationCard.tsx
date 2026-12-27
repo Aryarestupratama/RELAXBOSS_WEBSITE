@@ -44,7 +44,7 @@ export default function AiRecommendationCard(props: AiRecommendationCardProps) {
   return (
     <section aria-labelledby="ai-rec-title" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="ai-rec-title" className="text-xl font-bold text-text md:text-[1.375rem]">
+        <h2 id="ai-rec-title" className="text-h3 font-bold text-text">
           {AI_REC_TITLE}
         </h2>
         {props.phase === 'loading' || props.phase === 'ready' ? (
@@ -111,7 +111,7 @@ function Thinking() {
           <div key={width} className={`ai-shimmer ${width}`} />
         ))}
       </div>
-      <p className="text-[0.8125rem] text-text-secondary">{AI_REC_LOADING_HINT}</p>
+      <p className="text-sm text-text-secondary">{AI_REC_LOADING_HINT}</p>
     </div>
   );
 }
@@ -128,7 +128,7 @@ function Result({ recommendation, summary, animate }: ResultProps) {
   return (
     <>
       {summary ? (
-        <Typed text={summary} shown={shown[0]} caret={typing && caretIn === 0} animate={animate} className="font-bold text-text md:text-lg" />
+        <Typed text={summary} shown={shown[0]} caret={typing && caretIn === 0} animate={animate} className="font-bold text-text text-base" />
       ) : null}
 
       <Typed
@@ -141,7 +141,7 @@ function Result({ recommendation, summary, animate }: ResultProps) {
 
       {typing ? (
         <div className="flex justify-end">
-          <Button type="button" variant="ghost" className="min-h-11 rounded-full! px-4 text-[0.8125rem]" onClick={skip}>
+          <Button type="button" variant="ghost" className="min-h-11 rounded-full! px-4 text-sm" onClick={skip}>
             {AI_REC_SKIP_TYPING}
           </Button>
         </div>

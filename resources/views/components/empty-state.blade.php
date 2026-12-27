@@ -8,7 +8,7 @@
             <x-icon :name="$icon" class="size-8" />
         </span>
     </div>
-    <p class="mt-2 text-lg font-semibold text-text">{{ $title }}</p>
+    <p class="mt-2 text-base font-semibold text-text">{{ $title }}</p>
     @if ($message)
         <p class="mt-1 max-w-sm text-sm text-text-secondary">{{ $message }}</p>
     @endif

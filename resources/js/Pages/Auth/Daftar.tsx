@@ -44,15 +44,15 @@ export default function Daftar({ minPasswordLength }: DaftarProps) {
   return (
     <GuestLayout title="Daftar" variant="daftar">
       <div data-m-enter>
-        <h1 className="text-[2rem] leading-tight font-extrabold tracking-tight lg:text-[2.5rem]">Buat akunmu</h1>
+        <h1 className="text-h1 leading-tight font-extrabold tracking-tight">Buat akunmu</h1>
         <p className="mt-2 text-base leading-relaxed text-text-secondary">Setelah daftar, cek emailmu untuk tautan verifikasi.</p>
       </div>
 
       <form data-m-enter onSubmit={submit} noValidate className="mt-6 space-y-4">
         {errors.register ? (
-          <Alert variant="destructive" className="px-3 py-2.5 text-[0.8125rem]">
+          <Alert variant="destructive" className="px-3 py-2.5 text-sm">
             <CircleAlert aria-hidden="true" />
-            <AlertDescription className="text-[0.8125rem]">{errors.register}</AlertDescription>
+            <AlertDescription className="text-sm">{errors.register}</AlertDescription>
           </Alert>
         ) : null}
 

@@ -34,10 +34,10 @@ export default function Index({ attempts, prev_page_url, next_page_url }: IndexP
     <AppShell title="Riwayat asesmen" staggered>
       <div className="mx-auto w-full max-w-[39.5rem] md:pt-10">
         <header data-load>
-          <h1 className="text-[2.125rem] leading-tight font-extrabold tracking-tight text-text md:text-[3.125rem] md:leading-[1.2]">
+          <h1 className="text-h1 leading-tight font-extrabold tracking-tight text-text md:leading-[1.2]">
             Riwayat asesmen
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-text-secondary md:mt-4 md:text-xl">
+          <p className="mt-3 text-h3 leading-relaxed text-text-secondary md:mt-4">
             Cuma kamu yang perlu baca ini pelan-pelan.
           </p>
         </header>
@@ -68,7 +68,7 @@ export default function Index({ attempts, prev_page_url, next_page_url }: IndexP
                         className="-mx-4 flex items-center justify-between gap-4 rounded-3xl border-b border-border px-4 py-6 transition-colors hover:bg-surface-alt"
                       >
                         <span className="min-w-0">
-                          <span className="block text-base font-bold text-text md:text-lg">{attempt.assessment_name}</span>
+                          <span className="block text-base font-bold text-text">{attempt.assessment_name}</span>
                           <span className="mt-1 block text-sm text-text-secondary">{attempt.completed_at}</span>
                         </span>
                         <ChevronRight className="size-4 shrink-0 text-text-secondary" aria-hidden="true" />

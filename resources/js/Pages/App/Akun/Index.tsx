@@ -27,7 +27,7 @@ type IndexProps = {
 const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 const PILL = 'rounded-full! px-5 text-sm';
 const SECTION = 'border-t border-border py-8 md:py-10';
-const HEADING = 'text-xl font-bold text-text md:text-[1.375rem]';
+const HEADING = 'text-h3 font-bold text-text';
 const OUTLINE_PILL = 'min-h-11 shrink-0 rounded-full border border-text bg-card px-6 text-sm font-semibold text-text hover:bg-surface-alt';
 const LINK = 'inline-flex min-h-9 items-center text-sm font-semibold underline underline-offset-4 disabled:opacity-60';
 
@@ -182,7 +182,7 @@ export default function Index({ profile, avatar_url, is_only_admin, notification
     <AppShell title="Akun" staggered>
       <div className="mx-auto w-full max-w-[42rem] min-w-0 md:pt-8">
         <header data-load className="pb-8 md:pb-10">
-          <h1 className="text-[2.375rem] leading-tight font-extrabold tracking-tight text-text md:text-[3.125rem]">Akunmu</h1>
+          <h1 className="text-h1 leading-tight font-extrabold tracking-tight text-text">Akunmu</h1>
           <p className="mt-2 text-text-secondary md:mt-3">Data dan privasimu, kamu yang atur.</p>
         </header>
 

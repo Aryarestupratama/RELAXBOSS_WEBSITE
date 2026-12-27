@@ -15,7 +15,7 @@ function BreadcrumbList({ className, ...props }: ComponentProps<'ol'>) {
   return (
     <ol
       data-slot="breadcrumb-list"
-      className={cn('flex flex-wrap items-center gap-x-1 text-[0.8125rem] text-text-secondary', className)}
+      className={cn('flex flex-wrap items-center gap-x-1 text-sm text-text-secondary', className)}
       {...props}
     />
   );

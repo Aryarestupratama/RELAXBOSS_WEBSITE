@@ -15,7 +15,7 @@ export default function MonitoringMeta({ title, items, note }: MonitoringMetaPro
   return (
     <Card data-load className="gap-5 p-5 md:p-6">
       <CardHeader>
-        <CardTitle className="text-xl font-bold tracking-tight">
+        <CardTitle className="text-h3 font-bold tracking-tight">
           <h2>{title}</h2>
         </CardTitle>
         {note ? <CardDescription>{note}</CardDescription> : null}

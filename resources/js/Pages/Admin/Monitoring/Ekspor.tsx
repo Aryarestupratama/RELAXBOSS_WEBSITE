@@ -53,7 +53,7 @@ function Choice({ id, value, selected, title, hint, disabled }: ChoiceProps) {
       <RadioGroupItem id={id} value={value} className="mt-0.5" />
       <span className="min-w-0">
         <span className={cn('block', selected && 'font-semibold')}>{title}</span>
-        {hint ? <span className="mt-0.5 block text-[0.8125rem] text-text-secondary">{hint}</span> : null}
+        {hint ? <span className="mt-0.5 block text-sm text-text-secondary">{hint}</span> : null}
       </span>
     </label>
   );
@@ -127,7 +127,7 @@ export default function Ekspor({ datasets, consented_users, today }: EksporProps
                 <FileSpreadsheet className="size-5 text-primary" aria-hidden="true" />
                 Ekspor ke Excel
               </CardTitle>
-              <CardDescription className="text-[0.8125rem]">
+              <CardDescription className="text-sm">
                 Pengguna yang menyetujui pelatihan: {consented_users}. {EXPORT_NOTE}
               </CardDescription>
             </CardHeader>
@@ -204,7 +204,7 @@ export default function Ekspor({ datasets, consented_users, today }: EksporProps
               </CardContent>
 
               <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <p aria-live="polite" className="text-[0.8125rem] text-text-secondary">
+                <p aria-live="polite" className="text-sm text-text-secondary">
                   {processing ? 'Menyiapkan berkas. Ini bisa memakan waktu bila datanya banyak.' : 'Berkas dibuat saat itu juga dan tidak disimpan di server.'}
                 </p>
                 <Button type="submit" disabled={processing} className="rounded-full! px-6 text-sm">

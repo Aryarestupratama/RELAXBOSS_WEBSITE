@@ -19,7 +19,7 @@
 
             <div class="mt-2 grid items-center gap-8 lg:grid-cols-[3fr_2fr] lg:gap-14">
                 <div>
-                    <h1 id="judul-asesmen" data-load class="text-[1.75rem] leading-[1.1] font-bold tracking-tight md:text-4xl lg:text-5xl">{{ $assessment['name'] }}</h1>
+                    <h1 id="judul-asesmen" data-load class="text-h1 leading-[1.1] font-bold tracking-tight">{{ $assessment['name'] }}</h1>
 
                     @if ($assessment['is_demo'])
                         <p data-load class="mt-3 w-fit rounded-full bg-soft-peach px-3 py-1 text-xs font-medium text-text">Instrumen contoh untuk pengembangan, bukan asesmen yang sebenarnya.</p>
@@ -45,7 +45,7 @@
                         <span class="grid size-12 place-items-center rounded-full bg-soft-lavender text-primary" aria-hidden="true">
                             <x-icon name="clipboard-check" class="size-5" />
                         </span>
-                        <h2 class="mt-3 text-xl font-bold">Sekilas</h2>
+                        <h2 class="mt-3 text-h3 font-bold">Sekilas</h2>
                         <dl class="mt-3 space-y-3 text-sm">
                             <div class="flex items-center gap-3">
                                 <span class="grid size-9 shrink-0 place-items-center rounded-full bg-soft-lavender text-primary" aria-hidden="true"><x-icon name="clock" class="size-4" /></span>
@@ -71,9 +71,9 @@
     {{-- 2. Yang dilihat --}}
     @if (count($assessment['sub_scales']) > 0)
         <section class="bg-background" aria-labelledby="aspek">
-            <div class="mx-auto max-w-6xl px-4 pb-10 md:pb-14">
+            <div class="mx-auto max-w-6xl px-4 pb-8 md:pb-12">
                 <div data-reveal class="max-w-xl">
-                    <h2 id="aspek" class="text-2xl leading-tight font-bold tracking-tight md:text-[2rem]">Yang dilihat</h2>
+                    <h2 id="aspek" class="text-h2 leading-tight font-bold tracking-tight">Yang dilihat</h2>
                     <p class="mt-3 text-base text-text-secondary">Hasilmu ditampilkan terpisah untuk tiap aspek berikut.</p>
                 </div>
                 <ul data-stagger class="mt-6 flex flex-wrap gap-3">
@@ -89,8 +89,8 @@
 
     {{-- 3. Cara mengerjakan --}}
     <section class="bg-surface-alt" aria-labelledby="cara">
-        <div class="mx-auto max-w-6xl px-4 py-10 md:py-14">
-            <h2 id="cara" data-reveal class="text-2xl leading-tight font-bold tracking-tight md:text-[2rem]">Cara mengerjakan</h2>
+        <div class="mx-auto max-w-6xl px-4 py-8 md:py-12">
+            <h2 id="cara" data-reveal class="text-h2 leading-tight font-bold tracking-tight">Cara mengerjakan</h2>
             <div data-reveal class="mt-6 rounded-3xl bg-card p-5 shadow-lift md:p-8">
                 @if (filled($assessment['instructions']))
                     <p class="max-w-prose text-base text-text-secondary">{{ $assessment['instructions'] }}</p>
@@ -112,8 +112,8 @@
     {{-- 4. Tentang instrumen: hanya bila sumber atau validasi terisi dan bukan Instrumen contoh (RULE-049) --}}
     @if (filled($assessment['source']) || filled($assessment['validated_by']))
         <section class="bg-background" aria-labelledby="sumber">
-            <div class="mx-auto max-w-6xl px-4 pt-10 md:pt-14">
-                <h2 id="sumber" data-reveal class="text-2xl leading-tight font-bold tracking-tight md:text-[2rem]">Tentang instrumen</h2>
+            <div class="mx-auto max-w-6xl px-4 pt-8 md:pt-12">
+                <h2 id="sumber" data-reveal class="text-h2 leading-tight font-bold tracking-tight">Tentang instrumen</h2>
                 <dl data-reveal class="mt-4 max-w-prose space-y-3 text-text-secondary">
                     @if (filled($assessment['source']))
                         <div>
@@ -134,7 +134,7 @@
 
     {{-- 5. Catatan: x-inline-note (satu kalimat, selebar konten) --}}
     <section class="bg-background" aria-label="Catatan penting">
-        <div class="mx-auto max-w-6xl px-4 pt-10 pb-14 md:pt-14 md:pb-20">
+        <div class="mx-auto max-w-6xl px-4 pt-8 pb-8 md:pt-12 md:pb-12">
             <x-inline-note data-reveal>Hasil ini bukan diagnosis; untuk penilaian yang tepat, <a href="{{ url('/konsultasi') }}">bicarakan dengan profesional</a>.</x-inline-note>
         </div>
     </section>

@@ -59,8 +59,8 @@ export default function GuestLayout({ title, variant = 'bantuan', children }: Gu
               <img src={art.src} width={art.width} height={art.height} alt="" className="h-auto w-16 lg:w-50" />
             </div>
             <div>
-              <p className="text-2xl leading-tight font-extrabold tracking-tight text-text lg:text-[2.5rem]">{heading}</p>
-              <p className="mt-1.5 max-w-md text-sm leading-relaxed text-text-secondary lg:mt-4 lg:text-lg">{text}</p>
+              <p className="text-h1 leading-tight font-extrabold tracking-tight text-text">{heading}</p>
+              <p className="mt-1.5 max-w-md text-base leading-relaxed text-text-secondary lg:mt-4">{text}</p>
             </div>
           </div>
         </aside>

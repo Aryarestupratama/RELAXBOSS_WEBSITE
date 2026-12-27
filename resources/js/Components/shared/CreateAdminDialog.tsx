@@ -58,7 +58,7 @@ export default function CreateAdminDialog({ open, onClose }: CreateAdminDialogPr
     >
       <DialogHeader className="relative pr-10">
         <DialogTitle id="create-admin-title">Tambah admin</DialogTitle>
-        <DialogDescription id="create-admin-desc" className="text-[0.8125rem]">
+        <DialogDescription id="create-admin-desc" className="text-sm">
           Admin baru menerima tautan lewat email untuk memilih kata sandinya sendiri. Tautan berlaku 60 menit.
         </DialogDescription>
         <DialogClose onClick={onClose} disabled={form.processing} className="absolute top-0 right-0 mt-0 -mr-2" />

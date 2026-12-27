@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Progress as ProgressPrimitive } from "radix-ui"
-import { cn } from "cn"
+import { cn } from '@/lib/utils'
 
 /**
  * Progress gaya shadcn (Radix). Jalur memakai --border, isi --primary (15,85:1 dengan putih).

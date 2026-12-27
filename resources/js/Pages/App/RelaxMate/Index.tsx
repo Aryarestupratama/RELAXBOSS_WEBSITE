@@ -60,7 +60,7 @@ export default function Index({ conversations, prev_page_url, next_page_url }: I
               className="absolute bottom-0 left-1/2 h-[92%] w-auto max-w-none -translate-x-1/2"
             />
           </div>
-          <h1 className="mt-6 text-[2.125rem] leading-tight font-extrabold tracking-tight text-text md:mt-8 md:text-[2.625rem]">
+          <h1 className="mt-6 text-h1 leading-tight font-extrabold tracking-tight text-text md:mt-8">
             Mau cerita apa hari ini?
           </h1>
           <p className="mt-3 text-text-secondary">Nggak harus rapi. Mulai dari mana aja.</p>

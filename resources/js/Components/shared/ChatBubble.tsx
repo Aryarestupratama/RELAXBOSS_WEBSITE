@@ -49,7 +49,7 @@ export default function ChatBubble({
           className={`min-w-0 text-text ${
             mine
               ? 'max-w-[85%] rounded-3xl rounded-br-lg bg-soft-lavender px-4 py-3 leading-relaxed md:max-w-[78%] md:px-5 md:py-4'
-              : 'max-w-[36rem] flex-1 text-[1.0625rem] leading-relaxed md:text-lg'
+              : 'max-w-[36rem] flex-1 text-base leading-relaxed'
           } ${message.pending ? 'opacity-70' : ''}`}
         >
           <span className="sr-only">{mine ? 'Kamu' : 'RelaxMate'}: </span>

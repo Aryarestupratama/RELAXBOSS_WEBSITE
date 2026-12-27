@@ -58,7 +58,7 @@ export default function NotificationSettingsCard({ preferences }: { preferences:
   return (
     <section data-load aria-labelledby="judul-notifikasi" className="border-t border-border py-8 md:py-10">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="judul-notifikasi" className="text-xl font-bold text-text md:text-[1.375rem]">
+        <h2 id="judul-notifikasi" className="text-h3 font-bold text-text">
           Notifikasi
         </h2>
         <p role="status" className="text-xs text-text-secondary">

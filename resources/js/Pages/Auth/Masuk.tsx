@@ -32,32 +32,32 @@ export default function Masuk({ status }: MasukProps) {
   return (
     <GuestLayout title="Masuk" variant="masuk">
       <div data-m-enter>
-        <h1 className="text-[2rem] leading-tight font-extrabold tracking-tight lg:text-[2.5rem]">Masuk</h1>
+        <h1 className="text-h1 leading-tight font-extrabold tracking-tight">Masuk</h1>
       </div>
 
       <form data-m-enter onSubmit={submit} noValidate className="mt-6 space-y-4">
         {status === 'password-reset' ? (
-          <Alert className="px-3 py-2.5 text-[0.8125rem]">
+          <Alert className="px-3 py-2.5 text-sm">
             <CircleCheck className="text-success!" aria-hidden="true" />
-            <AlertDescription className="text-[0.8125rem]">
+            <AlertDescription className="text-sm">
               Kata sandimu sudah diganti. Silakan masuk dengan kata sandi yang baru.
             </AlertDescription>
           </Alert>
         ) : null}
 
         {status === 'email-verified' ? (
-          <Alert className="px-3 py-2.5 text-[0.8125rem]">
+          <Alert className="px-3 py-2.5 text-sm">
             <CircleCheck className="text-success!" aria-hidden="true" />
-            <AlertDescription className="text-[0.8125rem]">
+            <AlertDescription className="text-sm">
               Emailmu sudah terverifikasi. Kembali ke aplikasi RelaxMate, atau masuk di sini.
             </AlertDescription>
           </Alert>
         ) : null}
 
         {errors.login ? (
-          <Alert variant="destructive" className="px-3 py-2.5 text-[0.8125rem]">
+          <Alert variant="destructive" className="px-3 py-2.5 text-sm">
             <CircleAlert aria-hidden="true" />
-            <AlertDescription className="text-[0.8125rem]">{errors.login}</AlertDescription>
+            <AlertDescription className="text-sm">{errors.login}</AlertDescription>
           </Alert>
         ) : null}
 

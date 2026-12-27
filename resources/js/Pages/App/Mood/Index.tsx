@@ -95,7 +95,7 @@ function Pattern({ days }: { days: MoodDay[] }) {
   return (
     <section data-load aria-labelledby="pola-title" className="mt-16 md:mt-24">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="pola-title" className="text-2xl font-extrabold text-text md:text-[2rem]">
+        <h2 id="pola-title" className="text-h2 font-extrabold text-text">
           Polamu
         </h2>
         <div role="group" aria-label="Rentang" className="flex rounded-2xl bg-surface-alt p-1">
@@ -161,7 +161,7 @@ export default function Index({ limit, remaining, days }: IndexProps) {
           aria-labelledby="mood-title"
           className={cn('rounded-3xl text-center transition-colors', selected && cn(selected.tint, 'px-3 py-8 md:px-8 md:py-12'))}
         >
-          <h1 id="mood-title" className="text-[2.125rem] leading-tight font-extrabold tracking-tight text-text md:text-[3.125rem] md:leading-[1.2]">
+          <h1 id="mood-title" className="text-h1 leading-tight font-extrabold tracking-tight text-text md:leading-[1.2]">
             Hari ini rasanya gimana?
           </h1>
 
@@ -252,7 +252,7 @@ export default function Index({ limit, remaining, days }: IndexProps) {
 
         <Link data-load href="/app/mood/buku" className="group mt-16 flex items-center justify-between gap-4 rounded-3xl bg-soft-lavender p-6 md:mt-24 md:p-8">
           <span>
-            <span className="block text-xl font-bold text-text md:text-2xl">Buku harian</span>
+            <span className="block text-h2 font-bold text-text">Buku harian</span>
             <span className="mt-1 block text-text-secondary">Baca lagi yang pernah kamu tulis.</span>
           </span>
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-text" aria-hidden="true">

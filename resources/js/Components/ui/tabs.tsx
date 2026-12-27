@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 const LIST_CLASS = 'inline-flex items-center gap-1 rounded-full border border-border bg-card p-1';
 
 const TRIGGER_CLASS =
-  "relative inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3.5 text-[0.8125rem] font-medium whitespace-nowrap text-text-secondary transition-all duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] hover:bg-card/60 hover:text-nav-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-card data-[state=active]:text-text data-[state=active]:shadow-lift";
+  "relative inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap text-text-secondary transition-all duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] hover:bg-card/60 hover:text-nav-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-card data-[state=active]:text-text data-[state=active]:shadow-lift";
 
 function Tabs({ className, ...props }: ComponentProps<typeof TabsPrimitive.Root>) {
   return <TabsPrimitive.Root data-slot="tabs" className={cn('flex flex-col gap-3', className)} {...props} />;

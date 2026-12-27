@@ -13,7 +13,7 @@ export default function Logo({ compact = false }: LogoProps) {
     <a
       href="/"
       aria-label="RelaxBoss, ke Beranda"
-      className="inline-flex min-h-11 items-center gap-2 text-xl font-semibold text-text"
+      className="inline-flex min-h-11 items-center gap-2 text-h3 font-semibold text-text"
     >
       <img src="/images/logo-relaxboss.png" width={32} height={32} alt="" className="size-8 rounded-lg" />
       <span className={compact ? 'sr-only min-[26rem]:not-sr-only' : undefined}>RelaxBoss</span>

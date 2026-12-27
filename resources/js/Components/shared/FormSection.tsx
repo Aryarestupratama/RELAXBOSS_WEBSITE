@@ -40,7 +40,7 @@ export default function FormSection({ id, title, intro, icon: Icon, tone, aside,
             <Icon className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id={`${id}-title`} className="text-lg leading-snug font-bold tracking-tight">
+            <h2 id={`${id}-title`} className="text-h3 leading-snug font-bold tracking-tight">
               {title}
             </h2>
             {intro ? <CardDescription className="mt-0.5">{intro}</CardDescription> : null}

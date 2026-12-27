@@ -50,7 +50,7 @@ export default function AsesmenShow({ attempt }: AsesmenShowProps) {
 
         <section aria-labelledby="hasil-subskala" data-load className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="hasil-subskala" className="text-lg leading-snug font-bold tracking-tight">
+            <h2 id="hasil-subskala" className="text-h3 leading-snug font-bold tracking-tight">
               Hasil per subskala
             </h2>
             <Badge variant="outline">{attempt.sub_scales.length} subskala</Badge>
@@ -87,7 +87,7 @@ export default function AsesmenShow({ attempt }: AsesmenShowProps) {
 
         <section aria-labelledby="rekomendasi-ai" data-load className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="rekomendasi-ai" className="text-lg leading-snug font-bold tracking-tight">
+            <h2 id="rekomendasi-ai" className="text-h3 leading-snug font-bold tracking-tight">
               Rekomendasi AI
             </h2>
             <Badge variant="outline">

@@ -6,7 +6,7 @@
             @if ($number !== null)
                 <span class="text-xs tabular-nums text-text-muted" aria-hidden="true">{{ sprintf('%02d', $number) }}</span>
             @endif
-            <h2 id="{{ $id }}-judul" class="text-xl! leading-snug font-extrabold! tracking-tight md:text-[1.75rem]!">{{ $title }}</h2>
+            <h2 id="{{ $id }}-judul" class="text-h2! leading-snug font-extrabold! tracking-tight">{{ $title }}</h2>
         </div>
         <div class="mt-3 space-y-3 leading-relaxed md:mt-4 {{ $highlight ? 'text-text' : 'text-text-secondary' }} [&_a]:font-bold [&_a]:text-text [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-nav-hover">
             {{ $slot }}

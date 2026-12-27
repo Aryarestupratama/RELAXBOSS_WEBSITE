@@ -37,7 +37,7 @@ const MOODS: MoodValue[] = [1, 2, 3, 4, 5];
 const AROUSALS: ArousalValue[] = ['energized', 'tired'];
 const TOP_LINK = 'inline-flex min-h-11 items-center gap-2 text-sm font-medium text-text hover:text-nav-hover';
 const CHIP =
-  'flex min-h-9 cursor-pointer items-center gap-2 rounded-xl border px-3.5 text-[0.8125rem] text-text md:text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring';
+  'flex min-h-9 cursor-pointer items-center gap-2 rounded-xl border px-3.5 text-sm text-text md:text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring';
 
 /** SCR-029. Ruang tulis: kertas bergaris yang menulis seperti mesin tik, dengan mode Ruang sunyi. */
 export default function Write({ limit, remaining, note_max_chars, initial_mood, initial_arousal, editing }: WriteProps) {
@@ -136,7 +136,7 @@ export default function Write({ limit, remaining, note_max_chars, initial_mood, 
   );
 
   const counter = (inQuietRoom: boolean) => (
-    <p id={inQuietRoom ? quietCounterId : counterId} className={inQuietRoom ? 'text-[0.8125rem] text-(--room-ink-soft)' : 'text-[0.8125rem] text-text-secondary'}>
+    <p id={inQuietRoom ? quietCounterId : counterId} className={inQuietRoom ? 'text-sm text-(--room-ink-soft)' : 'text-sm text-text-secondary'}>
       {form.data.note.length}/{note_max_chars}
     </p>
   );
@@ -182,7 +182,7 @@ export default function Write({ limit, remaining, note_max_chars, initial_mood, 
           )}
         </div>
 
-        <h1 className="mt-4 text-[2.125rem] leading-tight font-extrabold tracking-tight text-text md:mt-6 md:text-[2.625rem]">
+        <h1 className="mt-4 text-h1 leading-tight font-extrabold tracking-tight text-text md:mt-6">
           {editing ? 'Ubah catatan' : 'Tulis aja, nggak usah rapi.'}
         </h1>
 

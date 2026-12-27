@@ -51,7 +51,7 @@ const EASE = 'ease-[cubic-bezier(0.2,0.7,0.2,1)]';
 
 /* Item rail: pola yang sama dengan AppShell (hover pil --primary, aktif --soft-lavender dengan teks --text). */
 const railItem =
-  `group relative isolate flex h-14 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 text-[0.6875rem] font-medium text-primary transition-all duration-300 ${EASE} ` +
+  `group relative isolate flex h-14 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-medium text-primary transition-all duration-300 ${EASE} ` +
   'before:absolute before:inset-0 before:-z-10 before:scale-75 before:rounded-xl before:bg-primary before:opacity-0 before:transition-all before:duration-300 before:ease-[cubic-bezier(0.2,0.7,0.2,1)] ' +
   'hover:text-on-primary hover:before:scale-100 hover:before:opacity-100 ' +
   'aria-[current=page]:bg-soft-lavender aria-[current=page]:text-text aria-[current=page]:shadow-lift aria-[current=page]:before:opacity-0';
@@ -143,7 +143,7 @@ export default function AdminShell({ title, staggered = false, children }: Admin
 
         <main id="konten" className="mx-auto w-full max-w-7xl px-4 py-5 md:px-6 md:py-7">
           <div data-load={staggered ? undefined : ''}>
-            <p className="mb-3 hidden text-[0.8125rem] font-medium text-text-secondary md:block">RelaxBoss / Admin</p>
+            <p className="mb-3 hidden text-sm font-medium text-text-secondary md:block">RelaxBoss / Admin</p>
             {children}
           </div>
         </main>
@@ -162,7 +162,7 @@ export default function AdminShell({ title, staggered = false, children }: Admin
                     href={href}
                     data-press
                     aria-current={active ? 'page' : undefined}
-                    className={`group flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.625rem] font-medium tracking-tight transition-colors min-[360px]:text-[0.6875rem] duration-300 ${EASE} ${
+                    className={`group flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium tracking-tight transition-colors min-[360px]:text-xs duration-300 ${EASE} ${
                       active ? 'text-primary' : 'text-text-secondary hover:text-nav-hover'
                     }`}
                   >

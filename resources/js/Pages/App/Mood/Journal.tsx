@@ -109,7 +109,7 @@ export default function Journal({ entries: firstPage, next_before }: JournalProp
               Mood Tracker
             </Link>
             <div className="mt-3 flex items-center justify-between gap-3 md:mt-5">
-              <h1 className="text-[2.125rem] leading-tight font-extrabold tracking-tight text-text md:text-[2.875rem]">
+              <h1 className="text-h1 leading-tight font-extrabold tracking-tight text-text">
                 Buku harian
               </h1>
               <Link href="/app/mood/tulis" className={PILL}>
@@ -118,9 +118,9 @@ export default function Journal({ entries: firstPage, next_before }: JournalProp
             </div>
 
             {entries.length === 0 && nextBefore === null ? (
-              <div data-load className="mt-36 flex flex-col items-center text-center md:mt-56">
-                <img src="/images/mood/blob-buku.webp" width={512} height={496} alt="" className="h-auto w-24" />
-                <h2 className="mt-6 text-2xl font-bold text-text">Halaman pertamanya masih kosong.</h2>
+              <div data-load className="mt-16 md:mt-24 flex flex-col items-center text-center md:mt-56">
+                <img src="/images/mood/blob-buku.webp" width={512} height={496} alt="" className="h-auto w-20" />
+                <h2 className="mt-6 text-h2 font-bold text-text">Halaman pertamanya masih kosong.</h2>
                 <p className="mt-2 text-text-secondary">Tulis kapan pun kamu siap.</p>
                 <Link href="/app/mood/tulis" className={`${PILL} mt-7 min-h-12 px-8`}>
                   Mulai menulis
@@ -148,7 +148,7 @@ export default function Journal({ entries: firstPage, next_before }: JournalProp
                             alt={MOOD_CHOICE_LABELS[item.mood]}
                             className="size-7 shrink-0 object-contain"
                           />
-                          <span className="line-clamp-2 min-w-0 flex-1 font-[Patrick_Hand] text-xl break-words text-text md:line-clamp-1">
+                          <span className="line-clamp-2 min-w-0 flex-1 font-[Patrick_Hand] text-h3 break-words text-text md:line-clamp-1">
                             {item.note?.trim().split('\n')[0]}
                           </span>
                           <ChevronRight className="size-4 shrink-0 text-text-secondary" aria-hidden="true" />

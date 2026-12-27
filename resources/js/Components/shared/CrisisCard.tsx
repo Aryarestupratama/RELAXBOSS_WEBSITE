@@ -11,7 +11,7 @@ export default function CrisisCard() {
 
   return (
     <div role="alert" className="rounded-2xl bg-soft-peach p-5 text-text md:p-7">
-      <p className="text-lg font-bold">Kamu nggak harus hadapi ini sendirian.</p>
+      <p className="text-base font-bold">Kamu nggak harus hadapi ini sendirian.</p>
       {contact ? (
         <p className="mt-1">
           {contact.name.replace(/\s*\(.*\)$/, '')} · {contact.phone}

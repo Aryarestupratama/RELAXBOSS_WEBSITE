@@ -25,7 +25,7 @@ const MOODS: { value: MoodValue; label: string; selected: string }[] = [
 
 const PILL = 'inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-8 font-semibold text-on-primary transition-colors hover:bg-nav-hover disabled:opacity-50';
 const TEXT_LINK = 'inline-flex min-h-11 items-center font-semibold text-text underline underline-offset-4 hover:text-nav-hover';
-const HEADING = 'text-xl font-extrabold tracking-tight md:text-[1.75rem]';
+const HEADING = 'text-h2 font-extrabold tracking-tight';
 
 /** SCR-011 */
 export default function Dashboard({ first_name, week, last_attempt, article }: DashboardProps) {
@@ -54,10 +54,10 @@ export default function Dashboard({ first_name, week, last_attempt, article }: D
     <AppShell title="Dashboard" wide staggered>
       <div className="mx-auto max-w-[62rem]">
         <section data-load className="pt-4 text-center md:pt-12" aria-labelledby="judul-sapa">
-          <h1 id="judul-sapa" className="text-[2.25rem] leading-tight font-extrabold tracking-tight md:text-[3.5rem]">
+          <h1 id="judul-sapa" className="text-hero leading-tight font-extrabold tracking-tight">
             Halo, {first_name}.
           </h1>
-          <p id="tanya-mood" className="mt-2 text-lg text-text-secondary md:text-[1.375rem]">Hari ini rasanya gimana?</p>
+          <p id="tanya-mood" className="mt-2 text-h3 text-text-secondary">Hari ini rasanya gimana?</p>
 
           <form onSubmit={saveMood} noValidate>
             <div role="radiogroup" aria-labelledby="tanya-mood" className="mt-6 flex flex-wrap justify-center gap-3 md:mt-10 md:gap-7">
@@ -94,7 +94,7 @@ export default function Dashboard({ first_name, week, last_attempt, article }: D
         <div className="mt-10 grid gap-5 md:mt-20 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-6">
           <section data-load className="flex flex-col rounded-3xl bg-soft-lavender/70 p-6 md:p-8" aria-labelledby="judul-cerita">
             <h2 id="judul-cerita" className={HEADING}>Cerita ke RelaxMate</h2>
-            <p className="mt-2 text-text-secondary md:text-lg">Mau cerita sebentar?</p>
+            <p className="mt-2 text-text-secondary text-base">Mau cerita sebentar?</p>
             <form onSubmit={tell} className="mt-auto pt-6">
               <div className="flex items-center gap-2 rounded-2xl bg-card py-1.5 pr-3 pl-4 focus-within:ring-2 focus-within:ring-ring">
                 <label htmlFor="cerita" className="sr-only">Ceritamu</label>
@@ -115,7 +115,7 @@ export default function Dashboard({ first_name, week, last_attempt, article }: D
 
           <section data-load className="rounded-3xl border border-border bg-card p-6 md:p-8" aria-labelledby="judul-minggu">
             <div className="flex items-center justify-between gap-3">
-              <h2 id="judul-minggu" className="text-xl font-extrabold tracking-tight md:text-2xl">Minggumu</h2>
+              <h2 id="judul-minggu" className="text-h2 font-extrabold tracking-tight">Minggumu</h2>
               <Link href="/app/mood" className={`${TEXT_LINK} text-sm`}>Lihat pola</Link>
             </div>
             <ul className="mt-6 grid grid-cols-7 gap-1 text-center md:mt-12">
@@ -137,7 +137,7 @@ export default function Dashboard({ first_name, week, last_attempt, article }: D
         <section data-load className="mt-5 flex flex-col items-start gap-4 rounded-3xl bg-mood-2/35 p-6 md:mt-6 md:flex-row md:items-center md:justify-between md:px-8" aria-labelledby="judul-kondisi">
           <div>
             <h2 id="judul-kondisi" className={HEADING}>Kenali kondisimu</h2>
-            <p className="mt-1 text-text-secondary md:text-lg">
+            <p className="mt-1 text-text-secondary text-base">
               {last_attempt ? `Asesmen terakhir: ${last_attempt.completed_at.split(',')[0]}.` : 'Belum ada asesmen yang kamu kerjakan.'}
             </p>
           </div>
@@ -148,7 +148,7 @@ export default function Dashboard({ first_name, week, last_attempt, article }: D
           <section data-load className="mt-12 flex items-center justify-between gap-4 border-t border-border pt-5 pb-6 md:mt-20" aria-label="Bacaan buat hari ini">
             <div className="min-w-0 md:flex md:items-center md:gap-4">
               <p className="shrink-0 text-xs text-text-secondary md:border-r md:border-border md:pr-4 md:text-sm">Bacaan buat hari ini</p>
-              <p className="mt-2 font-bold text-text md:mt-0 md:text-lg">{article.title}</p>
+              <p className="mt-2 font-bold text-text md:mt-0 text-base">{article.title}</p>
             </div>
             <a href={`/artikel/${article.slug}`} className={`${TEXT_LINK} text-sm`} aria-label={`Baca ${article.title}`}>Baca</a>
           </section>

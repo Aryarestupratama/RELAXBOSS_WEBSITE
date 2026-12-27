@@ -37,7 +37,7 @@
 
     $video = (string) config('relaxboss.landing_video');
 
-    $h2 = 'text-2xl leading-tight font-bold tracking-tight md:text-[2rem]';
+    $h2 = 'text-h2 leading-tight font-bold tracking-tight';
     $wrap = 'mx-auto max-w-6xl px-4 py-12 md:py-20';
     $more = 'inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:text-nav-hover';
     $panel = 'rounded-2xl border border-border shadow-lift';
@@ -46,8 +46,8 @@
 @section('content')
     {{-- 1. Hero dan coba pilih mood --}}
     <section class="bg-background" aria-labelledby="judul-hero">
-        <div class="mx-auto max-w-6xl px-4 pt-10 pb-12 text-center md:pt-14 md:pb-20">
-            <h1 id="judul-hero" data-load class="mx-auto max-w-3xl text-[2rem] leading-[1.15] font-extrabold tracking-tight text-balance md:text-5xl md:leading-[1.15]">
+        <div class="mx-auto max-w-6xl px-4 pt-8 pb-8 text-center md:pt-12 md:pb-12">
+            <h1 id="judul-hero" data-load class="mx-auto max-w-3xl text-hero leading-[1.15] font-extrabold tracking-tight text-balance md:leading-[1.15]">
                 Anda yang mengendalikan stres, bukan sebaliknya.
             </h1>
             <p data-load class="mx-auto mt-4 max-w-md text-base text-text-secondary">
@@ -60,13 +60,13 @@
 
             <fieldset class="group/mood mt-10 min-w-0 {{ $panel }} bg-card p-3 text-left sm:p-6">
                 <legend class="sr-only">Hari ini rasanya gimana?</legend>
-                <p class="border-b border-border pb-3 text-lg font-bold" aria-hidden="true">Hari ini rasanya gimana?</p>
+                <p class="border-b border-border pb-3 text-base font-bold" aria-hidden="true">Hari ini rasanya gimana?</p>
                 <div class="mt-3 grid grid-cols-5 gap-1 sm:gap-3">
                     @foreach ($moods as $value => $mood)
                         <label class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-border px-0.5 py-3 text-center transition-colors hover:bg-surface-alt has-checked:border-primary has-checked:ring-1 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary {{ $mood['checked'] }}">
                             <input type="radio" name="mood-coba" value="{{ $value }}" autocomplete="off" class="sr-only">
                             <img src="{{ asset('images/mood/mood-'.$value.'.webp') }}" width="360" height="360" alt="" class="size-10 sm:size-14">
-                            <span class="text-[0.6875rem] leading-tight font-semibold sm:text-xs">{{ $mood['label'] }}</span>
+                            <span class="text-xs leading-tight font-semibold sm:text-xs">{{ $mood['label'] }}</span>
                         </label>
                     @endforeach
                 </div>
@@ -84,7 +84,7 @@
             <div class="group/rasa mt-8 grid items-center gap-6 md:grid-cols-[2fr_3fr] md:gap-8">
                 <div role="radiogroup" aria-labelledby="judul-rasa" class="flex flex-col gap-1">
                     @foreach ($feelings as $feeling)
-                        <label class="flex min-h-12 cursor-pointer items-center rounded-xl border-[1.5px] border-transparent px-3 text-lg font-semibold text-text-secondary transition-colors hover:text-primary has-checked:border-primary has-checked:bg-card has-checked:text-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
+                        <label class="flex min-h-12 cursor-pointer items-center rounded-xl border-[1.5px] border-transparent px-3 text-base font-semibold text-text-secondary transition-colors hover:text-primary has-checked:border-primary has-checked:bg-card has-checked:text-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
                             <input id="rasa-{{ $feeling['id'] }}" type="radio" name="rasa" autocomplete="off" class="sr-only" @checked($loop->first)>
                             {{ $feeling['name'] }}
                         </label>
@@ -189,7 +189,7 @@
                         <span class="grid h-44 place-items-center rounded-xl bg-mood-3/20 p-3">
                             <img src="{{ asset('images/landing/'.($articleImages[$featured['category']] ?? 'emosi-stres-akademik.webp')) }}" alt="" loading="lazy" class="size-full min-h-0 object-contain">
                         </span>
-                        <h3 class="mt-4 text-xl font-bold!">{{ $featured['title'] }}</h3>
+                        <h3 class="mt-4 text-h3 font-bold!">{{ $featured['title'] }}</h3>
                         <span class="mt-auto inline-flex items-center gap-2 pt-3 text-sm font-semibold">Baca <x-icon name="arrow-right" class="size-4" /></span>
                     </a>
                     @if ($articles->count() > 1)
@@ -218,14 +218,14 @@
 
     {{-- 7. Ajakan akhir --}}
     <section class="bg-background" aria-labelledby="judul-penutup">
-        <div class="mx-auto max-w-6xl px-4 pt-4 pb-12 md:pb-16">
+        <div class="mx-auto max-w-6xl px-4 pt-4 pb-8 md:pb-16">
             <div class="flex flex-col gap-6 rounded-2xl border border-border sm:flex-row sm:items-center sm:justify-between bg-soft-lavender/60 p-6 md:p-8">
                 <div>
                     <h2 id="judul-penutup" class="{{ $h2 }}">Nggak harus beres hari ini.</h2>
                     <p class="mt-2 text-text-secondary">Cukup mulai dari satu hal kecil.</p>
                     <x-account-cta label="Buat akun gratis" class="mt-4 rounded-full! px-5 text-sm" />
                 </div>
-                <img src="{{ asset('images/mood/blob-tenang.webp') }}" width="512" height="426" alt="" loading="lazy" class="h-auto w-35 shrink-0 self-center md:mr-6 md:w-50">
+                <img src="{{ asset('images/mood/blob-tenang.webp') }}" width="512" height="426" alt="" loading="lazy" class="h-auto w-30 shrink-0 self-center md:mr-6 md:w-42.5">
             </div>
         </div>
     </section>

@@ -73,7 +73,7 @@ function Section({
   return (
     <section aria-labelledby={id} data-load className="flex flex-col gap-3">
       <div>
-        <h2 id={id} className="text-lg leading-snug font-bold tracking-tight">
+        <h2 id={id} className="text-h3 leading-snug font-bold tracking-tight">
           {title}
         </h2>
         {note ? <p className="mt-0.5 text-sm text-text-secondary">{note}</p> : null}
@@ -208,9 +208,9 @@ export default function Dashboard({ stats, min_group_size }: DashboardProps) {
                   </CardHeader>
                   <CardContent className="flex flex-col gap-2">
                     {item.value === null ? (
-                      <p className="text-lg font-semibold text-text-muted">Belum cukup data</p>
+                      <p className="text-base font-semibold text-text-muted">Belum cukup data</p>
                     ) : (
-                      <p className="text-3xl leading-none font-bold tracking-tight tabular-nums">{item.value}</p>
+                      <p className="text-h2 leading-none font-bold tracking-tight tabular-nums">{item.value}</p>
                     )}
                     {item.value === null ? (
                       <CardDescription>Persentase tampil bila kohort minimal {min_group_size} orang.</CardDescription>
@@ -221,7 +221,7 @@ export default function Dashboard({ stats, min_group_size }: DashboardProps) {
                       </div>
                     )}
                   </CardContent>
-                  <p className="mt-auto rounded-2xl border border-border/60 bg-card p-3 text-[0.8125rem] leading-relaxed text-text-secondary">
+                  <p className="mt-auto rounded-2xl border border-border/60 bg-card p-3 text-sm leading-relaxed text-text-secondary">
                     {item.description}
                   </p>
                 </Card>

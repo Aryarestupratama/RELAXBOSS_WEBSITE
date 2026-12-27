@@ -28,7 +28,7 @@ function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
 }
 
 function DialogTitle({ className, ...props }: ComponentProps<'h2'>) {
-  return <h2 data-slot="dialog-title" className={cn('text-base leading-snug font-bold outline-none md:text-lg', className)} {...props} />;
+  return <h2 data-slot="dialog-title" className={cn('text-h3 leading-snug font-bold outline-none', className)} {...props} />;
 }
 
 function DialogDescription({ className, ...props }: ComponentProps<'p'>) {

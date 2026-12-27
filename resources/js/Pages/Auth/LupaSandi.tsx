@@ -31,14 +31,14 @@ export default function LupaSandi({ status, expireMinutes }: LupaSandiProps) {
   return (
     <GuestLayout title="Lupa Kata Sandi">
       <div data-m-enter className="text-center">
-        <h1 className="text-[1.625rem] leading-tight font-semibold tracking-tight">Lupa kata sandi?</h1>
-        <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-text-secondary">Masukkan emailmu. Kalau terdaftar, kami kirim tautan untuk membuat kata sandi baru.</p>
+        <h1 className="text-h1 leading-tight font-semibold tracking-tight">Lupa kata sandi?</h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">Masukkan emailmu. Kalau terdaftar, kami kirim tautan untuk membuat kata sandi baru.</p>
       </div>
 
       <form data-m-enter onSubmit={submit} noValidate className="mt-5 space-y-3.5">
         {status === 'reset-link-sent' ? (
-          <Alert className="px-3 py-2.5 text-[0.8125rem]">
-            <AlertDescription className="text-[0.8125rem]">
+          <Alert className="px-3 py-2.5 text-sm">
+            <AlertDescription className="text-sm">
               Kalau email itu terdaftar, tautan untuk mengatur ulang kata sandi sudah kami kirim. Cek
               kotak masuk dan folder spam.
             </AlertDescription>
@@ -62,12 +62,12 @@ export default function LupaSandi({ status, expireMinutes }: LupaSandiProps) {
 
         <AuthSubmitButton processing={form.processing}>Kirim tautan</AuthSubmitButton>
 
-        <p className="text-[0.8125rem] text-text-secondary">
+        <p className="text-sm text-text-secondary">
           Tautannya berlaku {expireMinutes} menit. Belum ada emailnya? Periksa folder spam dulu.
         </p>
       </form>
 
-      <p data-m-enter className="mt-5 text-center text-[0.8125rem] text-text-secondary">
+      <p data-m-enter className="mt-5 text-center text-sm text-text-secondary">
         Ingat kata sandimu?{' '}
         <Link href="/masuk" className={AUTH_LINK}>
           Kembali masuk

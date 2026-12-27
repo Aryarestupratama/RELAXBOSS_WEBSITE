@@ -26,7 +26,7 @@ export default function PageHeader({ title, description, back, actions, classNam
       {back ? (
         <Link
           href={back.href}
-          className="group inline-flex min-h-11 items-center gap-2 text-[0.8125rem] font-medium text-text-secondary transition-colors hover:text-nav-hover"
+          className="group inline-flex min-h-11 items-center gap-2 text-sm font-medium text-text-secondary transition-colors hover:text-nav-hover"
         >
           <ArrowLeft className="size-4 transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true" />
           {back.label}
@@ -34,7 +34,7 @@ export default function PageHeader({ title, description, back, actions, classNam
       ) : null}
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h1 className="text-2xl leading-tight font-bold tracking-tight md:text-[1.75rem]">{title}</h1>
+          <h1 className="text-h1 leading-tight font-bold tracking-tight">{title}</h1>
           {description ? <p className="mt-1 max-w-prose text-sm text-text-secondary">{description}</p> : null}
         </div>
         {actions}

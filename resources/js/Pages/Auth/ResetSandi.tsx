@@ -33,8 +33,8 @@ export default function ResetSandi({ token, email, minPasswordLength }: ResetSan
   return (
     <GuestLayout title="Kata Sandi Baru">
       <div data-m-enter className="text-center">
-        <h1 className="text-[1.625rem] leading-tight font-semibold tracking-tight">Buat kata sandi baru</h1>
-        <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-text-secondary">
+        <h1 className="text-h1 leading-tight font-semibold tracking-tight">Buat kata sandi baru</h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
           {email ? (
             <>
               Untuk akun <strong className="text-text">{email}</strong>. Setelah disimpan, kamu masuk
@@ -48,8 +48,8 @@ export default function ResetSandi({ token, email, minPasswordLength }: ResetSan
 
       <form data-m-enter onSubmit={submit} noValidate className="mt-5 space-y-3.5">
         {linkInvalid ? (
-          <Alert variant="destructive" className="px-3 py-2.5 text-[0.8125rem]">
-            <AlertDescription className="text-[0.8125rem]">
+          <Alert variant="destructive" className="px-3 py-2.5 text-sm">
+            <AlertDescription className="text-sm">
               Tautan reset ini tidak valid atau sudah kedaluwarsa.{' '}
               <Link href="/lupa-sandi" className={AUTH_LINK}>
                 Minta tautan baru

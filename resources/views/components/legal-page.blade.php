@@ -9,7 +9,7 @@
 @endphp
 
 <div class="bg-background">
-    <div class="mx-auto max-w-6xl px-4 pt-6 pb-12 md:pt-14 md:pb-20">
+    <div class="mx-auto max-w-6xl px-4 pt-6 pb-8 md:pt-12 md:pb-12">
         {{-- 1. Kepala: pilihan dokumen, judul, pengantar, tanggal --}}
         <header class="text-center">
             <nav data-load aria-label="Dokumen hukum">
@@ -24,9 +24,9 @@
                     @endforeach
                 </ul>
             </nav>
-            <h1 id="judul-hukum" data-load class="mt-4 text-[2rem] leading-[1.2] font-extrabold tracking-tight text-balance md:text-[3.5rem]">{{ $title }}</h1>
-            <p data-load class="mx-auto mt-4 max-w-xl text-base leading-relaxed text-text-secondary md:text-lg">{{ $intro }}</p>
-            <p data-load class="mt-4 text-xs text-text-muted md:text-[0.8125rem]">Diperbarui {{ $updated }}</p>
+            <h1 id="judul-hukum" data-load class="mt-4 text-h1 leading-[1.2] font-extrabold tracking-tight text-balance">{{ $title }}</h1>
+            <p data-load class="mx-auto mt-4 max-w-xl text-base leading-relaxed text-text-secondary">{{ $intro }}</p>
+            <p data-load class="mt-4 text-xs text-text-muted md:text-sm">Diperbarui {{ $updated }}</p>
         </header>
 
         {{-- 2. Ringkasan: menumpuk di HP, tiga kolom di layar lebar --}}
@@ -36,7 +36,7 @@
                 <ul class="divide-y divide-border border-y border-border md:grid md:grid-cols-3 md:divide-x md:divide-y-0">
                     @foreach ($summary as $point)
                         <li class="py-4 md:px-8 md:py-7 md:first:pl-0 md:last:pr-0">
-                            <p class="text-base leading-snug font-bold text-text md:text-lg">{{ $point['title'] }}</p>
+                            <p class="text-base leading-snug font-bold text-text">{{ $point['title'] }}</p>
                             <p class="mt-1.5 text-sm leading-relaxed text-text-secondary md:mt-2 md:text-base">{{ $point['text'] }}</p>
                         </li>
                     @endforeach

@@ -9,7 +9,7 @@
                 </span>
                 <x-ui.badge variant="soft" tone="lavender">{{ $item['category_label'] }}</x-ui.badge>
             </div>
-            <x-ui.card.title tag="h2" class="text-xl">
+            <x-ui.card.title tag="h2" class="text-h3">
                 {{-- Satu tautan; after:inset-0 membuat seluruh kartu bisa diklik --}}
                 <a href="{{ url('/artikel/'.$item['slug']) }}" class="text-text after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none">{{ $item['title'] }}</a>
             </x-ui.card.title>

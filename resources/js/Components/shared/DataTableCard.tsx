@@ -45,7 +45,7 @@ export default function DataTableCard({
     <section aria-labelledby={titleId} data-load className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
         <div>
-          <h2 id={titleId} className="text-lg leading-snug font-bold tracking-tight">
+          <h2 id={titleId} className="text-h3 leading-snug font-bold tracking-tight">
             {title}
           </h2>
           {description ? <p className="mt-0.5 text-sm text-text-secondary">{description}</p> : null}

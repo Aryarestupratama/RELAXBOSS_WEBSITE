@@ -9,7 +9,7 @@
     ]));
     $canonical = rtrim($canonical, '?');
     $title = $activeCategoryLabel ? 'Artikel '.$activeCategoryLabel.' | RelaxBoss' : 'Artikel | RelaxBoss';
-    $tab = 'inline-flex min-h-11 items-center border-b-2 border-transparent text-[0.9375rem] font-medium whitespace-nowrap md:text-base text-text-secondary transition-colors hover:text-primary aria-[current=page]:border-primary aria-[current=page]:font-bold aria-[current=page]:text-primary';
+    $tab = 'inline-flex min-h-11 items-center border-b-2 border-transparent text-sm font-medium whitespace-nowrap md:text-base text-text-secondary transition-colors hover:text-primary aria-[current=page]:border-primary aria-[current=page]:font-bold aria-[current=page]:text-primary';
     // Tab kategori menjaga kata kunci yang sedang dicari; "Hapus pencarian" menjaga kategori.
     $withTerm = function (?string $kategori) use ($searchTerm): string {
         $query = http_build_query(array_filter(['kategori' => $kategori, 'q' => $searchTerm]));
@@ -39,10 +39,10 @@
 
 @section('content')
     <div class="bg-background">
-        <div class="mx-auto max-w-6xl px-4 pt-10 pb-14 md:pt-20 md:pb-20">
+        <div class="mx-auto max-w-6xl px-4 pt-8 pb-8 md:pt-12 md:pb-12">
             {{-- 1. Judul, tab kategori, dan pencarian --}}
-            <h1 data-load class="max-w-xs text-[2.25rem] leading-[1.2] font-extrabold tracking-tight sm:max-w-none md:text-[3.5rem]">Bacaan buat hari yang berat.</h1>
-            <p data-load class="mt-4 max-w-sm text-base text-text-secondary sm:max-w-none md:text-lg">Pendek, gampang dipahami, dan bisa dibaca pelan-pelan.</p>
+            <h1 data-load class="max-w-xs text-h1 leading-[1.2] font-extrabold tracking-tight sm:max-w-none">Bacaan buat hari yang berat.</h1>
+            <p data-load class="mt-4 max-w-sm text-base text-text-secondary sm:max-w-none">Pendek, gampang dipahami, dan bisa dibaca pelan-pelan.</p>
 
             <div class="mt-6 flex flex-col gap-3 border-b border-border pb-5 md:mt-12 md:flex-row md:items-center md:justify-between md:gap-6">
                 <nav aria-label="Kategori artikel" class="min-w-0 overflow-x-auto">
@@ -88,14 +88,14 @@
                 @endif
 
                 @if ($featured)
-                    <article class="group relative grid items-center gap-5 border-b border-border py-10 md:grid-cols-2 md:gap-12 md:py-12">
+                    <article class="group relative grid items-center gap-5 border-b border-border py-8 md:grid-cols-2 md:gap-12 md:py-12">
                         <div class="h-56 rounded-3xl bg-mood-3/25 md:h-[21rem]" aria-hidden="true"></div>
                         <div class="min-w-0">
                             <p class="text-sm font-semibold text-text-secondary">{{ $featured['category_label'] }}</p>
-                            <h2 class="mt-3 text-[1.75rem] leading-tight font-extrabold tracking-tight md:text-4xl">
+                            <h2 class="mt-3 text-h2 leading-tight font-extrabold tracking-tight">
                                 <a href="{{ url('/artikel/'.$featured['slug']) }}" class="text-text after:absolute after:inset-0 group-hover:underline">{{ $featured['title'] }}</a>
                             </h2>
-                            <p class="mt-4 text-base text-text-secondary md:text-lg">{{ $featured['excerpt'] }}</p>
+                            <p class="mt-4 text-base text-text-secondary">{{ $featured['excerpt'] }}</p>
                             <p class="mt-4 text-sm text-text-muted">{{ $featured['reading_minutes'] }} menit baca</p>
                         </div>
                     </article>
@@ -107,7 +107,7 @@
                             <span class="size-16 shrink-0 rounded-2xl md:size-20 {{ $tones[$loop->index % 4] }}" aria-hidden="true"></span>
                             <div class="min-w-0 flex-1">
                                 <p class="text-xs font-semibold text-text-secondary">{{ $item['category_label'] }}</p>
-                                <h2 class="mt-1 text-base! leading-snug font-bold! md:text-lg!">
+                                <h2 class="mt-1 text-h3! leading-snug font-bold!">
                                     <a href="{{ url('/artikel/'.$item['slug']) }}" class="text-text after:absolute after:inset-0 group-hover:underline">{{ $item['title'] }}</a>
                                 </h2>
                                 <p class="mt-1 truncate text-sm text-text-secondary">{{ $item['excerpt'] }}</p>

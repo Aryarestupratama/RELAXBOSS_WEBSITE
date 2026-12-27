@@ -28,7 +28,7 @@ export default function SwitchField({ id, label, checked, onChange, hint, error,
             {label}
           </label>
           {hint ? (
-            <p id={hintId} className="mt-0.5 text-[0.8125rem] leading-snug text-text-secondary">
+            <p id={hintId} className="mt-0.5 text-sm leading-snug text-text-secondary">
               {hint}
             </p>
           ) : null}

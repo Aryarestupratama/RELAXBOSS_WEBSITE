@@ -153,7 +153,7 @@ export default function Kerjakan({ assessment }: KerjakanProps) {
             key={question.id}
             ref={headingRef}
             tabIndex={-1}
-            className="mt-3 text-[1.75rem] leading-tight font-extrabold tracking-tight outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 md:mt-4 md:text-[2.5rem]"
+            className="mt-3 text-h1 leading-tight font-extrabold tracking-tight outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 md:mt-4"
           >
             {question.text}
           </h1>

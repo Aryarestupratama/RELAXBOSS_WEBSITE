@@ -126,7 +126,7 @@ export default function AppShell({ title, wide = false, staggered = false, fill 
 
         <header className="relative z-40 shrink-0 border-b border-border bg-card md:sticky md:top-0">
           <div className="flex h-16 items-center justify-between gap-3 px-5 md:grid md:h-18 md:grid-cols-[1fr_auto_1fr] md:px-8">
-            <a href="/" aria-label="RelaxBoss, ke Beranda" className="inline-flex min-h-11 items-center gap-2 justify-self-start text-lg font-semibold text-text">
+            <a href="/" aria-label="RelaxBoss, ke Beranda" className="inline-flex min-h-11 items-center gap-2 justify-self-start text-base font-semibold text-text">
               <img src="/images/logo-relaxboss.png" width={32} height={32} alt="" className="size-8 rounded-lg" />
               RelaxBoss
             </a>
@@ -147,7 +147,7 @@ export default function AppShell({ title, wide = false, staggered = false, fill 
           id="konten"
           className={`mx-auto w-full px-4 py-5 md:px-6 md:py-7 ${fill ? 'max-w-none md:px-8' : wide ? 'max-w-7xl' : 'max-w-4xl'} ${
             fill ? 'flex min-h-0 flex-1 flex-col' : ''
-          } [&_h1:not([class])]:text-2xl md:[&_h1:not([class])]:text-[1.75rem] [&_h2:not([class])]:text-lg`}
+          } [&_h1:not([class])]:text-h1 [&_h2:not([class])]:text-h3`}
         >
           <div data-load={staggered ? undefined : ''} className={fill ? 'flex min-h-0 flex-1 flex-col' : undefined}>
             {children}

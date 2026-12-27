@@ -124,7 +124,7 @@ export default function NotificationBell({ active }: { active: boolean }) {
       >
         <div className="flex min-h-0 w-full flex-col">
           <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-5 md:h-15">
-            <h2 id="panel-notifikasi" tabIndex={-1} autoFocus className="text-lg font-bold outline-none md:text-base">
+            <h2 id="panel-notifikasi" tabIndex={-1} autoFocus className="text-h3 font-bold outline-none">
               Notifikasi
             </h2>
             <button

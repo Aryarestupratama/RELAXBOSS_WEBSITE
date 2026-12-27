@@ -100,7 +100,7 @@
     padding: var(--writing-line) 1.5rem 0;
     border: 0;
     font-family: 'Patrick Hand', 'Plus Jakarta Sans', system-ui, sans-serif;
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     line-height: var(--writing-line);
     letter-spacing: normal;
     white-space: pre-wrap;
@@ -317,7 +317,7 @@
     min-height: calc(var(--writing-line) * 8);
     padding: 0 0.25rem 0.5rem;
     font-family: 'Patrick Hand', 'Plus Jakarta Sans', system-ui, sans-serif;
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     line-height: var(--writing-line);
     white-space: pre-wrap;
     overflow-wrap: break-word;

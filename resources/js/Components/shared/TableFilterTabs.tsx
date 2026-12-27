@@ -15,7 +15,7 @@ type TableFilterTabsProps<K extends string> = {
 export default function TableFilterTabs<K extends string>({ label, basePath, options, current }: TableFilterTabsProps<K>) {
   return (
     <nav aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-text-secondary">
+      <span className="mr-1 inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary">
         <ListFilter className="size-4" aria-hidden="true" />
         Saring
       </span>

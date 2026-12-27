@@ -37,7 +37,7 @@ export default function StatCard({ label, value, icon: Icon, tone = 'lavender', 
           <Icon className="size-5" />
         </span>
       </div>
-      <dd className="text-3xl leading-none font-bold tracking-tight tabular-nums">{value}</dd>
+      <dd className="text-h2 leading-none font-bold tracking-tight tabular-nums">{value}</dd>
     </Card>
   );
 }

@@ -31,7 +31,7 @@ function AvatarFallback({ className, ...props }: ComponentProps<'span'>) {
   return (
     <span
       data-slot="avatar-fallback"
-      className={cn('grid size-full place-items-center bg-card/60 text-xl font-bold text-text', className)}
+      className={cn('grid size-full place-items-center bg-card/60 text-h3 font-bold text-text', className)}
       {...props}
     />
   );

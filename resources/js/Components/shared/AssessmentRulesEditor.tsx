@@ -83,7 +83,7 @@ export default function AssessmentRulesEditor({
               const range = ranges[name];
               return (
                 <li key={name}>
-                  <Badge variant="outline" className="px-3 py-1 text-[0.8125rem]">
+                  <Badge variant="outline" className="px-3 py-1 text-sm">
                     {name}: {range ? `${range.min} sampai ${range.max}` : 'belum bisa dihitung'}
                   </Badge>
                 </li>

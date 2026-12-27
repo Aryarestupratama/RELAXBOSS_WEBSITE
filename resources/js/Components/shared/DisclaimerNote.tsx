@@ -7,7 +7,7 @@ export default function DisclaimerNote({ children }: { children: ReactNode }) {
   return (
     <Alert role="note" className="rounded-2xl border-transparent border-l-4 border-l-primary px-4 py-3 shadow-card">
       <Info className="text-primary!" aria-hidden="true" />
-      <AlertDescription className="text-[0.8125rem] leading-relaxed text-text">{children}</AlertDescription>
+      <AlertDescription className="text-sm leading-relaxed text-text">{children}</AlertDescription>
     </Alert>
   );
 }

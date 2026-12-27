@@ -28,10 +28,10 @@ export default function Index({ assessments }: IndexProps) {
     <AppShell title="Asesmen" wide staggered>
       <div className="mx-auto max-w-[57rem] md:pt-10">
         <header data-load>
-          <h1 className="text-[2.25rem] leading-tight font-extrabold tracking-tight md:text-[3.125rem]">Lagi ngerasain yang mana?</h1>
+          <h1 className="text-h1 leading-tight font-extrabold tracking-tight">Lagi ngerasain yang mana?</h1>
           {empty ? null : (
             <div className="mt-3 flex flex-col items-start gap-1 md:flex-row md:items-center md:justify-between md:gap-6">
-              <p className="text-base leading-relaxed text-text-secondary md:text-xl">
+              <p className="text-h3 leading-relaxed text-text-secondary">
                 Jawab sesuai dua minggu terakhirmu. Nggak ada jawaban benar atau salah.
               </p>
               <Link href="/app/riwayat" className={`${TEXT_LINK} shrink-0`}>
@@ -43,11 +43,11 @@ export default function Index({ assessments }: IndexProps) {
 
         {empty ? (
           <section data-load className="flex flex-col items-center pt-14 text-center md:pt-24" aria-labelledby="judul-kosong">
-            <img src="/images/mood/blob-tidur.webp" width={512} height={496} alt="" className="h-auto w-35 md:w-50" />
-            <h2 id="judul-kosong" className="mt-8 text-2xl leading-tight font-extrabold tracking-tight md:text-[2.375rem]">
+            <img src="/images/mood/blob-tidur.webp" width={512} height={496} alt="" className="h-auto w-30 md:w-42.5" />
+            <h2 id="judul-kosong" className="mt-8 text-h2 leading-tight font-extrabold tracking-tight">
               Asesmennya lagi disiapkan.
             </h2>
-            <p className="mt-3 text-text-secondary md:text-lg">Sementara itu, kamu bisa catat dulu perasaanmu hari ini.</p>
+            <p className="mt-3 text-text-secondary text-base">Sementara itu, kamu bisa catat dulu perasaanmu hari ini.</p>
             <Link href="/app/mood" className={`${PILL} mt-8 px-8 shadow-lift`}>
               Catat perasaan
             </Link>
@@ -65,8 +65,8 @@ export default function Index({ assessments }: IndexProps) {
                   className={`flex flex-col items-start gap-6 rounded-3xl p-6 md:flex-row md:items-center md:justify-between md:p-10 ${TONES[index % TONES.length]}`}
                 >
                   <div className="min-w-0">
-                    {item.headline ? <p className="text-[0.8125rem] font-semibold text-text-secondary md:text-sm">{item.name}</p> : null}
-                    <h2 className="mt-2 text-[1.375rem]! leading-snug font-extrabold! tracking-tight md:text-[1.75rem]!">
+                    {item.headline ? <p className="text-sm font-semibold text-text-secondary md:text-sm">{item.name}</p> : null}
+                    <h2 className="mt-2 text-h2! leading-snug font-extrabold! tracking-tight">
                       {item.headline ?? item.name}
                     </h2>
                     <p className="mt-2 text-sm text-text-secondary md:mt-3 md:text-base">

@@ -38,7 +38,7 @@ export default function ActionTile({ icon: Icon, title, description, href, tone,
             <CardTitle className="mt-3 text-base font-bold">{title}</CardTitle>
           </CardHeader>
           <CardContent>
-            <CardDescription className="line-clamp-2 text-[0.8125rem] leading-relaxed">{description}</CardDescription>
+            <CardDescription className="line-clamp-2 text-sm leading-relaxed">{description}</CardDescription>
           </CardContent>
           {children ? <CardContent className="mt-2 flex flex-wrap items-center gap-1.5">{children}</CardContent> : null}
         </Card>
