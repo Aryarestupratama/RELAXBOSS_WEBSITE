@@ -1,23 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, router, useForm } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
-import AppShell from '@/Layouts/AppShell';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import ConfirmLeaveDialog from '@/Components/shared/ConfirmLeaveDialog';
 import LikertScale, { type LikertOption } from '@/Components/shared/LikertScale';
+import Toaster from '@/Components/shared/Toaster';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
-import { Badge } from '@/Components/ui/badge';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/Components/ui/breadcrumb';
-import { Button } from '@/Components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader } from '@/Components/ui/card';
-import { Progress } from '@/Components/ui/progress';
-import { Separator } from '@/Components/ui/separator';
 
 type Question = {
   id: number;
@@ -115,120 +101,98 @@ export default function Kerjakan({ assessment }: KerjakanProps) {
     router.visit(target.url, { method: target.method });
   };
 
+  const PILL =
+    'inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-8 font-semibold text-on-primary transition-colors hover:bg-nav-hover disabled:opacity-50';
+  const TOP_LINK = 'inline-flex min-h-11 items-center text-sm font-medium text-text-secondary hover:text-nav-hover';
+
   return (
-    <AppShell title={assessment.name} wide staggered>
-      <div className="mx-auto max-w-2xl">
-        <div data-load>
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link href="/app/asesmen">Asesmen</Link>
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link href={`/app/asesmen/${assessment.slug}`} className="max-w-[9rem] sm:max-w-xs">
-                    <span className="truncate">{assessment.name}</span>
-                  </Link>
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                <BreadcrumbPage>Mengerjakan</BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-
-          <div className="mt-1 flex items-center justify-between gap-3">
-            <Badge variant="lavender" className="px-3 py-1 text-xs font-semibold" aria-live="polite">
-              Butir {index + 1} dari {total}
-            </Badge>
-            <p className="text-xs text-text-secondary">{answeredCount} dari {total} terjawab</p>
-          </div>
-          <Progress value={index + 1} max={total} aria-label="Kemajuan pengerjaan" className="mt-2" />
-        </div>
-
-        {errors.answers ? (
-          <Alert variant="destructive" className="mt-4">
-            <AlertDescription>{errors.answers}</AlertDescription>
-          </Alert>
-        ) : null}
-
-        <Card data-load className="mt-4 gap-0 overflow-hidden">
-          <CardHeader className="gap-0 bg-soft-lavender px-5 py-5 md:px-6">
-            {index === 0 && assessment.instructions ? (
-              <Alert role="note" className="mb-4 rounded-xl border-transparent bg-card/70 px-3.5 py-2.5">
-                <Info aria-hidden="true" className="text-primary" />
-                <AlertDescription className="text-[0.8125rem] leading-relaxed text-text-secondary">
-                  {assessment.instructions}
-                </AlertDescription>
-              </Alert>
-            ) : null}
-            <h1
-              key={question.id}
-              ref={headingRef}
-              tabIndex={-1}
-              className="text-lg leading-snug font-bold tracking-tight outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 md:text-xl"
-            >
-              {question.text}
-            </h1>
-          </CardHeader>
-
-          <CardContent className="p-4 md:p-5">
+    <>
+      <Head title={`${assessment.name} | RelaxBoss`} />
+      <Toaster />
+      <div className="flex min-h-dvh flex-col bg-background px-5">
+        {/* Layar fokus: tanpa navigasi utama, hanya Keluar, kemajuan, dan Bantuan. */}
+        <header className="mx-auto flex w-full max-w-[66rem] flex-wrap items-center justify-between gap-x-4 pt-1 md:flex-nowrap md:pt-3">
+          <Link href={`/app/asesmen/${assessment.slug}`} className={TOP_LINK}>
+            Keluar
+          </Link>
+          <p className="text-xs text-text-secondary md:order-3 md:hidden" aria-hidden="true">
+            {index + 1} dari {total}
+          </p>
+          <div className="order-last flex w-full items-center gap-3 md:order-none md:w-auto">
             <div
-              key={question.id}
-              className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-2 motion-safe:duration-300"
+              role="progressbar"
+              aria-label="Kemajuan pengerjaan"
+              aria-valuemin={1}
+              aria-valuemax={total}
+              aria-valuenow={index + 1}
+              aria-valuetext={`Pertanyaan ${index + 1} dari ${total}`}
+              className="h-1.5 w-full overflow-hidden rounded-full bg-surface-alt md:w-[24.5rem]"
             >
-              <LikertScale
-                name={`butir-${question.id}`}
-                legend={question.text}
-                options={options}
-                value={current}
-                onChange={choose}
-                disabled={form.processing}
-              />
+              <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${((index + 1) / total) * 100}%` }} />
             </div>
-          </CardContent>
+            <p className="hidden shrink-0 text-xs text-text-secondary md:block" aria-hidden="true">
+              {index + 1} dari {total}
+            </p>
+          </div>
+          <a href="/konsultasi" className={TOP_LINK}>
+            Bantuan
+          </a>
+        </header>
 
-          <Separator />
+        <main id="konten" className="mx-auto flex w-full max-w-[37rem] flex-1 flex-col pt-7 pb-6 md:justify-center md:py-12">
+          {errors.answers ? (
+            <Alert variant="destructive" className="mb-4">
+              <AlertDescription>{errors.answers}</AlertDescription>
+            </Alert>
+          ) : null}
 
-          <CardFooter className="justify-between gap-3 p-4 md:px-5">
+          {assessment.instructions ? (
+            <p className="text-sm leading-relaxed text-text-secondary md:text-base">{assessment.instructions}</p>
+          ) : null}
+          <h1
+            key={question.id}
+            ref={headingRef}
+            tabIndex={-1}
+            className="mt-3 text-[1.75rem] leading-tight font-extrabold tracking-tight outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 md:mt-4 md:text-[2.5rem]"
+          >
+            {question.text}
+          </h1>
+
+          <div className="mt-8 md:mt-10">
+            <LikertScale
+              key={question.id}
+              name={`butir-${question.id}`}
+              legend={question.text}
+              options={options}
+              value={current}
+              onChange={choose}
+              disabled={form.processing}
+            />
+          </div>
+
+          <div className="mt-auto flex flex-col-reverse gap-2 pt-8 md:mt-0 md:flex-row md:items-center md:justify-between md:pt-10">
             {index > 0 ? (
-              <Button
-                variant="outline"
-                className="rounded-full! px-5 text-sm"
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center justify-center font-semibold text-text underline underline-offset-4 hover:text-nav-hover disabled:opacity-50"
                 onClick={() => setIndex(index - 1)}
                 disabled={form.processing}
               >
-                <ArrowLeft aria-hidden="true" />
                 Sebelumnya
-              </Button>
+              </button>
             ) : (
-              <span />
+              <span className="hidden md:block" />
             )}
-
-            {isLast ? (
-              <Button
-                className="rounded-full! px-5 text-sm"
-                onClick={submit}
-                disabled={current === null || form.processing}
-              >
-                {form.processing ? 'Memproses...' : 'Lihat hasil'}
-              </Button>
-            ) : (
-              <Button
-                className="rounded-full! px-5 text-sm"
-                onClick={() => setIndex(index + 1)}
-                disabled={current === null}
-              >
-                Berikutnya
-                <ArrowRight aria-hidden="true" />
-              </Button>
-            )}
-          </CardFooter>
-        </Card>
+            <button
+              type="button"
+              className={PILL}
+              onClick={isLast ? submit : () => setIndex(index + 1)}
+              disabled={current === null || form.processing}
+            >
+              {isLast ? (form.processing ? 'Memproses...' : 'Lihat hasil') : 'Lanjut'}
+            </button>
+          </div>
+        </main>
       </div>
 
       <ConfirmLeaveDialog
@@ -240,6 +204,6 @@ export default function Kerjakan({ assessment }: KerjakanProps) {
         onStay={() => setPending(null)}
         onLeave={leave}
       />
-    </AppShell>
+    </>
   );
 }
