@@ -3,134 +3,80 @@
 @section('title', 'Konsultasi Profesional | RelaxBoss')
 @section('description', 'Kapan sebaiknya mencari bantuan profesional untuk stres, dan daftar kontak bantuan yang bisa kamu hubungi.')
 
+@php
+    // Bukan urutan langkah, jadi tanpa nomor.
+    $signs = [
+        'Rasa tertekan sudah berminggu-minggu dan mengganggu kuliah, tidur, atau makan.',
+        'Hal yang dulu kamu suka sekarang terasa hambar.',
+        'Kamu terus kewalahan dan susah mengatasinya sendiri.',
+        'Orang terdekat mulai khawatir.',
+    ];
+    $button = 'w-full rounded-full! px-8 md:w-auto';
+@endphp
+
 @section('content')
-    @php
-        // Pastel yang sama dengan Beranda dan Asesmen (Design 2); teks di atasnya --text.
-        $tones = ['bg-soft-lavender', 'bg-soft-sky', 'bg-soft-mint', 'bg-soft-peach'];
-        // Butir ini bukan urutan langkah, jadi tanpa nomor dan tanpa ikon (bento di bagian 3).
-        $signs = [
-            'Rasa tertekan berlangsung berminggu-minggu dan mengganggu kuliah, tidur, atau makanmu.',
-            'Kamu sulit menikmati hal yang dulu kamu sukai.',
-            'Kamu merasa kewalahan terus-menerus dan sulit mengatasinya sendiri.',
-            'Orang terdekat mulai mengkhawatirkan keadaanmu.',
-        ];
-    @endphp
+    <div class="bg-background">
+        <div class="mx-auto max-w-6xl px-4 pt-8 pb-12 md:pt-14 md:pb-20">
+            {{-- 1. Judul --}}
+            <section class="text-center" aria-labelledby="judul-konsultasi">
+                <h1 id="judul-konsultasi" data-load class="mx-auto max-w-2xl text-[2rem] leading-[1.2] font-extrabold tracking-tight text-balance md:text-[3.25rem] md:leading-[1.2] md:text-wrap">Kamu nggak harus hadapi ini sendirian.</h1>
+                <p data-load class="mx-auto mt-4 max-w-xl text-base text-text-secondary md:text-lg">Ngobrol dengan profesional itu wajar. Nggak perlu nunggu sampai parah.</p>
+            </section>
 
-    {{-- 1. Judul di tengah (pola Asesmen dan Artikel), tanpa ilustrasi dan tombol --}}
-    <section class="bg-background" aria-labelledby="judul-konsultasi">
-        <div class="mx-auto max-w-6xl px-4 pt-10 pb-6 text-center md:pt-14 md:pb-8">
-            <h1 id="judul-konsultasi" data-load class="text-[1.875rem] leading-[1.1] font-bold tracking-tight md:text-5xl lg:text-[3.25rem]">Konsultasi profesional</h1>
-            <p data-load class="mx-auto mt-4 max-w-xl text-base text-text-secondary">
-                RelaxBoss tidak menggantikan psikolog atau tenaga kesehatan jiwa.
-                Bicara dengan profesional itu wajar, tanpa perlu menunggu keadaan parah.
-            </p>
-        </div>
-    </section>
-
-    {{-- 2. Kotak darurat: tetap tampil karena ini inti halaman (warna krisis dari token) --}}
-    <section class="bg-background" aria-labelledby="darurat">
-        <div class="mx-auto max-w-6xl px-4 pb-10 md:pb-14">
-            <div data-reveal class="flex flex-col items-start gap-2 rounded-2xl border border-crisis-text/30 bg-crisis-bg px-4 py-3 text-crisis-text md:flex-row md:items-center md:gap-4 md:px-5">
-                <x-help-icon class="size-9 shrink-0" />
-                <div class="min-w-0 flex-1">
-                    <h2 id="darurat" class="text-base leading-snug font-bold">Kalau kamu sedang dalam bahaya</h2>
-                    <p class="mt-0.5 text-sm leading-snug">Kalau kamu berpikir menyakiti dirimu sendiri, hubungi bantuan sekarang atau minta seseorang menemanimu.</p>
-                </div>
-                <a href="#kontak-bantuan" class="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold underline underline-offset-4">Lihat kontak bantuan</a>
-            </div>
-        </div>
-    </section>
-
-    {{-- 3. Kapan sebaiknya mencari bantuan --}}
-    <section class="bg-surface-alt" aria-labelledby="kapan">
-        <div class="mx-auto max-w-6xl px-4 py-10 md:py-14">
-            <h2 id="kapan" data-reveal class="text-2xl leading-tight font-bold tracking-tight md:text-[2rem]">Kapan sebaiknya mencari bantuan</h2>
-            {{-- Bento: kartu pertama besar (dua kolom, dua baris), kartu krisis selebar penuh di bawah. --}}
-            <ul data-stagger class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($signs as $sign)
-                    @php
-                        $cell = [
-                            'lg:col-span-2 lg:row-span-2',
-                            'lg:col-span-2',
-                            'lg:col-span-1',
-                            'lg:col-span-1',
-                        ][$loop->index];
-                        $big = $loop->first;
-                    @endphp
-                    <li data-item class="{{ $cell }}">
-                        <x-ui.card data-lift class="h-full justify-between {{ $big ? 'bg-soft-lavender!' : '' }} transition-shadow duration-300 hover:shadow-lift-hover">
-                            <x-ui.card.content class="flex h-full flex-col gap-6">
-                                <span class="h-1 w-10 rounded-full bg-primary/30" aria-hidden="true"></span>
-                                <p class="{{ $big ? 'mt-auto text-xl leading-snug font-semibold md:text-2xl' : 'text-sm leading-relaxed md:text-base' }} text-text">{{ $sign }}</p>
-                            </x-ui.card.content>
-                        </x-ui.card>
-                    </li>
-                @endforeach
-                <li data-item class="sm:col-span-2 lg:col-span-4">
-                    <x-ui.card class="border-crisis-text/30 bg-crisis-bg! text-crisis-text">
-                        <x-ui.card.content>
-                            <p class="text-sm font-semibold md:text-base">Kamu punya pikiran untuk menyakiti diri sendiri.</p>
-                        </x-ui.card.content>
-                    </x-ui.card>
-                </li>
-            </ul>
-        </div>
-    </section>
-
-    {{-- 4. Kontak bantuan (hanya dari config, OQ-3), ditutup catatan sebaris --}}
-    <section id="kontak-bantuan" class="scroll-mt-24 bg-background" aria-labelledby="kontak">
-        <div class="mx-auto max-w-6xl px-4 pt-10 pb-14 md:pt-14 md:pb-20">
-            <h2 id="kontak" data-reveal class="text-2xl leading-tight font-bold tracking-tight md:text-[2rem]">Kontak bantuan</h2>
-
-            @if (count($contacts) === 0)
-                <div data-reveal="pop" class="mx-auto mt-6 flex max-w-xl flex-col items-center rounded-3xl bg-card shadow-lift px-5 py-10 text-center">
-                    <span class="grid size-16 place-items-center rounded-full bg-card text-primary" aria-hidden="true"><x-icon name="phone" class="size-7" /></span>
-                    <p class="mt-4 text-lg font-semibold text-text">Daftar kontak sedang disiapkan.</p>
-                </div>
-            @else
-                <ul data-stagger class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach ($contacts as $contact)
-                        @php
-                            $phone = $contact['phone'] ?? null;
-                            $link = $contact['url'] ?? null;
-                            $isDummy = (bool) ($contact['dummy'] ?? false);
-                        @endphp
-                        <li data-item>
-                            <x-ui.card class="h-full transition-shadow duration-300 hover:shadow-lift-hover" data-lift>
-                                <x-ui.card.header>
-                                    <span class="mb-1 grid size-11 place-items-center rounded-full text-primary {{ $tones[$loop->index % 4] }}" aria-hidden="true">
-                                        <x-icon name="phone" class="size-5" />
-                                    </span>
-                                    {{-- Tiga zona tetap agar semua kartu sejajar: nama (tinggi dua baris), kontak, catatan di dasar --}}
-                                    <x-ui.card.title class="sm:min-h-[3.2rem]">{{ $contact['name'] ?? '' }}</x-ui.card.title>
-                                </x-ui.card.header>
-
-                                <x-ui.card.content class="flex flex-col">
+            {{-- 2. Kontak bantuan, hanya dari config (OQ-3). Kontak pertama = layanan darurat. --}}
+            <section id="kontak-bantuan" class="mt-6 scroll-mt-24 md:mt-10" aria-label="Kontak bantuan">
+                @if (count($contacts) === 0)
+                    <p class="rounded-3xl bg-surface-alt px-5 py-10 text-center text-lg font-semibold">Daftar kontak sedang disiapkan.</p>
+                @else
+                    <ul class="grid gap-5 {{ count($contacts) > 1 ? 'md:grid-cols-2 md:gap-8' : 'mx-auto max-w-xl' }}">
+                        @foreach ($contacts as $contact)
+                            @php
+                                $phone = $contact['phone'] ?? null;
+                                $link = $contact['url'] ?? null;
+                                $tel = preg_replace('/[^0-9+,]/', '', preg_replace('/\s*(?:ext\.?|ekstensi)\s*(\d+)/i', ',$1', (string) $phone));
+                                $urgent = $loop->first;
+                            @endphp
+                            <li class="flex min-w-0 flex-col items-start rounded-3xl p-6 md:p-10 {{ $urgent ? 'bg-mood-3/50' : 'bg-soft-lavender' }}">
+                                <p class="font-semibold">{{ $urgent ? 'Butuh bantuan sekarang?' : 'Mau konsultasi dengan psikolog?' }}</p>
+                                <h2 class="mt-2 text-[1.375rem]! leading-snug font-bold! md:text-2xl!">{{ $contact['name'] ?? '' }}</h2>
+                                @if (filled($phone))
+                                    <p class="mt-3 max-w-full font-extrabold tracking-tight break-words {{ $urgent ? 'text-[2.5rem] md:text-[3.25rem]' : 'text-[1.875rem] md:text-[2.625rem]' }} leading-tight">{{ $phone }}</p>
+                                @endif
+                                @if ($contact['dummy'] ?? false)
+                                    <p class="mt-2 text-sm">Contoh sementara, bukan kontak yang sebenarnya.</p>
+                                @elseif ($urgent && filled($contact['note'] ?? null))
+                                    <p class="mt-2 text-text-secondary md:text-lg">{{ $contact['note'] }}</p>
+                                @endif
+                                <div class="mt-auto flex w-full flex-col items-center gap-2 pt-5 md:flex-row md:gap-6 md:pt-8">
                                     @if (filled($phone))
-                                        <a href="tel:{{ preg_replace('/[^0-9+,]/', '', preg_replace('/\s*(?:ext\.?|ekstensi)\s*(\d+)/i', ',$1', $phone)) }}" class="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{{ $phone }}</a>
+                                        <x-button-link href="tel:{{ $tel }}" :variant="$urgent ? 'primary' : 'outline'" class="{{ $button }} {{ $urgent ? '' : 'bg-card! hover:bg-primary!' }}" aria-label="{{ $urgent ? 'Telepon' : 'Hubungi' }} {{ $contact['name'] ?? '' }}">{{ $urgent ? 'Telepon sekarang' : 'Hubungi' }}</x-button-link>
                                     @endif
                                     @if (is_string($link) && str_starts_with($link, 'https://'))
-                                        <a href="{{ $link }}" rel="noopener noreferrer" class="inline-flex min-h-11 items-center text-sm font-medium break-all text-primary underline underline-offset-4">{{ $link }}</a>
+                                        <a href="{{ $link }}" rel="noopener noreferrer" class="inline-flex min-h-11 items-center font-semibold break-all text-primary underline underline-offset-4">Buka {{ preg_replace('/^www\./', '', (string) parse_url($link, PHP_URL_HOST)) }}</a>
                                     @endif
-                                </x-ui.card.content>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+                <p class="mx-auto mt-7 max-w-md text-center font-medium md:mt-8 md:max-w-none md:text-lg">Kalau kamu atau orang di dekatmu dalam bahaya, minta seseorang menemani dan segera ke IGD terdekat.</p>
+            </section>
 
-                                @if ($isDummy || filled($contact['note'] ?? null))
-                                    <x-ui.card.footer class="flex-col gap-4">
-                                        <x-ui.separator />
-                                        @if ($isDummy)
-                                            <p><x-ui.badge variant="soft" tone="peach">Contoh sementara, bukan kontak yang sebenarnya.</x-ui.badge></p>
-                                        @else
-                                            <p class="text-sm text-text-secondary">{{ $contact['note'] }}</p>
-                                        @endif
-                                    </x-ui.card.footer>
-                                @endif
-                            </x-ui.card>
-                        </li>
+            {{-- 3. Kapan sebaiknya mencari bantuan --}}
+            <section class="mt-16 md:mt-24" aria-labelledby="kapan">
+                <h2 id="kapan" class="text-[1.75rem]! leading-tight font-extrabold! tracking-tight md:text-4xl!">Kapan sebaiknya cari bantuan?</h2>
+                <ul class="mt-6 border-t border-border md:mt-8">
+                    @foreach ($signs as $sign)
+                        <li class="border-b border-border py-5 text-lg md:py-6 md:text-[1.375rem]">{{ $sign }}</li>
                     @endforeach
                 </ul>
-            @endif
+                <div class="mt-4 flex flex-col items-start gap-2 rounded-2xl bg-mood-3/50 px-5 py-5 md:flex-row md:items-center md:justify-between md:gap-6 md:px-6">
+                    <p class="text-lg font-bold md:text-[1.375rem]">Muncul pikiran untuk menyakiti diri sendiri.</p>
+                    <a href="#kontak-bantuan" class="inline-flex min-h-11 shrink-0 items-center font-semibold text-primary underline underline-offset-4">Hubungi bantuan</a>
+                </div>
+            </section>
 
-            <x-inline-note data-reveal class="mt-8">RelaxBoss bukan psikolog atau layanan medis, dan hasil Asesmen bukan diagnosis.</x-inline-note>
+            <p class="mt-10 text-sm text-text-secondary md:mt-14 md:text-base">RelaxBoss bukan psikolog atau layanan medis, dan hasil asesmen bukan diagnosis.</p>
         </div>
-    </section>
+    </div>
 @endsection
