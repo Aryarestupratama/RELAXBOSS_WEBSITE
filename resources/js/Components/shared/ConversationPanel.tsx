@@ -42,6 +42,7 @@ export default function ConversationPanel({ conversations, activeId, prevUrl, ne
       </button>
 
       <dialog
+        data-anim="drawer"
         ref={ref}
         aria-labelledby="daftar-percakapan"
         onClick={(event) => event.target === event.currentTarget && close()}

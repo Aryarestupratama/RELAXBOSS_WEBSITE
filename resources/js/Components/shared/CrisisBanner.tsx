@@ -24,7 +24,7 @@ export default function CrisisBanner() {
   const { crisisContacts = [] } = usePage<SharedProps>().props;
 
   return (
-    <Alert role="alert" className="border-crisis-text/30 bg-crisis-bg text-crisis-text">
+    <Alert data-no-motion role="alert" className="border-crisis-text/30 bg-crisis-bg text-crisis-text">
       <HelpIcon className="size-6" />
       <AlertTitle>Butuh bantuan sekarang?</AlertTitle>
       <AlertDescription className="text-crisis-text">

@@ -15,7 +15,7 @@ function Dialog({ className, ...props }: ComponentProps<'dialog'>) {
     <dialog
       data-slot="dialog"
       className={cn(
-        'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-3xl border border-border/60 bg-card p-5 text-card-foreground shadow-popover backdrop:bg-primary/40 md:p-6 motion-safe:open:animate-in motion-safe:open:fade-in-0 motion-safe:open:zoom-in-95 motion-safe:open:duration-200',
+        'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-3xl border border-border/60 bg-card p-5 text-card-foreground shadow-popover backdrop:bg-primary/40 md:p-6',
         className,
       )}
       {...props}

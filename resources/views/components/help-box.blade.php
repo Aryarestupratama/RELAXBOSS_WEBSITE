@@ -1,4 +1,4 @@
-<x-ui.alert variant="crisis" icon="heart" {{ $attributes }}>
+<x-ui.alert data-no-motion variant="crisis" icon="heart" {{ $attributes }}>
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <h2 class="text-h3 font-semibold">Butuh bantuan sekarang?</h2>

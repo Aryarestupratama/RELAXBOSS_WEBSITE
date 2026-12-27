@@ -257,7 +257,7 @@ export default function Show({
                 </div>
               ) : null}
 
-              <ol role="log" aria-live="polite" aria-label="Percakapan" className="flex flex-col gap-7">
+              <ol data-chat role="log" aria-live="polite" aria-label="Percakapan" className="flex flex-col gap-7">
                 {messages.map((message, index) => {
                   if (message.role === 'assistant' && message.is_crisis) {
                     return (
@@ -301,9 +301,9 @@ export default function Show({
                     <RelaxMateAvatar className="size-10! border border-border bg-card!" />
                     <p role="status" className="flex items-center gap-3 text-sm text-text-secondary">
                       <span className="flex items-center gap-1.5" aria-hidden="true">
-                        <span className="size-2 rounded-full bg-brand motion-safe:animate-pulse" />
-                        <span className="size-2 rounded-full bg-brand motion-safe:animate-pulse [animation-delay:200ms]" />
-                        <span className="size-2 rounded-full bg-brand motion-safe:animate-pulse [animation-delay:400ms]" />
+                        <span className="size-2 rounded-full bg-brand anim-dot" />
+                        <span className="size-2 rounded-full bg-brand anim-dot [animation-delay:200ms]" />
+                        <span className="size-2 rounded-full bg-brand anim-dot [animation-delay:400ms]" />
                       </span>
                       {RELAXMATE_TYPING}
                     </p>

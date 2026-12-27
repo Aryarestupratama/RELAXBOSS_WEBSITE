@@ -131,7 +131,7 @@ export default function AppShell({ title, wide = false, staggered = false, fill 
               RelaxBoss
             </a>
             <nav aria-label="Navigasi utama" className="hidden md:block">
-              <ul className="flex items-center gap-2">{links}</ul>
+              <ul data-slide="pill" data-slide-name="nav" className="flex items-center gap-2">{links}</ul>
             </nav>
             <div className="flex items-center gap-1 justify-self-end md:gap-3">
               <a href="/konsultasi" className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-text hover:text-nav-hover">
@@ -149,13 +149,13 @@ export default function AppShell({ title, wide = false, staggered = false, fill 
             fill ? 'flex min-h-0 flex-1 flex-col' : ''
           } [&_h1:not([class])]:text-h1 [&_h2:not([class])]:text-h3`}
         >
-          <div data-load={staggered ? undefined : ''} className={fill ? 'flex min-h-0 flex-1 flex-col' : undefined}>
+          <div data-seq={staggered ? undefined : ''} className={fill ? 'flex min-h-0 flex-1 flex-col' : undefined}>
             {children}
           </div>
         </main>
 
         <nav aria-label="Navigasi bawah" className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card md:hidden ${hideBottomNav ? 'hidden' : ''}`}>
-          <ul className="flex h-16 items-center justify-around px-2">{links}</ul>
+          <ul data-slide="pill" data-slide-name="bottom" className="flex h-16 items-center justify-around px-2">{links}</ul>
         </nav>
       </div>
     </>

@@ -34,6 +34,7 @@ export default function Kerjakan({ assessment }: KerjakanProps) {
   const errors = form.errors as Partial<Record<string, string>>;
 
   const [index, setIndex] = useState(0);
+  const [back, setBack] = useState(false); // arah geser pertanyaan
   const [pending, setPending] = useState<PendingVisit | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const allowLeave = useRef(false);
@@ -109,7 +110,7 @@ export default function Kerjakan({ assessment }: KerjakanProps) {
     <>
       <Head title={`${assessment.name} | RelaxBoss`} />
       <Toaster />
-      <div className="flex min-h-dvh flex-col bg-background px-5">
+      <div className="flex min-h-dvh flex-col overflow-x-clip bg-background px-5">
         {/* Layar fokus: tanpa navigasi utama, hanya Keluar, kemajuan, dan Bantuan. */}
         <header className="mx-auto flex w-full max-w-[66rem] flex-wrap items-center justify-between gap-x-4 pt-1 md:flex-nowrap md:pt-3">
           <Link href={`/app/asesmen/${assessment.slug}`} className={TOP_LINK}>
@@ -128,7 +129,7 @@ export default function Kerjakan({ assessment }: KerjakanProps) {
               aria-valuetext={`Pertanyaan ${index + 1} dari ${total}`}
               className="h-1.5 w-full overflow-hidden rounded-full bg-surface-alt md:w-[24.5rem]"
             >
-              <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${((index + 1) / total) * 100}%` }} />
+              <div className="h-full rounded-full bg-primary transition-[width] duration-450" style={{ width: `${((index + 1) / total) * 100}%` }} />
             </div>
             <p className="hidden shrink-0 text-xs text-text-secondary md:block" aria-hidden="true">
               {index + 1} dari {total}
@@ -153,12 +154,12 @@ export default function Kerjakan({ assessment }: KerjakanProps) {
             key={question.id}
             ref={headingRef}
             tabIndex={-1}
-            className="mt-3 text-h1 leading-tight font-extrabold tracking-tight outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 md:mt-4"
+            className={`mt-3 text-h1 leading-tight font-extrabold tracking-tight outline-none md:mt-4 ${back ? 'anim-prev' : 'anim-next'}`}
           >
             {question.text}
           </h1>
 
-          <div className="mt-8 md:mt-10">
+          <div key={question.id} className={`mt-8 md:mt-10 ${back ? 'anim-prev' : 'anim-next'}`}>
             <LikertScale
               key={question.id}
               name={`butir-${question.id}`}
@@ -175,7 +176,10 @@ export default function Kerjakan({ assessment }: KerjakanProps) {
               <button
                 type="button"
                 className="inline-flex min-h-11 items-center justify-center font-semibold text-text underline underline-offset-4 hover:text-nav-hover disabled:opacity-50"
-                onClick={() => setIndex(index - 1)}
+                onClick={() => {
+                  setBack(true);
+                  setIndex(index - 1);
+                }}
                 disabled={form.processing}
               >
                 Sebelumnya
@@ -186,7 +190,14 @@ export default function Kerjakan({ assessment }: KerjakanProps) {
             <button
               type="button"
               className={PILL}
-              onClick={isLast ? submit : () => setIndex(index + 1)}
+              onClick={
+                isLast
+                  ? submit
+                  : () => {
+                      setBack(false);
+                      setIndex(index + 1);
+                    }
+              }
               disabled={current === null || form.processing}
             >
               {isLast ? (form.processing ? 'Memproses...' : 'Lihat hasil') : 'Lanjut'}

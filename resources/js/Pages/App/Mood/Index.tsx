@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { ArrowRight, CircleAlert } from 'lucide-react';
 import AppShell from '@/Layouts/AppShell';
@@ -43,7 +43,7 @@ const addDays = (date: string, amount: number): string => {
 };
 
 /** Satu hari: wajah rata-rata, atau lingkaran putus-putus bila tidak ada catatan (termasuk hari yang belum tiba). */
-function DayCell({ cell, compact }: { cell: Cell; compact: boolean }) {
+function DayCell({ cell, compact, order }: { cell: Cell; compact: boolean; order: number }) {
   const { day, date } = cell;
   const level = day && day.average !== null ? moodLevel(day.average) : null;
   const name = day?.label ?? String(Number(date.slice(8)));
@@ -53,8 +53,9 @@ function DayCell({ cell, compact }: { cell: Cell; compact: boolean }) {
 
   return (
     <li
+      style={{ animationDelay: `${Math.min(order, 12) * 30}ms` }}
       className={cn(
-        'flex flex-col items-center rounded-2xl text-xs text-text-secondary',
+        'anim-rise flex flex-col items-center rounded-2xl text-xs text-text-secondary',
         compact ? 'gap-1 py-2' : 'gap-2 py-2 md:gap-4 md:py-3.5 md:text-sm',
         day?.is_today && 'bg-soft-lavender/60 font-bold text-text',
       )}
@@ -78,6 +79,17 @@ function DayCell({ cell, compact }: { cell: Cell; compact: boolean }) {
 function Pattern({ days }: { days: MoodDay[] }) {
   const [range, setRange] = useState<7 | 30>(7);
   const today = days.find((day) => day.is_today) ?? days[days.length - 1];
+  // Tinggi kotak berubah halus saat rentang diganti.
+  const box = useRef<HTMLDivElement>(null);
+  const height = useRef(0);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || !height.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.animate(
+      [{ height: `${height.current}px`, overflow: 'hidden' }, { height: `${el.offsetHeight}px`, overflow: 'hidden' }],
+      { duration: 250, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    );
+  }, [range]);
   if (!today) {
     return null;
   }
@@ -93,18 +105,21 @@ function Pattern({ days }: { days: MoodDay[] }) {
   });
 
   return (
-    <section data-load aria-labelledby="pola-title" className="mt-16 md:mt-24">
+    <section data-reveal aria-labelledby="pola-title" className="mt-16 md:mt-24">
       <div className="flex items-center justify-between gap-3">
         <h2 id="pola-title" className="text-h2 font-extrabold text-text">
           Polamu
         </h2>
-        <div role="group" aria-label="Rentang" className="flex rounded-2xl bg-surface-alt p-1">
+        <div role="group" aria-label="Rentang" data-slide="card" className="flex rounded-2xl bg-surface-alt p-1">
           {([7, 30] as const).map((value) => (
             <button
               key={value}
               type="button"
               aria-pressed={range === value}
-              onClick={() => setRange(value)}
+              onClick={() => {
+                height.current = box.current?.offsetHeight ?? 0;
+                setRange(value);
+              }}
               className="min-h-9 rounded-xl px-3 text-sm font-medium text-text-secondary aria-pressed:bg-card aria-pressed:font-bold aria-pressed:text-text aria-pressed:shadow-card md:px-4"
             >
               {value} hari
@@ -113,6 +128,8 @@ function Pattern({ days }: { days: MoodDay[] }) {
         </div>
       </div>
 
+      <div ref={box} className="flow-root">
+      <div key={range} className="anim-fade">
       {range === 30 ? (
         <div aria-hidden="true" className="mt-6 grid grid-cols-7 text-center text-xs text-text-secondary">
           {WEEKDAYS.map((weekday) => (
@@ -123,10 +140,12 @@ function Pattern({ days }: { days: MoodDay[] }) {
 
       <ul className={cn('grid grid-cols-7 gap-1 md:gap-4', range === 7 ? 'mt-6 md:mt-10' : 'mt-3')}>
         {range === 30 ? Array.from({ length: offset }, (_, index) => <li key={`kosong-${index}`} aria-hidden="true" />) : null}
-        {cells.map((cell) => (
-          <DayCell key={cell.date} cell={cell} compact={range === 30} />
+        {cells.map((cell, index) => (
+          <DayCell key={cell.date} cell={cell} compact={range === 30} order={index} />
         ))}
       </ul>
+      </div>
+      </div>
 
       <p className="mt-5 text-sm text-text-secondary md:mt-10">Polanya mulai kelihatan setelah beberapa hari.</p>
     </section>
@@ -140,9 +159,19 @@ export default function Index({ limit, remaining, days }: IndexProps) {
   const limitReached = remaining <= 0;
   const selected = limitReached ? undefined : MOODS.find((item) => item.value === form.data.mood);
 
+  const [saved, setSaved] = useState<MoodValue | null>(null);
+  useEffect(() => {
+    if (saved === null) return;
+    const timer = window.setTimeout(() => setSaved(null), 1800);
+    return () => window.clearTimeout(timer);
+  }, [saved]);
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    form.post('/app/mood', { preserveScroll: true, onSuccess: () => form.reset() });
+    form.post('/app/mood', { preserveScroll: true, onSuccess: () => {
+      setSaved(form.data.mood);
+      form.reset();
+    } });
   };
 
   /** Membawa pilihan mood dan tenaga ke Ruang tulis supaya tidak perlu memilih lagi. */
@@ -155,11 +184,19 @@ export default function Index({ limit, remaining, days }: IndexProps) {
 
   return (
     <AppShell title="Mood Tracker" staggered>
+      <div role="status" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center">
+        {saved ? (
+          <p className="anim-rise flex items-center gap-3 rounded-full border border-border bg-card py-2 pr-5 pl-3 text-sm font-bold text-text shadow-popover">
+            <img src={moodImage(saved)} width={360} height={360} alt="" className="anim-nod size-9 object-contain" />
+            Tersimpan
+          </p>
+        ) : null}
+      </div>
       <div className="mx-auto w-full max-w-[47rem] md:pt-10">
         <section
           data-load
           aria-labelledby="mood-title"
-          className={cn('rounded-3xl text-center transition-colors', selected && cn(selected.tint, 'px-3 py-8 md:px-8 md:py-12'))}
+          className={cn('mood-panel rounded-3xl text-center', selected && cn(selected.tint, 'px-3 py-8 md:px-8 md:py-12'))}
         >
           <h1 id="mood-title" className="text-h1 leading-tight font-extrabold tracking-tight text-text md:leading-[1.2]">
             Hari ini rasanya gimana?
@@ -171,7 +208,7 @@ export default function Index({ limit, remaining, days }: IndexProps) {
             <form onSubmit={submit} noValidate>
               <fieldset disabled={form.processing} aria-describedby={errors.mood ? 'mood-error' : undefined} className="mt-6 md:mt-10">
                 <legend className="sr-only">Perasaanmu sekarang</legend>
-                <div className="flex flex-wrap justify-center gap-3 md:gap-4">
+                <div data-slide="ring" className="flex flex-wrap justify-center gap-3 md:gap-4">
                   {MOODS.map(({ value, label }) => {
                     const checked = form.data.mood === value;
                     return (
@@ -210,7 +247,8 @@ export default function Index({ limit, remaining, days }: IndexProps) {
               )}
 
               {selected ? (
-                <>
+                <div className="anim-open">
+                  <div>
                   <fieldset disabled={form.processing} className="mt-8 md:mt-10">
                     <legend className="mx-auto text-text">Tenagamu gimana? (boleh dilewati)</legend>
                     <div className="mt-4 flex justify-center gap-3">
@@ -238,7 +276,8 @@ export default function Index({ limit, remaining, days }: IndexProps) {
                       Tulis ceritanya
                     </button>
                   </div>
-                </>
+                  </div>
+                </div>
               ) : null}
 
               <p className={cn('text-sm text-text-secondary', selected ? 'mt-6' : 'mt-8 md:mt-10')}>
@@ -250,7 +289,7 @@ export default function Index({ limit, remaining, days }: IndexProps) {
 
         <Pattern days={days} />
 
-        <Link data-load href="/app/mood/buku" className="group mt-16 flex items-center justify-between gap-4 rounded-3xl bg-soft-lavender p-6 md:mt-24 md:p-8">
+        <Link data-reveal href="/app/mood/buku" className="group mt-16 flex items-center justify-between gap-4 rounded-3xl bg-soft-lavender p-6 md:mt-24 md:p-8">
           <span>
             <span className="block text-h2 font-bold text-text">Buku harian</span>
             <span className="mt-1 block text-text-secondary">Baca lagi yang pernah kamu tulis.</span>

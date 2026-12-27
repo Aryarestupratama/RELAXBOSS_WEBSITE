@@ -13,12 +13,12 @@
         {{-- 1. Kepala: pilihan dokumen, judul, pengantar, tanggal --}}
         <header class="text-center">
             <nav data-load aria-label="Dokumen hukum">
-                <ul class="inline-flex items-center divide-x divide-border">
+                <ul data-slide="pill" data-slide-name="legal" class="inline-flex items-center divide-x divide-border [view-transition-name:legal-tabs]">
                     @foreach ($docs as $key => $name)
                         <li class="px-2">
                             <a href="{{ url('/'.$key) }}" @if ($key === $active) aria-current="page" @endif
                                class="inline-flex min-h-11 items-center text-sm text-text-secondary transition-colors hover:text-nav-hover">
-                                <span class="rounded-full px-3.5 py-1 {{ $key === $active ? 'bg-soft-lavender font-semibold text-text' : '' }}">{{ $name }}</span>
+                                <span data-pill class="rounded-full px-3.5 py-1 {{ $key === $active ? 'bg-soft-lavender font-semibold text-text' : '' }}">{{ $name }}</span>
                             </a>
                         </li>
                     @endforeach
@@ -46,7 +46,7 @@
 
         {{-- 3. Daftar isi (lipat di HP, menempel di >= 1024px) dan isi --}}
         <div class="mt-8 md:mt-16 lg:mt-24 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,42.5rem)] lg:items-start lg:gap-10">
-            <details class="group border-y border-border lg:hidden">
+            <details data-accordion class="group border-y border-border lg:hidden">
                 <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between text-sm font-semibold text-text [&::-webkit-details-marker]:hidden">
                     Di halaman ini
                     <span class="rotate-90 transition-transform group-open:-rotate-90" aria-hidden="true"><x-icon name="chevron-right" class="size-4" /></span>

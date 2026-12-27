@@ -19,7 +19,7 @@ function Tabs({ className, ...props }: ComponentProps<typeof TabsPrimitive.Root>
 }
 
 function TabsList({ className, ...props }: ComponentProps<typeof TabsPrimitive.List>) {
-  return <TabsPrimitive.List data-slot="tabs-list" className={cn(LIST_CLASS, className)} {...props} />;
+  return <TabsPrimitive.List data-slot="tabs-list" data-slide="card" className={cn(LIST_CLASS, className)} {...props} />;
 }
 
 function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitive.Trigger>) {
@@ -37,7 +37,7 @@ function TabsContent({ className, ...props }: ComponentProps<typeof TabsPrimitiv
 }
 
 function NavTabsList({ className, ...props }: ComponentProps<'ul'>) {
-  return <ul data-slot="tabs-list" className={cn(LIST_CLASS, className)} {...props} />;
+  return <ul data-slot="tabs-list" data-slide="card" className={cn(LIST_CLASS, className)} {...props} />;
 }
 
 function NavTabsTrigger({

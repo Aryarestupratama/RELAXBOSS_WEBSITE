@@ -7,7 +7,7 @@ import { animate } from 'motion';
  * Pengguna dengan `prefers-reduced-motion: reduce` tidak mendapat gerak apa pun.
  */
 
-const EASE = [0.2, 0.7, 0.2, 1] as const;
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,7 +30,7 @@ export function useEnter<T extends HTMLElement>(): RefObject<T | null> {
       item.style.opacity = '0';
     });
     const controls = items.map((item, index) =>
-      animate(item, { opacity: [0, 1], y: [18, 0] }, { duration: 0.55, delay: 0.05 + index * 0.08, ease: EASE }),
+      animate(item, { opacity: [0, 1], y: [12, 0] }, { duration: 0.25, delay: Math.min(index * 0.06, 0.35), ease: EASE }),
     );
     return () => {
       controls.forEach((control) => control.cancel());
@@ -52,7 +52,7 @@ export function useFloat<T extends HTMLElement>(delay = 0): RefObject<T | null> 
     if (!element || prefersReducedMotion()) {
       return;
     }
-    const control = animate(element, { y: [0, -6, 0] }, { duration: 5, delay, repeat: Infinity, ease: 'easeInOut' });
+    const control = animate(element, { scale: [1, 1.02, 1] }, { duration: 5, delay, repeat: Infinity, ease: 'easeInOut' });
     return () => control.cancel();
   }, [delay]);
 

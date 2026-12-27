@@ -10,7 +10,7 @@ export default function CrisisCard() {
   const contact = crisisContacts.find((item) => item.phone);
 
   return (
-    <div role="alert" className="rounded-2xl bg-soft-peach p-5 text-text md:p-7">
+    <div data-no-motion role="alert" className="rounded-2xl bg-soft-peach p-5 text-text md:p-7">
       <p className="text-base font-bold">Kamu nggak harus hadapi ini sendirian.</p>
       {contact ? (
         <p className="mt-1">

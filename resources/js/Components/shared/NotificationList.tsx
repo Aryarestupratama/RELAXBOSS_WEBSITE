@@ -20,6 +20,23 @@ const TIME = 'mt-0.5 block text-xs text-text-secondary';
 export default function NotificationList({ items, freshKeys, onDismiss, onNavigate }: NotificationListProps) {
   const [openKey, setOpenKey] = useState<string | null>(null);
 
+  /** Baris menyusut dulu; bila server menolak, baris dikembalikan. */
+  const dismiss = (row: HTMLElement | null, item: ActionNotification) => {
+    if (!row || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onDismiss(item);
+      return;
+    }
+    row.style.overflow = 'hidden';
+    const shrink = row.animate(
+      [{ height: `${row.offsetHeight}px`, opacity: 1 }, { height: '0px', opacity: 0, paddingBlock: '0px' }],
+      { duration: 250, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
+    );
+    shrink.onfinish = () => {
+      onDismiss(item);
+      window.setTimeout(() => row.isConnected && shrink.cancel(), 3000);
+    };
+  };
+
   if (items.length === 0) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center px-5 py-10 text-center">
@@ -77,7 +94,7 @@ export default function NotificationList({ items, freshKeys, onDismiss, onNaviga
               <button
                 type="button"
                 aria-label={`Tutup: ${item.text}`}
-                onClick={() => onDismiss(item)}
+                onClick={(event) => dismiss(event.currentTarget.closest('li'), item)}
                 className="-mt-2.5 -mr-3 grid size-11 shrink-0 place-items-center rounded-full text-text-secondary hover:text-nav-hover"
               >
                 <X className="size-4" aria-hidden="true" />

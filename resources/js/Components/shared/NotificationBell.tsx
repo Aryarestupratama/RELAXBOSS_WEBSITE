@@ -117,6 +117,7 @@ export default function NotificationBell({ active }: { active: boolean }) {
       </button>
       <dialog
         ref={ref}
+        data-anim="panel"
         aria-labelledby="panel-notifikasi"
         // Ketukan di latar (di luar isi panel) menutup.
         onClick={(event) => event.target === event.currentTarget && close()}

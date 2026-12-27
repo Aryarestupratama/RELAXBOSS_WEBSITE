@@ -50,7 +50,7 @@ export default function LikertScale({ name, legend, options, value, onChange, di
             <RadioGroupItem id={id} value={String(option.value)} className="sr-only" />
             <span className="flex-1">{option.label}</span>
             {selected ? (
-              <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-on-primary">
+              <span aria-hidden="true" className="anim-pop grid size-6 shrink-0 place-items-center rounded-full bg-primary text-on-primary">
                 <Check className="size-3.5" strokeWidth={3} />
               </span>
             ) : null}

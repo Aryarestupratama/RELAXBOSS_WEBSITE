@@ -15,12 +15,12 @@
 @endphp
 
 @section('content')
-    <div class="bg-background">
+    <div class="bg-background" data-no-motion data-no-motion-page>
         <div class="mx-auto max-w-6xl px-4 pt-8 pb-8 md:pt-12 md:pb-12">
             {{-- 1. Judul --}}
             <section class="text-center" aria-labelledby="judul-konsultasi">
-                <h1 id="judul-konsultasi" data-load class="mx-auto max-w-2xl text-h1 leading-[1.2] font-extrabold tracking-tight text-balance md:leading-[1.2] md:text-wrap">Kamu nggak harus hadapi ini sendirian.</h1>
-                <p data-load class="mx-auto mt-4 max-w-xl text-base text-text-secondary">Ngobrol dengan profesional itu wajar. Nggak perlu nunggu sampai parah.</p>
+                <h1 id="judul-konsultasi" class="mx-auto max-w-2xl text-h1 leading-[1.2] font-extrabold tracking-tight text-balance md:leading-[1.2] md:text-wrap">Kamu nggak harus hadapi ini sendirian.</h1>
+                <p class="mx-auto mt-4 max-w-xl text-base text-text-secondary">Ngobrol dengan profesional itu wajar. Nggak perlu nunggu sampai parah.</p>
             </section>
 
             {{-- 2. Kontak bantuan, hanya dari config (OQ-3). Kontak pertama = layanan darurat. --}}

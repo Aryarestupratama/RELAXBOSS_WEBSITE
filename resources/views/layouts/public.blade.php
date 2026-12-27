@@ -53,7 +53,7 @@
 
             <span class="hidden h-6 w-px bg-border md:block" aria-hidden="true"></span>
 
-            <nav aria-label="Navigasi utama" class="hidden items-center gap-1 md:flex">
+            <nav aria-label="Navigasi utama" data-slide="pill" data-slide-name="public" class="[view-transition-name:public-nav] hidden items-center gap-1 md:flex">
                 @foreach ($navLinks as $label => $link)
                     <a href="{{ url($link['href']) }}" class="{{ $navLink }}"
                        @if (request()->is($link['pattern'])) aria-current="page" @endif>{{ $label }}</a>
