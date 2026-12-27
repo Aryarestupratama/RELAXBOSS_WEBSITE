@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, PenLine, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import AppShell from '@/Layouts/AppShell';
-import PageHeader from '@/Components/shared/PageHeader';
 import JournalSheet from '@/Components/shared/JournalSheet';
 import ConfirmLeaveDialog from '@/Components/shared/ConfirmLeaveDialog';
-import { Button } from '@/Components/ui/button';
-import { Card, CardContent } from '@/Components/ui/card';
-import type { JournalEntryData } from '@/lib/mood';
+import { MOOD_CHOICE_LABELS, moodImage, type JournalEntryData } from '@/lib/mood';
 import { monthLabel } from '@/lib/writing';
 
 type JournalProps = {
@@ -15,21 +12,24 @@ type JournalProps = {
   next_before: number | null;
 };
 
-/** Memuat halaman yang lebih lama saat pembaca tinggal sekian catatan dari ujung daftar. */
-const PREFETCH_AHEAD = 3;
+const shortDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const TOP_LINK = 'inline-flex min-h-11 items-center gap-2 text-sm font-medium text-text-secondary hover:text-nav-hover';
+const PILL = 'inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-on-primary hover:bg-nav-hover md:px-6';
 
-/** SCR-030. Buku harian: catatan dibaca satu halaman per catatan, terbaru dulu, dengan ubah (Ruang tulis) dan hapus. */
+/** SCR-030. Buku harian: daftar catatan per bulan, terbaru dulu; satu catatan dibuka untuk dibaca, diubah, atau dihapus. */
 export default function Journal({ entries: firstPage, next_before }: JournalProps) {
   const [entries, setEntries] = useState(firstPage);
   const [nextBefore, setNextBefore] = useState(next_before);
-  const [index, setIndex] = useState(0);
-  const [direction, setDirection] = useState<'older' | 'newer' | null>(null);
+  const [openId, setOpenId] = useState<number | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const loading = useRef(false);
 
-  const total = entries.length;
-  const entry = entries[Math.min(index, Math.max(total - 1, 0))] as JournalEntryData | undefined;
+  const entry = entries.find((item) => item.id === openId);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [openId]);
 
   const loadMore = useCallback(() => {
     if (nextBefore === null || loading.current) {
@@ -58,40 +58,6 @@ export default function Journal({ entries: firstPage, next_before }: JournalProp
     );
   }, [nextBefore]);
 
-  const go = useCallback(
-    (target: number) => {
-      if (target < 0 || target >= total) {
-        return;
-      }
-      setDirection(target > index ? 'older' : 'newer');
-      setIndex(target);
-      if (target >= total - PREFETCH_AHEAD) {
-        loadMore();
-      }
-    },
-    [index, total, loadMore],
-  );
-
-  // Panah kiri dan kanan membalik halaman (kiri = lebih baru, kanan = lebih lama), kecuali saat mengetik atau dialog terbuka.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (confirmDelete || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
-        return;
-      }
-      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) {
-        return;
-      }
-      if (event.key === 'ArrowLeft') {
-        go(index - 1);
-      } else if (event.key === 'ArrowRight') {
-        go(index + 1);
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [go, index, confirmDelete]);
-
   const remove = () => {
     if (!entry) {
       return;
@@ -103,91 +69,105 @@ export default function Journal({ entries: firstPage, next_before }: JournalProp
       preserveScroll: true,
       onSuccess: () => {
         setEntries((current) => current.filter((item) => item.id !== id));
-        setIndex((current) => Math.max(0, Math.min(current, total - 2)));
-        setDirection(null);
+        setOpenId(null);
       },
     });
   };
 
-  const counter = nextBefore !== null ? `Catatan ${index + 1}` : `Catatan ${index + 1} dari ${total}`;
+  // Server sudah mengurutkan dari yang terbaru, jadi urutan bulan ikut terjaga.
+  const months = new Map<string, JournalEntryData[]>();
+  entries.forEach((item) => {
+    const month = monthLabel(item.entry_date);
+    months.set(month, [...(months.get(month) ?? []), item]);
+  });
 
   return (
     <AppShell title="Buku harian" staggered>
-      <PageHeader
-        title="Buku harian"
-        description="Catatan-catatan yang pernah kamu tulis, tersimpan seperti buku harian."
-        back={{ href: '/app/mood', label: 'Mood Tracker' }}
-        actions={
-          <Button asChild variant="outline" className="rounded-full! text-[0.8125rem]">
-            <Link href="/app/mood/tulis">
-              <PenLine aria-hidden="true" />
-              Tulis catatan baru
+      <div className="mx-auto w-full max-w-[42rem] md:pt-2">
+        {entry ? (
+          <>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <button type="button" onClick={() => setOpenId(null)} className={TOP_LINK}>
+                <ChevronLeft className="size-4" aria-hidden="true" />
+                Buku harian
+              </button>
+              <div className="flex items-center gap-5">
+                <Link href={`/app/mood/${entry.id}/ubah`} className={`${TOP_LINK} text-text`}>
+                  Ubah
+                </Link>
+                <button type="button" onClick={() => setConfirmDelete(true)} className={TOP_LINK}>
+                  Hapus
+                </button>
+              </div>
+            </div>
+            <JournalSheet entry={entry} />
+          </>
+        ) : (
+          <>
+            <Link href="/app/mood" className={TOP_LINK}>
+              <ChevronLeft className="size-4" aria-hidden="true" />
+              Mood Tracker
             </Link>
-          </Button>
-        }
-      />
-
-      {!entry ? (
-        <Card data-load className="mx-auto max-w-3xl p-6">
-          <CardContent className="flex flex-col items-center gap-3 text-center">
-            <img src="/images/mood/blob-buku.webp" width={512} height={496} alt="" className="h-auto w-35 md:w-50" />
-            <h2 className="text-lg font-semibold text-text">Belum ada catatan</h2>
-            <p className="text-sm text-text-secondary">
-              Tulis yang pertama kapan pun kamu siap. Tidak ada yang salah dengan apa pun yang kamu tulis.
-            </p>
-            <Button asChild className="rounded-full! text-sm">
-              <Link href="/app/mood/tulis">Tulis catatan baru</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div data-load className="mx-auto flex max-w-3xl flex-col gap-4">
-          <h2 className="text-base font-semibold text-text" aria-live="polite">
-            {monthLabel(entry.entry_date)}
-          </h2>
-
-          <JournalSheet key={entry.id} entry={entry} direction={direction} />
-
-          <nav aria-label="Pindah catatan" className="flex items-center justify-between gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              className="rounded-full! text-sm"
-              disabled={index <= 0}
-              onClick={() => go(index - 1)}
-            >
-              <ArrowLeft aria-hidden="true" />
-              Lebih baru
-            </Button>
-            <p aria-live="polite" className="text-[0.8125rem] text-text-secondary">
-              {loadingMore ? 'Memuat catatan lebih lama...' : counter}
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              className="rounded-full! text-sm"
-              disabled={index >= total - 1}
-              onClick={() => go(index + 1)}
-            >
-              Lebih lama
-              <ArrowRight aria-hidden="true" />
-            </Button>
-          </nav>
-
-          <div className="flex flex-wrap items-center justify-end gap-3">
-            <Button asChild variant="outline" className="rounded-full! text-sm">
-              <Link href={`/app/mood/${entry.id}/ubah`}>
-                <PenLine aria-hidden="true" />
-                Ubah
+            <div className="mt-3 flex items-center justify-between gap-3 md:mt-5">
+              <h1 className="text-[2.125rem] leading-tight font-extrabold tracking-tight text-text md:text-[2.875rem]">
+                Buku harian
+              </h1>
+              <Link href="/app/mood/tulis" className={PILL}>
+                Tulis baru
               </Link>
-            </Button>
-            <Button type="button" variant="outline" className="rounded-full! text-sm" onClick={() => setConfirmDelete(true)}>
-              <Trash2 aria-hidden="true" />
-              Hapus
-            </Button>
-          </div>
-        </div>
-      )}
+            </div>
+
+            {entries.length === 0 && nextBefore === null ? (
+              <div data-load className="mt-36 flex flex-col items-center text-center md:mt-56">
+                <img src="/images/mood/blob-buku.webp" width={512} height={496} alt="" className="h-auto w-24" />
+                <h2 className="mt-6 text-2xl font-bold text-text">Halaman pertamanya masih kosong.</h2>
+                <p className="mt-2 text-text-secondary">Tulis kapan pun kamu siap.</p>
+                <Link href="/app/mood/tulis" className={`${PILL} mt-7 min-h-12 px-8`}>
+                  Mulai menulis
+                </Link>
+              </div>
+            ) : (
+              Array.from(months, ([month, items]) => (
+                <section key={month} data-load className="mt-8 md:mt-12">
+                  <h2 className="border-b border-border pb-3 text-sm font-bold text-text-secondary">{month}</h2>
+                  <ul>
+                    {items.map((item) => (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          onClick={() => setOpenId(item.id)}
+                          className="-mx-3 flex w-[calc(100%+1.5rem)] cursor-pointer items-center gap-4 rounded-3xl border-b border-border px-3 py-5 text-left transition-colors hover:bg-surface-alt md:gap-5"
+                        >
+                          <span className="w-11 shrink-0 text-xs text-text-secondary md:w-16 md:text-sm">
+                            {shortDate.format(new Date(`${item.entry_date}T00:00:00Z`))}
+                          </span>
+                          <img
+                            src={moodImage(item.mood)}
+                            width={360}
+                            height={360}
+                            alt={MOOD_CHOICE_LABELS[item.mood]}
+                            className="size-7 shrink-0 object-contain"
+                          />
+                          <span className="line-clamp-2 min-w-0 flex-1 font-[Patrick_Hand] text-xl break-words text-text md:line-clamp-1">
+                            {item.note?.trim().split('\n')[0]}
+                          </span>
+                          <ChevronRight className="size-4 shrink-0 text-text-secondary" aria-hidden="true" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))
+            )}
+
+            {nextBefore !== null ? (
+              <button type="button" onClick={loadMore} disabled={loadingMore} className={`${TOP_LINK} mt-4 underline underline-offset-4`}>
+                {loadingMore ? 'Memuat...' : 'Muat catatan lebih lama'}
+              </button>
+            ) : null}
+          </>
+        )}
+      </div>
 
       <ConfirmLeaveDialog
         open={confirmDelete}

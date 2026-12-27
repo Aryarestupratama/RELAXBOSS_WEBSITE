@@ -333,32 +333,3 @@
         transparent var(--writing-line)
     );
 }
-
-/* Berpindah halaman: halaman baru masuk dari sisi arah bacanya (lebih lama dari kanan, lebih baru dari kiri). */
-.reading-paper[data-direction='older'] {
-    animation: reading-in-older 260ms ease-out both;
-}
-
-.reading-paper[data-direction='newer'] {
-    animation: reading-in-newer 260ms ease-out both;
-}
-
-@keyframes reading-in-older {
-    from {
-        opacity: 0;
-        transform: translateX(1.25rem);
-    }
-}
-
-@keyframes reading-in-newer {
-    from {
-        opacity: 0;
-        transform: translateX(-1.25rem);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .reading-paper[data-direction] {
-        animation: none;
-    }
-}
