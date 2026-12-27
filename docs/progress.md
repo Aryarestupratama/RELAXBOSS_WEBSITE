@@ -342,3 +342,4 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 - 2026-12-27: Beranda (SCR-001): pasang video pengenalan dan selaraskan bagian artikel dengan mockup.
 - 2026-12-27: Revisi tampilan daftar artikel (SCR-024) dan detail artikel (SCR-025) sesuai mockup.
 - 2026-12-27: Revisi Ringkasan admin (SCR-019) dan kerangka area admin (menu atas) sesuai mockup.
+- 2026-12-27: Redesign UI Asesmen admin (SCR-020) sesuai mockup.

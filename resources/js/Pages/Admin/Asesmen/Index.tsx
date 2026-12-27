@@ -1,23 +1,9 @@
 import { Link } from '@inertiajs/react';
-import {
-  BadgeCheck,
-  CircleCheck,
-  CircleOff,
-  ClipboardCheck,
-  ClipboardList,
-  FlaskConical,
-  Pencil,
-  Plus,
-} from 'lucide-react';
 import AdminShell from '@/Layouts/AdminShell';
-import DataTable, { type DataTableColumn } from '@/Components/shared/DataTable';
-import DataTableCard from '@/Components/shared/DataTableCard';
-import InlineNote from '@/Components/shared/InlineNote';
-import PageHeader from '@/Components/shared/PageHeader';
-import StatCard from '@/Components/shared/StatCard';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
-import { ROW_BUTTON } from '@/lib/adminTable';
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
+import { SOFT_PILL } from '@/lib/adminTable';
 
 type AssessmentRow = {
   id: number;
@@ -36,80 +22,36 @@ type IndexProps = {
   assessments: AssessmentRow[];
 };
 
-const PILL_BUTTON = 'rounded-full! px-5 text-sm';
+const HEAD = 'h-8 px-4 text-xs font-bold tracking-normal text-text';
 
 function StatusBadges({ assessment }: { assessment: AssessmentRow }) {
   return (
     <span className="flex flex-wrap gap-1.5">
-      {assessment.is_active ? (
-        <Badge variant="mint">
-          <CircleCheck aria-hidden="true" />
-          Aktif
-        </Badge>
-      ) : (
-        <Badge variant="secondary">
-          <CircleOff aria-hidden="true" />
-          Nonaktif
-        </Badge>
-      )}
-      {assessment.is_demo ? (
-        <Badge variant="peach">
-          <FlaskConical aria-hidden="true" />
-          Contoh
-        </Badge>
-      ) : null}
-      {assessment.is_validated ? (
-        <Badge variant="sky">
-          <BadgeCheck aria-hidden="true" />
-          Tervalidasi
-        </Badge>
-      ) : null}
+      <Badge variant={assessment.is_active ? 'mint' : 'secondary'}>{assessment.is_active ? 'Aktif' : 'Nonaktif'}</Badge>
+      {assessment.is_demo ? <Badge variant="lavender">Contoh</Badge> : null}
+      {assessment.is_validated ? <Badge variant="sky">Tervalidasi</Badge> : null}
+    </span>
+  );
+}
+
+function Name({ assessment }: { assessment: AssessmentRow }) {
+  return (
+    <span className="min-w-0">
+      <span className="block text-sm font-semibold">{assessment.name}</span>
+      <span className="block text-xs font-normal text-text-secondary">{assessment.slug}</span>
     </span>
   );
 }
 
 function EditButton({ assessment }: { assessment: AssessmentRow }) {
   return (
-    <Button asChild variant="outline" className={ROW_BUTTON}>
+    <Button asChild variant="outline" className={SOFT_PILL}>
       <Link href={`/admin/asesmen/${assessment.id}/ubah`} aria-label={`Ubah ${assessment.name}`}>
-        <Pencil className="size-4!" aria-hidden="true" />
         Ubah
       </Link>
     </Button>
   );
 }
-
-function NameCell({ assessment }: { assessment: AssessmentRow }) {
-  return (
-    <span className="flex items-center gap-3">
-      <span
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-soft-lavender text-text md:size-9"
-        aria-hidden="true"
-      >
-        <ClipboardCheck className="size-5" />
-      </span>
-      <span className="min-w-0">
-        <span className="block font-semibold">{assessment.name}</span>
-        <span className="block text-xs text-text-secondary">{assessment.slug}</span>
-      </span>
-    </span>
-  );
-}
-
-const COLUMNS: DataTableColumn<AssessmentRow>[] = [
-  { id: 'name', header: 'Asesmen', rowHeader: true, cell: (assessment) => <NameCell assessment={assessment} /> },
-  { id: 'status', header: 'Status', cell: (assessment) => <StatusBadges assessment={assessment} /> },
-  { id: 'questions', header: 'Butir', align: 'right', className: 'tabular-nums', cell: (assessment) => assessment.question_count },
-  { id: 'rules', header: 'Aturan', align: 'right', className: 'tabular-nums', cell: (assessment) => assessment.rule_count },
-  {
-    id: 'attempts',
-    header: 'Dikerjakan',
-    align: 'right',
-    className: 'font-semibold tabular-nums',
-    cell: (assessment) => assessment.attempts,
-  },
-  { id: 'edit', header: 'Aksi', hideHeader: true, align: 'right', cell: (assessment) => <EditButton assessment={assessment} /> },
-];
 
 /** SCR-020: daftar Instrumen. Hanya definisi; tidak ada jawaban atau hasil pengguna. */
 export default function Index({ assessments }: IndexProps) {
@@ -118,70 +60,95 @@ export default function Index({ assessments }: IndexProps) {
 
   return (
     <AdminShell title="Asesmen" staggered>
-      <PageHeader
-        title="Asesmen"
-        description="Kelola Instrumen, butir, pilihan jawaban, pengali, dan aturan skor."
-        actions={
-          <Button asChild className={PILL_BUTTON}>
-            <Link href="/admin/asesmen/baru">
-              <Plus aria-hidden="true" />
-              Asesmen baru
-            </Link>
-          </Button>
-        }
-      />
-
-      <div className="flex flex-col gap-6">
-        <div data-load>
-          <InlineNote>Instrumen tidak dihapus, hanya dinonaktifkan, dan jumlah pengerjaan di bawah 5 tampil sebagai &quot;&lt;5&quot;.</InlineNote>
+      <header data-load className="flex flex-col items-start gap-3 md:flex-row md:justify-between">
+        <div>
+          <h1 className="text-h1 leading-tight font-bold tracking-tight">Asesmen</h1>
+          <p className="mt-1 text-sm text-text-secondary">Kelola Instrumen, butir, pilihan jawaban, pengali, dan aturan skor.</p>
         </div>
+        <Button asChild className="rounded-full! px-5 text-sm">
+          <Link href="/admin/asesmen/baru">Asesmen baru</Link>
+        </Button>
+      </header>
 
-        {total > 0 ? (
-          <dl data-load className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <StatCard label="Total Instrumen" value={String(total)} icon={ClipboardList} tone="lavender" />
-            <StatCard label="Aktif" value={String(active)} icon={CircleCheck} tone="mint" />
-            <StatCard label="Nonaktif" value={String(total - active)} icon={CircleOff} tone="peach" />
-          </dl>
-        ) : null}
+      <p data-load className="mt-4 text-sm text-text-secondary tabular-nums">
+        Total Instrumen {total} · Aktif {active} · Nonaktif {total - active}
+      </p>
 
-        <DataTableCard
-          id="daftar-instrumen"
-          title="Daftar Instrumen"
-          countLabel={total > 0 ? `${total} Instrumen` : undefined}
-          isEmpty={total === 0}
-          empty={{
-            icon: ClipboardList,
-            message: 'Belum ada Asesmen. Buat yang pertama, ya.',
-            action: (
-              <Button asChild className={PILL_BUTTON}>
-                <Link href="/admin/asesmen/baru">
-                  <Plus aria-hidden="true" />
-                  Asesmen baru
-                </Link>
-              </Button>
-            ),
-          }}
-        >
-          <DataTable
-            caption="Daftar Instrumen Asesmen"
-            columns={COLUMNS}
-            rows={assessments}
-            getRowKey={(assessment) => assessment.id}
-            mobileCard={(assessment) => (
-              <>
-                <NameCell assessment={assessment} />
-                <StatusBadges assessment={assessment} />
-                <p className="text-sm text-text-secondary">
-                  {assessment.question_count} butir · {assessment.rule_count} aturan · dikerjakan {assessment.attempts}
-                </p>
-                <div>
-                  <EditButton assessment={assessment} />
-                </div>
-              </>
-            )}
-          />
-        </DataTableCard>
-      </div>
+      <section data-load aria-labelledby="daftar-judul" className="mt-8">
+        <h2 id="daftar-judul" className="mb-3 text-h3 leading-snug font-bold tracking-tight">
+          Daftar Instrumen
+        </h2>
+
+        {total === 0 ? (
+          <p className="rounded-xl border border-border p-8 text-center text-sm">Belum ada Asesmen. Buat yang pertama, ya.</p>
+        ) : (
+          <>
+            <div className="hidden overflow-hidden rounded-xl border border-border md:block">
+              <Table>
+                <TableCaption className="sr-only">Daftar Instrumen Asesmen</TableCaption>
+                <TableHeader>
+                  <TableRow className="bg-surface-alt hover:bg-surface-alt">
+                    <TableHead className={HEAD}>Asesmen</TableHead>
+                    <TableHead className={HEAD}>Status</TableHead>
+                    <TableHead className={`${HEAD} text-right`}>Butir</TableHead>
+                    <TableHead className={`${HEAD} text-right`}>Aturan</TableHead>
+                    <TableHead className={`${HEAD} text-right`}>Dikerjakan</TableHead>
+                    <TableHead className={`${HEAD} text-right`}>Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {assessments.map((assessment) => (
+                    <TableRow key={assessment.id}>
+                      <TableHead scope="row" className="h-auto px-4 py-3 whitespace-normal text-text">
+                        <Name assessment={assessment} />
+                      </TableHead>
+                      <TableCell className="px-4">
+                        <StatusBadges assessment={assessment} />
+                      </TableCell>
+                      <TableCell className="px-4 text-right font-semibold tabular-nums">{assessment.question_count}</TableCell>
+                      <TableCell className="px-4 text-right font-semibold tabular-nums">{assessment.rule_count}</TableCell>
+                      <TableCell className="px-4 text-right font-semibold tabular-nums">{assessment.attempts}</TableCell>
+                      <TableCell className="px-4 text-right">
+                        <EditButton assessment={assessment} />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+
+            <ul className="space-y-3 md:hidden">
+              {assessments.map((assessment) => (
+                <li key={assessment.id} className="rounded-xl border border-border p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <Name assessment={assessment} />
+                    <StatusBadges assessment={assessment} />
+                  </div>
+                  <dl className="mt-3 grid grid-cols-3 gap-3 border-t border-border pt-2">
+                    {[
+                      ['Butir', assessment.question_count],
+                      ['Aturan', assessment.rule_count],
+                      ['Dikerjakan', assessment.attempts],
+                    ].map(([label, value]) => (
+                      <div key={label}>
+                        <dt className="text-xs text-text-secondary">{label}</dt>
+                        <dd className="text-sm font-bold tabular-nums">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div className="mt-3 flex justify-end">
+                    <EditButton assessment={assessment} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        <p className="mt-2 text-xs text-text-secondary">
+          Instrumen tidak dihapus, hanya dinonaktifkan, dan jumlah pengerjaan di bawah 5 tampil sebagai &quot;&lt;5&quot;.
+        </p>
+      </section>
     </AdminShell>
   );
 }

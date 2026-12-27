@@ -1,21 +1,21 @@
 import { useState } from 'react';
-import { CircleAlert, Plus, Trash2 } from 'lucide-react';
 import ConfirmRemoveDialog from '@/Components/shared/ConfirmRemoveDialog';
 import FormField from '@/Components/shared/FormField';
 import SwitchField from '@/Components/shared/SwitchField';
-import { Alert, AlertDescription } from '@/Components/ui/alert';
-import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Textarea } from '@/Components/ui/textarea';
 import {
+  analyzeCoverage,
   EMPTY_RULE,
   SEVERITY_LABELS,
   toNumberOrEmpty,
+  withoutIndex,
   type FormErrors,
   type RuleRow,
 } from '@/lib/adminAssessment';
+import { SOFT_PILL } from '@/lib/adminTable';
 import { cn } from '@/lib/utils';
 
 type AssessmentRulesEditorProps = {
@@ -28,14 +28,9 @@ type AssessmentRulesEditorProps = {
   onChange: (rules: RuleRow[]) => void;
 };
 
-const SEVERITY_BADGE: Record<string, string> = {
-  normal: 'bg-soft-mint',
-  mild: 'bg-soft-sky',
-  moderate: 'bg-soft-peach',
-  severe: 'bg-crisis-bg text-crisis-text!',
-};
+const SEGMENT_TONES = ['bg-soft-mint', 'bg-soft-sky', 'bg-soft-lavender', 'bg-primary'];
 
-/** Aturan skor per subskala: rentang inklusif, interpretasi, keparahan, PFA, dan rekomendasi statis. */
+/** Aturan skor dikelompokkan per subskala, dengan batang cakupan dan baris yang bisa dibuka. */
 export default function AssessmentRulesEditor({
   rules,
   subScales,
@@ -46,12 +41,27 @@ export default function AssessmentRulesEditor({
   onChange,
 }: AssessmentRulesEditorProps) {
   const [pending, setPending] = useState<number | null>(null);
+  const [open, setOpen] = useState(() => new Set(rules.flatMap((rule, i) => (rule.interpretation === '' ? [i] : []))));
+
+  const hasError = (index: number) => Object.keys(errors).some((key) => key.startsWith(`rules.${index}.`));
+  const allOpen = rules.length > 0 && rules.every((_, i) => open.has(i));
+
+  const toggle = (index: number) => {
+    const next = new Set(open);
+    if (!next.delete(index)) {
+      next.add(index);
+    }
+    setOpen(next);
+  };
 
   const update = (index: number, patch: Partial<RuleRow>) => {
     onChange(rules.map((rule, i) => (i === index ? { ...rule, ...patch } : rule)));
   };
 
-  const removeAt = (index: number) => onChange(rules.filter((_, i) => i !== index));
+  const removeAt = (index: number) => {
+    setOpen(withoutIndex(open, index));
+    onChange(rules.filter((_, i) => i !== index));
+  };
 
   /** Aturan kosong langsung dihapus; yang sudah berisi minta konfirmasi dulu. */
   const requestRemove = (index: number) => {
@@ -69,74 +79,41 @@ export default function AssessmentRulesEditor({
     }
   };
 
-  return (
-    <div>
-      {subScales.length === 0 ? (
-        <p className="mb-4 rounded-2xl border border-border/60 bg-card px-4 py-3 text-sm text-text-secondary">
-          Isi subskala pada butir lebih dulu. Subskala yang kamu tulis di sana muncul di sini.
-        </p>
-      ) : (
-        <div className="mb-4 rounded-2xl bg-soft-sky p-4 text-sm text-text">
-          <p className="font-semibold">Rentang skor yang harus tercakup (setelah pengali)</p>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {subScales.map((name) => {
-              const range = ranges[name];
-              return (
-                <li key={name}>
-                  <Badge variant="outline" className="px-3 py-1 text-sm">
-                    {name}: {range ? `${range.min} sampai ${range.max}` : 'belum bisa dihitung'}
-                  </Badge>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
+  const add = () => {
+    setOpen(new Set([...open, rules.length]));
+    onChange([...rules, { ...EMPTY_RULE, sub_scale: subScales.length === 1 ? subScales[0] : '' }]);
+  };
 
-      {errors.rules ? (
-        <Alert variant="destructive" className="mb-4 rounded-2xl">
-          <CircleAlert aria-hidden="true" />
-          <AlertDescription>{errors.rules}</AlertDescription>
-        </Alert>
-      ) : null}
+  const rows = rules.map((rule, index) => ({ rule, index }));
+  const groups = [
+    ...subScales.map((name) => ({ name, items: rows.filter(({ rule }) => rule.sub_scale === name) })),
+    { name: '', items: rows.filter(({ rule }) => !subScales.includes(rule.sub_scale)) },
+  ].filter((group) => group.name !== '' || group.items.length > 0);
 
-      <ol className="space-y-4">
-        {rules.map((rule, index) => {
-          const choices = rule.sub_scale !== '' && !subScales.includes(rule.sub_scale) ? [...subScales, rule.sub_scale] : subScales;
+  const renderRow = ({ rule, index }: { rule: RuleRow; index: number }) => {
+    const expanded = open.has(index) || hasError(index);
+    const panel = `rule-panel-${index}`;
+    const choices = rule.sub_scale !== '' && !subScales.includes(rule.sub_scale) ? [...subScales, rule.sub_scale] : subScales;
 
-          return (
-            <li key={index} className="rounded-2xl border border-border bg-card p-4 md:p-5">
-              <div className="flex items-center gap-3">
-                <span
-                  className="grid size-8 shrink-0 place-items-center rounded-full bg-soft-peach text-sm font-bold text-text tabular-nums"
-                  aria-hidden="true"
-                >
-                  {index + 1}
-                </span>
-                <h3 className="min-w-0 flex-1 text-base font-semibold">Aturan {index + 1}</h3>
-                {rule.min_score !== '' && rule.max_score !== '' ? (
-                  <Badge variant="outline" className="tabular-nums">
-                    {rule.min_score} sampai {rule.max_score}
-                  </Badge>
-                ) : null}
-                <Badge variant="secondary" className={cn(SEVERITY_BADGE[rule.severity_level])}>
-                  {SEVERITY_LABELS[rule.severity_level] ?? rule.severity_level}
-                </Badge>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="-mr-2 rounded-full! hover:bg-card!"
-                  aria-label={`Hapus aturan ${index + 1}`}
-                  disabled={rules.length <= 1}
-                  onClick={() => requestRemove(index)}
-                >
-                  <Trash2 aria-hidden="true" />
-                </Button>
-              </div>
+    return (
+      <li key={index}>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={panel}
+          onClick={() => toggle(index)}
+          className={cn('flex min-h-11 w-full items-center gap-4 px-3 text-left text-sm', expanded && 'bg-surface-alt')}
+        >
+          <span className="w-16 shrink-0 font-bold tabular-nums">
+            {rule.min_score === '' ? '?' : rule.min_score} – {rule.max_score === '' ? '?' : rule.max_score}
+          </span>
+          <span className="min-w-0 flex-1 truncate">{rule.interpretation.trim() || 'Aturan belum diisi'}</span>
+          <span className="text-xs text-text-secondary">{expanded ? 'Tutup' : 'Ubah'}</span>
+        </button>
 
-              <div className="mt-4 space-y-4">
-                <div className="grid gap-4 sm:grid-cols-3">
+        {expanded ? (
+          <div id={panel} className="space-y-4 p-3">
+            <div className="grid gap-4 sm:grid-cols-3">
                   <FormField id={`rule-subscale-${index}`} label="Subskala" error={errors[`rules.${index}.sub_scale`]}>
                     {(control) => (
                       <NativeSelect
@@ -154,7 +131,7 @@ export default function AssessmentRulesEditor({
                     )}
                   </FormField>
 
-                  <FormField id={`rule-min-${index}`} label="Skor minimal" error={errors[`rules.${index}.min_score`]}>
+                  <FormField id={`rule-min-${index}`} label="Skor minimum" error={errors[`rules.${index}.min_score`]}>
                     {(control) => (
                       <Input
                         {...control}
@@ -167,7 +144,7 @@ export default function AssessmentRulesEditor({
                     )}
                   </FormField>
 
-                  <FormField id={`rule-max-${index}`} label="Skor maksimal" error={errors[`rules.${index}.max_score`]}>
+                  <FormField id={`rule-max-${index}`} label="Skor maksimum" error={errors[`rules.${index}.max_score`]}>
                     {(control) => (
                       <Input
                         {...control}
@@ -182,7 +159,7 @@ export default function AssessmentRulesEditor({
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField id={`rule-interpretation-${index}`} label="Interpretasi" error={errors[`rules.${index}.interpretation`]}>
+                  <FormField id={`rule-interpretation-${index}`} label="Label tingkat" error={errors[`rules.${index}.interpretation`]}>
                     {(control) => (
                       <Input
                         {...control}
@@ -216,7 +193,7 @@ export default function AssessmentRulesEditor({
                   checked={rule.trigger_pfa}
                   onChange={(checked) => update(index, { trigger_pfa: checked })}
                   error={errors[`rules.${index}.trigger_pfa`]}
-                  className="[&>div]:bg-card"
+                  className="[&>div]:rounded-lg"
                 />
 
                 {rule.trigger_pfa ? (
@@ -235,7 +212,7 @@ export default function AssessmentRulesEditor({
 
                 <FormField
                   id={`rule-recommendation-${index}`}
-                  label="Rekomendasi statis"
+                  label="Saran tindak lanjut"
                   hint="Dipakai bila Rekomendasi AI tidak tersedia atau pengguna belum memberi consent."
                   error={errors[`rules.${index}.static_recommendation`]}
                 >
@@ -248,22 +225,93 @@ export default function AssessmentRulesEditor({
                     />
                   )}
                 </FormField>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
 
-      <Button
-        type="button"
-        variant="outline"
-        className="mt-4 w-full rounded-2xl! border-dashed"
-        disabled={rules.length >= maxRules}
-        onClick={() => onChange([...rules, { ...EMPTY_RULE, sub_scale: subScales.length === 1 ? subScales[0] : '' }])}
-      >
-        <Plus aria-hidden="true" />
-        Tambah aturan
-      </Button>
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                variant="ghost"
+                className="min-h-11 px-3 text-xs text-destructive md:min-h-9"
+                aria-label={`Hapus aturan ${index + 1}`}
+                disabled={rules.length <= 1}
+                onClick={() => requestRemove(index)}
+              >
+                Hapus aturan
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </li>
+    );
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap justify-end gap-2">
+        {rules.length > 1 ? (
+          <Button type="button" variant="outline" className={SOFT_PILL} onClick={() => setOpen(allOpen ? new Set() : new Set(rules.map((_, i) => i)))}>
+            {allOpen ? 'Tutup semua' : 'Buka semua'}
+          </Button>
+        ) : null}
+        <Button type="button" variant="outline" className={SOFT_PILL} disabled={rules.length >= maxRules} onClick={add}>
+          Tambah aturan
+        </Button>
+      </div>
+
+      {errors.rules ? <p className="text-sm text-destructive">{errors.rules}</p> : null}
+
+      {groups.length === 0 ? (
+        <p className="rounded-xl border border-border bg-surface-alt p-6 text-center text-sm text-text-secondary">
+          Belum ada aturan skor. Isi subskala pada butir, lalu tambahkan aturan untuk tiap rentang nilai.
+        </p>
+      ) : null}
+
+      {groups.map((group) => {
+        const range = group.name === '' ? null : ranges[group.name];
+        const coverage = range ? analyzeCoverage(group.items.map(({ rule }) => rule), range) : null;
+        let tone = 0;
+
+        return (
+          <div key={group.name} className="space-y-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-sm font-bold">
+                {group.name === '' ? 'Belum punya subskala' : `Subskala: ${group.name}`}
+                {range ? ` (rentang ${range.min} – ${range.max})` : ''}
+              </h3>
+              {coverage ? (
+                <p className={cn('text-xs font-medium', coverage.complete ? 'text-success' : 'text-destructive')}>
+                  {coverage.complete
+                    ? 'Rentang lengkap'
+                    : coverage.gaps.length > 0
+                      ? `Ada celah pada skor ${coverage.gaps.map((gap) => (gap.from === gap.to ? gap.from : `${gap.from} – ${gap.to}`)).join(', ')}`
+                      : 'Rentang tumpang tindih'}
+                </p>
+              ) : null}
+            </div>
+
+            {range && coverage ? (
+              <div aria-hidden="true">
+                <div className="flex h-2 overflow-hidden rounded-full bg-surface-alt">
+                  {coverage.segments.map((segment) => (
+                    <span
+                      key={segment.from}
+                      className={segment.gap ? 'bg-soft-peach' : SEGMENT_TONES[tone++ % SEGMENT_TONES.length]}
+                      style={{ width: `${((segment.to - segment.from + 1) / (range.max - range.min + 1)) * 100}%` }}
+                    />
+                  ))}
+                </div>
+                <div className="mt-1 flex justify-between text-xs text-text-secondary tabular-nums">
+                  <span>{range.min}</span>
+                  <span>{range.max}</span>
+                </div>
+              </div>
+            ) : null}
+
+            {group.items.length > 0 ? (
+              <ol className="divide-y divide-border overflow-hidden rounded-xl border border-border">{group.items.map(renderRow)}</ol>
+            ) : null}
+          </div>
+        );
+      })}
 
       <ConfirmRemoveDialog
         open={pending !== null}

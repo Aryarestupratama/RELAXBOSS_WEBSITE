@@ -125,3 +125,45 @@ export function toNumberOrEmpty(raw: string): number | '' {
   const parsed = Number(raw);
   return Number.isFinite(parsed) ? parsed : '';
 }
+
+export type ScoreSegment = { from: number; to: number; gap: boolean };
+
+/** Peta tampilan cakupan aturan pada satu rentang skor: segmen terisi, celah, dan tumpang tindih. */
+export function analyzeCoverage(rules: RuleRow[], range: { min: number; max: number }) {
+  const filled = rules
+    .filter((rule): rule is RuleRow & { min_score: number; max_score: number } => rule.min_score !== '' && rule.max_score !== '')
+    .filter((rule) => rule.max_score >= rule.min_score)
+    .sort((a, b) => a.min_score - b.min_score);
+
+  const segments: ScoreSegment[] = [];
+  let overlap = false;
+  let cursor = range.min;
+
+  for (const rule of filled) {
+    if (rule.min_score < cursor) {
+      overlap = true;
+    }
+    if (rule.min_score > cursor && cursor <= range.max) {
+      segments.push({ from: cursor, to: Math.min(rule.min_score - 1, range.max), gap: true });
+    }
+    const from = Math.max(rule.min_score, cursor);
+    const to = Math.min(rule.max_score, range.max);
+    if (to >= from) {
+      segments.push({ from, to, gap: false });
+    }
+    cursor = Math.max(cursor, rule.max_score + 1);
+  }
+
+  if (cursor <= range.max) {
+    segments.push({ from: cursor, to: range.max, gap: true });
+  }
+
+  const gaps = segments.filter((segment) => segment.gap);
+
+  return { segments, gaps, overlap, complete: gaps.length === 0 && !overlap };
+}
+
+/** Geser penanda baris terbuka setelah baris `removed` dihapus. */
+export function withoutIndex(open: Set<number>, removed: number): Set<number> {
+  return new Set([...open].filter((i) => i !== removed).map((i) => (i > removed ? i - 1 : i)));
+}
