@@ -24,6 +24,8 @@ type AppShellProps = {
    * dan memanjangkan dokumen sehingga halaman bisa digulir pada percakapan panjang.
    */
   fill?: boolean;
+  /** Di HP, bar navigasi bawah disembunyikan karena halaman memakai tempatnya (bar simpan Ruang tulis). */
+  hideBottomNav?: boolean;
   children: ReactNode;
 };
 
@@ -89,7 +91,7 @@ function AccountMenu({ initial, isAdmin }: { initial: string; isAdmin: boolean }
 }
 
 /** Kerangka area pengguna: bar atas di semua layar; navigasi utama di tengah (>= 768px) atau di bar bawah (HP). */
-export default function AppShell({ title, wide = false, staggered = false, fill = false, children }: AppShellProps) {
+export default function AppShell({ title, wide = false, staggered = false, fill = false, hideBottomNav = false, children }: AppShellProps) {
   const { url, props } = usePage();
   const auth = (props as { auth?: { is_admin: boolean; initial: string } | null }).auth;
   const onNotifications = isActive(url, '/app/notifikasi');
@@ -150,7 +152,7 @@ export default function AppShell({ title, wide = false, staggered = false, fill 
           </div>
         </main>
 
-        <nav aria-label="Navigasi bawah" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card md:hidden">
+        <nav aria-label="Navigasi bawah" className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card md:hidden ${hideBottomNav ? 'hidden' : ''}`}>
           <ul className="flex h-16 items-center justify-around px-2">{links}</ul>
         </nav>
       </div>

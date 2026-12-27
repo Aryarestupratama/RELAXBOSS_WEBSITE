@@ -6,7 +6,7 @@ import { Button } from '@/Components/ui/button';
 type QuietRoomProps = {
   open: boolean;
   onClose: () => void;
-  /** Baris kecil di kiri atas (tanggal, mood). */
+  /** Baris kecil di samping tombol keluar (tanggal dan jam). */
   header?: ReactNode;
   /** Bilah bawah yang tenang (penghitung dan tombol simpan). */
   footer?: ReactNode;
@@ -139,21 +139,21 @@ export default function QuietRoom({ open, onClose, header, footer, children }: Q
       className="quiet-room z-60 flex flex-col"
     >
       <LampCone />
-      <div className="relative z-10 flex items-center gap-3 px-4 py-3 sm:px-8">
+      <div className="relative z-10 flex flex-col items-start gap-x-6 px-4 pt-3 sm:flex-row sm:items-center sm:px-8 sm:pt-4">
         <Button
           type="button"
           variant="ghost"
-          size="icon"
-          className="quiet-ghost"
+          className="quiet-ghost -ml-2 min-h-11 gap-3 px-2 text-sm"
           onClick={onClose}
-          aria-label="Keluar dari ruang sunyi (Esc)"
+          aria-keyshortcuts="Escape"
         >
           <Minimize2 aria-hidden="true" />
+          Keluar dari ruang sunyi
         </Button>
-        <div className="min-w-0 pr-20 text-sm text-(--room-ink-soft) sm:pr-0">{header}</div>
+        <div className="min-w-0 text-xs text-(--room-ink-soft) sm:text-sm">{header}</div>
       </div>
-      <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-4 pb-2 sm:px-8">{children}</div>
-      {footer ? <div className="relative z-10 mx-auto w-full max-w-3xl px-4 py-4 sm:px-8">{footer}</div> : null}
+      <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[47rem] flex-1 flex-col px-4 pt-3 sm:pt-[clamp(1rem,8dvh,5rem)]">{children}</div>
+      {footer ? <div className="relative z-10 mx-auto w-full max-w-[47rem] px-4 pt-4 pb-8 sm:pt-5 sm:pb-[clamp(1rem,11dvh,7.5rem)]">{footer}</div> : null}
       <LampHead />
     </div>,
     document.body,

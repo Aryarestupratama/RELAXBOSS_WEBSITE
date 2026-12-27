@@ -11,6 +11,15 @@ export const MOOD_LABELS: Record<MoodValue, string> = {
   5: 'Luar biasa',
 };
 
+/** Label pada pilihan mood (Mood Tracker dan Ruang tulis), sama dengan Dashboard. */
+export const MOOD_CHOICE_LABELS: Record<MoodValue, string> = {
+  1: 'Berat banget',
+  2: 'Lagi sedih',
+  3: 'Biasa aja',
+  4: 'Cukup baik',
+  5: 'Senang',
+};
+
 export const AROUSAL_LABELS: Record<ArousalValue, string> = {
   energized: 'Bertenaga',
   tired: 'Lelah',

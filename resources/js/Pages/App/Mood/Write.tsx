@@ -1,18 +1,15 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
-import { router, useForm } from '@inertiajs/react';
-import { CircleAlert, Info, Moon } from 'lucide-react';
+import { Link, router, useForm } from '@inertiajs/react';
+import { ChevronLeft, CircleAlert, Moon } from 'lucide-react';
 import AppShell from '@/Layouts/AppShell';
-import PageHeader from '@/Components/shared/PageHeader';
-import MoodPicker from '@/Components/shared/MoodPicker';
 import WritingPaper from '@/Components/shared/WritingPaper';
 import QuietRoom from '@/Components/shared/QuietRoom';
 import ConfirmLeaveDialog from '@/Components/shared/ConfirmLeaveDialog';
-import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
-import { Card, CardContent } from '@/Components/ui/card';
-import { AROUSAL_LABELS, MOOD_LABELS, moodImage } from '@/lib/mood';
+import { AROUSAL_LABELS, MOOD_CHOICE_LABELS, moodImage } from '@/lib/mood';
 import type { ArousalValue, JournalEntryData, MoodValue } from '@/lib/mood';
 import { writingStamp } from '@/lib/writing';
+import { cn } from '@/lib/utils';
 
 type WriteProps = {
   limit: number;
@@ -35,7 +32,12 @@ type PendingVisit = {
   method: 'get' | 'post' | 'put' | 'patch' | 'delete';
 };
 
-const PLACEHOLDER = 'Tulis apa saja yang ingin kamu ingat dari hari ini...';
+const PLACEHOLDER = 'Hari ini aku...';
+const MOODS: MoodValue[] = [1, 2, 3, 4, 5];
+const AROUSALS: ArousalValue[] = ['energized', 'tired'];
+const TOP_LINK = 'inline-flex min-h-11 items-center gap-2 text-sm font-medium text-text hover:text-nav-hover';
+const CHIP =
+  'flex min-h-9 cursor-pointer items-center gap-2 rounded-xl border px-3.5 text-[0.8125rem] text-text md:text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring';
 
 /** SCR-029. Ruang tulis: kertas bergaris yang menulis seperti mesin tik, dengan mode Ruang sunyi. */
 export default function Write({ limit, remaining, note_max_chars, initial_mood, initial_arousal, editing }: WriteProps) {
@@ -129,7 +131,7 @@ export default function Write({ limit, remaining, note_max_chars, initial_mood, 
       describedBy={inQuietRoom ? quietCounterId : counterId}
       quiet={inQuietRoom}
       onSubmitShortcut={submit}
-      className={inQuietRoom ? 'min-h-0 flex-1' : 'h-[min(34rem,60dvh)]'}
+      className={inQuietRoom ? 'min-h-0 flex-1' : 'h-[32.5rem]'}
     />
   );
 
@@ -139,136 +141,144 @@ export default function Write({ limit, remaining, note_max_chars, initial_mood, 
     </p>
   );
 
-  const saveLabel = form.processing
-    ? 'Memproses...'
-    : editing
-      ? 'Simpan perubahan'
-      : hasNote
-        ? 'Simpan catatan'
-        : 'Simpan tanpa catatan';
-  // Mengubah selalu butuh catatan terisi (mengosongkannya = menghapus, lewat Buku harian).
-  const submitReady = canSubmit && (!editing || hasNote);
+  const saveLabel = form.processing ? 'Memproses...' : editing ? 'Simpan perubahan' : 'Simpan';
+  // Catatan kosong disimpan lewat "Simpan tanpa catatan". Mengubah selalu butuh catatan terisi (mengosongkan = menghapus).
+  const submitReady = canSubmit && hasNote;
+
+  /** Di Ruang sunyi mood tidak bisa dipilih: bila belum ada, kembali ke halaman supaya bisa memilih. */
+  const saveFromQuiet = () => {
+    if (form.data.mood === null) {
+      setQuiet(false);
+      form.setError('mood', 'Pilih dulu rasanya, ya.');
+      return;
+    }
+    submit();
+  };
+
+  const errorLine = (message: string | undefined, id?: string) =>
+    message ? (
+      <p id={id} role="alert" className="mt-2 flex items-center gap-1.5 text-sm text-destructive">
+        <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
+        {message}
+      </p>
+    ) : null;
 
   return (
-    <AppShell title={editing ? 'Ubah catatan' : 'Ruang tulis'} staggered>
-      <PageHeader
-        title={editing ? 'Ubah catatan' : 'Ruang tulis'}
-        description={
-          editing
-            ? 'Ubah catatanmu, perasaan, atau tenaganya. Waktu dan tanggal catatan tetap.'
-            : 'Tulis apa saja yang ingin kamu ingat dari hari ini. Tidak ada yang salah dengan apa pun yang kamu tulis.'
-        }
-        back={editing ? { href: backHref, label: 'Buku harian' } : { href: backHref, label: 'Mood Tracker' }}
-      />
+    <AppShell title={editing ? 'Ubah catatan' : 'Ruang tulis'} staggered hideBottomNav={!limitReached}>
+      <div className="mx-auto w-full max-w-[44.5rem] md:pt-2">
+        <div className="flex flex-wrap items-center gap-x-4">
+          <Link href={backHref} className={TOP_LINK}>
+            <ChevronLeft className="size-4" aria-hidden="true" />
+            {editing ? 'Buku harian' : 'Mood Tracker'}
+          </Link>
+          <p className="order-last w-full text-xs text-text-secondary md:order-none md:w-auto md:text-sm">
+            {stamp.date} · {stamp.time} WIB
+          </p>
+          {limitReached ? null : (
+            <button type="button" onClick={() => setQuiet(true)} className={`${TOP_LINK} ml-auto`}>
+              <Moon className="size-4" aria-hidden="true" />
+              Ruang sunyi
+            </button>
+          )}
+        </div>
 
-      {limitReached ? (
-        <Alert data-load>
-          <Info aria-hidden="true" />
-          <AlertDescription>Kamu sudah mencatat {limit} kali hari ini. Besok kamu bisa mencatat lagi.</AlertDescription>
-        </Alert>
-      ) : (
-        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-          <Card data-load role="region" aria-label="Perasaanmu" className="gap-4 p-5">
-            <CardContent>
-              <MoodPicker
-                mood={form.data.mood}
-                arousal={form.data.arousal_input}
-                onMoodChange={(value) => form.setData('mood', value)}
-                onArousalChange={(value) => form.setData('arousal_input', value)}
-                disabled={form.processing}
-                invalid={Boolean(errors.mood)}
-                errorId={errors.mood ? 'mood-error' : undefined}
-              />
-              {errors.mood ? (
-                <p id="mood-error" role="alert" className="mt-2 flex items-center gap-1.5 text-sm text-destructive">
-                  <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
-                  {errors.mood}
-                </p>
-              ) : null}
-            </CardContent>
-          </Card>
+        <h1 className="mt-4 text-[2.125rem] leading-tight font-extrabold tracking-tight text-text md:mt-6 md:text-[2.625rem]">
+          {editing ? 'Ubah catatan' : 'Tulis aja, nggak usah rapi.'}
+        </h1>
 
-          <Card data-load role="region" aria-label="Catatan" className="gap-4 p-5">
-            <CardContent className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-text">{stamp.date}</p>
-                  <p className="text-[0.8125rem] text-text-secondary">
-                    {stamp.time} WIB
-                    {form.data.arousal_input ? ` · ${AROUSAL_LABELS[form.data.arousal_input]}` : ''}
-                  </p>
-                </div>
-                <div className="flex items-center gap-3">
-                  {form.data.mood ? (
-                    <img
-                      src={moodImage(form.data.mood)}
-                      width={48}
-                      height={48}
-                      alt={MOOD_LABELS[form.data.mood]}
-                      className="size-12 object-contain"
+        {limitReached ? (
+          <p className="mt-5 text-text-secondary">Kamu sudah mencatat {limit} kali hari ini. Besok kamu bisa mencatat lagi.</p>
+        ) : (
+          <form onSubmit={submit} noValidate>
+            <fieldset disabled={form.processing} aria-describedby={errors.mood ? 'mood-error' : undefined} className="mt-5">
+              <legend className="text-sm text-text-secondary">Rasanya gimana?</legend>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {MOODS.map((value) => (
+                  <label
+                    key={value}
+                    className={cn(CHIP, form.data.mood === value ? 'border-text bg-soft-lavender font-bold' : 'border-border bg-card hover:bg-surface-alt')}
+                  >
+                    <input
+                      type="radio"
+                      name="mood"
+                      value={value}
+                      checked={form.data.mood === value}
+                      onChange={() => {
+                        form.setData('mood', value);
+                        form.clearErrors('mood');
+                      }}
+                      className="sr-only"
                     />
-                  ) : null}
-                  <Button type="button" variant="outline" className="rounded-full! text-sm" onClick={() => setQuiet(true)}>
-                    <Moon aria-hidden="true" />
-                    Ruang sunyi
+                    <img src={moodImage(value)} width={360} height={360} alt="" className="size-6 object-contain" />
+                    {MOOD_CHOICE_LABELS[value]}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {errorLine(errors.mood, 'mood-error')}
+
+            {form.data.mood !== null ? (
+              <div role="group" aria-label="Tenagamu" className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="mr-1 text-sm text-text-secondary">Tenagamu (boleh dilewati)</span>
+                {AROUSALS.map((value) => {
+                  const pressed = form.data.arousal_input === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={pressed}
+                      disabled={form.processing}
+                      onClick={() => form.setData('arousal_input', pressed ? null : value)}
+                      className="min-h-9 rounded-full border border-border bg-card px-4 text-sm text-text aria-pressed:border-text aria-pressed:font-bold"
+                    >
+                      {AROUSAL_LABELS[value]}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+            {errorLine(errors.arousal_input)}
+
+            <div className="mt-5 md:mt-6">{quiet ? <div className="h-[32.5rem]" /> : paper(false)}</div>
+            {errorLine(errors.note)}
+
+            <div className="mt-4 flex items-start justify-between gap-3 pb-6 md:mt-6 md:pb-0">
+              {counter(false)}
+              <div className="flex flex-col items-end">
+                <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-border bg-card px-5 py-3 md:static md:flex-col md:items-end md:gap-2 md:border-0 md:bg-transparent md:p-0">
+                  {form.data.mood === null ? <p className="text-xs text-text-secondary md:order-2">Pilih dulu rasanya, ya.</p> : null}
+                  <Button type="submit" className="ml-auto min-h-11 rounded-full! px-7 text-sm md:order-1 md:ml-0 md:min-h-12 md:px-8 md:text-base" disabled={!submitReady}>
+                    {saveLabel}
                   </Button>
                 </div>
+                {!editing && !hasNote ? (
+                  <button
+                    type="submit"
+                    disabled={!canSubmit}
+                    className="text-xs text-text-secondary enabled:underline enabled:underline-offset-4 enabled:hover:text-nav-hover md:mt-1 md:min-h-9"
+                  >
+                    Simpan tanpa catatan
+                  </button>
+                ) : null}
               </div>
-
-              {quiet ? (
-                <p className="rounded-2xl bg-soft-lavender px-4 py-6 text-center text-sm text-text">
-                  Kamu sedang di Ruang sunyi.
-                </p>
-              ) : (
-                paper(false)
-              )}
-
-              {errors.note ? (
-                <p role="alert" className="flex items-center gap-1.5 text-sm text-destructive">
-                  <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
-                  {errors.note}
-                </p>
-              ) : null}
-              {errors.arousal_input ? (
-                <p role="alert" className="flex items-center gap-1.5 text-sm text-destructive">
-                  <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
-                  {errors.arousal_input}
-                </p>
-              ) : null}
-
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                {counter(false)}
-                <p className="text-[0.8125rem] text-text-secondary">Ctrl + Enter untuk menyimpan</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Button type="submit" className="w-full rounded-full! text-sm sm:w-auto sm:self-end" disabled={!submitReady}>
-            {saveLabel}
-          </Button>
-          {form.data.mood === null ? (
-            <p className="text-center text-[0.8125rem] text-text-secondary sm:text-right">Pilih perasaanmu dulu, ya.</p>
-          ) : null}
-        </form>
-      )}
+            </div>
+          </form>
+        )}
+      </div>
 
       <QuietRoom
         open={quiet}
         onClose={closeQuiet}
-        header={
-          <span className="flex items-center gap-3">
-            {form.data.mood ? (
-              <img src={moodImage(form.data.mood)} width={32} height={32} alt={MOOD_LABELS[form.data.mood]} className="size-8 object-contain" />
-            ) : null}
-            <span>
-              {stamp.date}, {stamp.time} WIB
-            </span>
-          </span>
-        }
+        header={`${stamp.date} · ${stamp.time} WIB`}
         footer={
           <div className="flex items-center justify-between gap-3">
             {counter(true)}
-            <Button type="button" className="quiet-button rounded-full! text-sm" disabled={!submitReady} onClick={() => submit()}>
+            <Button
+              type="button"
+              className="quiet-button min-h-11 rounded-full! px-7 text-sm"
+              disabled={form.processing || (editing !== null && !hasNote)}
+              onClick={saveFromQuiet}
+            >
               {saveLabel}
             </Button>
           </div>

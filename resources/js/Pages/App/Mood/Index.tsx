@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { ArrowRight, CircleAlert } from 'lucide-react';
 import AppShell from '@/Layouts/AppShell';
-import { AROUSAL_LABELS, moodImage, moodLevel, weekdayShort } from '@/lib/mood';
+import { AROUSAL_LABELS, MOOD_CHOICE_LABELS, moodImage, moodLevel, weekdayShort } from '@/lib/mood';
 import type { ArousalValue, MoodDay, MoodEntryItem, MoodValue } from '@/lib/mood';
 import { cn } from '@/lib/utils';
 
@@ -18,13 +18,13 @@ type FormData = {
   arousal_input: ArousalValue | null;
 };
 
-/** Label sama dengan pilihan mood di Dashboard. `tint` = latar panel setelah dipilih. */
+/** `tint` = latar panel setelah dipilih. */
 const MOODS: { value: MoodValue; label: string; tint: string }[] = [
-  { value: 1, label: 'Berat banget', tint: 'bg-mood-1/10' },
-  { value: 2, label: 'Lagi sedih', tint: 'bg-mood-2/15' },
-  { value: 3, label: 'Biasa aja', tint: 'bg-mood-3/15' },
-  { value: 4, label: 'Cukup baik', tint: 'bg-mood-4/15' },
-  { value: 5, label: 'Senang', tint: 'bg-mood-5/15' },
+  { value: 1, label: MOOD_CHOICE_LABELS[1], tint: 'bg-mood-1/10' },
+  { value: 2, label: MOOD_CHOICE_LABELS[2], tint: 'bg-mood-2/15' },
+  { value: 3, label: MOOD_CHOICE_LABELS[3], tint: 'bg-mood-3/15' },
+  { value: 4, label: MOOD_CHOICE_LABELS[4], tint: 'bg-mood-4/15' },
+  { value: 5, label: MOOD_CHOICE_LABELS[5], tint: 'bg-mood-5/15' },
 ];
 
 const AROUSALS: ArousalValue[] = ['energized', 'tired'];
