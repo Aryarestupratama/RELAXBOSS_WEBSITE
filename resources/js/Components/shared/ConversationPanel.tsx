@@ -1,11 +1,6 @@
-import type { ComponentProps } from 'react';
+import { useRef } from 'react';
 import { Link } from '@inertiajs/react';
-import { ChevronRight, LoaderCircle, Plus } from 'lucide-react';
-import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
-import { Card, CardFooter, CardHeader, CardTitle } from '@/Components/ui/card';
-import { Separator } from '@/Components/ui/separator';
-import { cn } from '@/lib/utils';
+import { History, LoaderCircle, X } from 'lucide-react';
 import { RELAXMATE_EMPTY } from '@/lib/relaxmate';
 
 export type ConversationItem = {
@@ -14,128 +9,106 @@ export type ConversationItem = {
   total_turns: number;
 };
 
-type StartButtonProps = Omit<ComponentProps<typeof Button>, 'children'> & {
-  starting: boolean;
-};
-
-/** Tombol "Mulai percakapan baru". Saat `starting`: nonaktif dan "Memproses..." (mencegah klik ganda). */
-export function StartConversationButton({ starting, className = '', ...props }: StartButtonProps) {
-  return (
-    <Button data-press disabled={starting || props.disabled} className={`rounded-full! px-5 text-sm ${className}`} {...props}>
-      {starting ? (
-        <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" />
-      ) : (
-        <Plus aria-hidden="true" />
-      )}
-      {starting ? 'Memproses...' : 'Mulai percakapan baru'}
-    </Button>
-  );
-}
-
 type ConversationPanelProps = {
   conversations: ConversationItem[];
-  /** Percakapan yang sedang dibuka (halaman Percakapan); kosong di halaman daftar. */
+  /** Percakapan yang sedang dibuka (halaman Percakapan); kosong di halaman awal. */
   activeId?: string;
   prevUrl: string | null;
   nextUrl: string | null;
   starting: boolean;
   onStart: () => void;
-  /** Paginasi di halaman Percakapan hanya memuat ulang daftar, bukan pesan. */
-  listOnlyReload?: boolean;
-  className?: string;
 };
 
-const LIST_PROPS = ['conversations', 'prev_page_url', 'next_page_url'];
+/** Paginasi hanya memuat ulang daftar, jadi laci tetap terbuka dan pesan tidak ikut dimuat. */
+const PAGER_PROPS = { only: ['conversations', 'prev_page_url', 'next_page_url'], preserveState: true, preserveScroll: true };
 
 /**
- * Panel "Percakapanmu": daftar Percakapan (tanggal dan jam, tanpa judul), paginasi, dan tombol mulai.
- * Tombol mulai di dasar panel hanya tampil di layar >= 1024px; di HP tombol ada di panel sambutan.
+ * Tombol "Riwayat percakapan" dan laci "Percakapanmu" di kiri: daftar (tanggal dan jam, tanpa judul), paginasi, dan tombol
+ * mulai. Memakai <dialog> bawaan browser: fokus terkunci, Esc menutup, ketukan di luar laci menutup.
  */
-export default function ConversationPanel({
-  conversations,
-  activeId,
-  prevUrl,
-  nextUrl,
-  starting,
-  onStart,
-  listOnlyReload = false,
-  className = '',
-}: ConversationPanelProps) {
-  const pagerProps = listOnlyReload ? { only: LIST_PROPS, preserveState: true, preserveScroll: true } : {};
+export default function ConversationPanel({ conversations, activeId, prevUrl, nextUrl, starting, onStart }: ConversationPanelProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const close = () => ref.current?.close();
 
   return (
-    <Card role="region" aria-labelledby="daftar-percakapan" className={cn('gap-0', className)}>
-      <CardHeader className="px-5 pt-5 pb-3">
-        <CardTitle id="daftar-percakapan" role="heading" aria-level={2} className="text-base">
-          Percakapanmu
-        </CardTitle>
-      </CardHeader>
-      <Separator />
+    <>
+      <button
+        type="button"
+        onClick={() => ref.current?.showModal()}
+        className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-text hover:text-nav-hover"
+      >
+        <History className="size-4" aria-hidden="true" />
+        Riwayat percakapan
+      </button>
 
-      {conversations.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 pb-8 pt-2 text-center">
-          <p className="text-sm text-text-secondary">{RELAXMATE_EMPTY}</p>
-          <StartConversationButton starting={starting} onClick={onStart} />
+      <dialog
+        ref={ref}
+        aria-labelledby="daftar-percakapan"
+        onClick={(event) => event.target === event.currentTarget && close()}
+        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(20rem,85vw)] flex-col bg-card p-0 text-text shadow-popover backdrop:bg-text/15 open:flex"
+      >
+        <div className="flex h-18 shrink-0 items-center justify-between gap-3 border-b border-border px-6">
+          <h2 id="daftar-percakapan" className="text-lg font-bold">
+            Percakapanmu
+          </h2>
+          <button type="button" onClick={close} aria-label="Tutup" className="-mr-2 grid size-11 place-items-center rounded-full hover:bg-surface-alt">
+            <X className="size-4" aria-hidden="true" />
+          </button>
         </div>
-      ) : (
-        <>
-          <ul className="flex flex-1 flex-col gap-1 overflow-y-auto px-2.5 py-2">
-            {conversations.map((conversation) => {
-              const active = conversation.id === activeId;
-              return (
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-3">
+          {conversations.length === 0 ? (
+            <p className="py-3 text-sm text-text-secondary">{RELAXMATE_EMPTY}</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {conversations.map((conversation) => (
                 <li key={conversation.id}>
                   <Link
                     href={`/app/relaxmate/${conversation.id}`}
-                    aria-current={active ? 'page' : undefined}
-                    className={`group flex min-h-14 items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-text transition-colors duration-200 ${
-                      active ? 'bg-soft-lavender' : 'hover:bg-soft-lavender/50'
-                    }`}
+                    onClick={close}
+                    aria-current={conversation.id === activeId ? 'page' : undefined}
+                    className="block truncate py-4 text-sm text-text-secondary hover:text-nav-hover aria-[current=page]:font-bold aria-[current=page]:text-text"
                   >
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold">{conversation.label}</span>
-                      <Badge variant={active ? 'outline' : 'secondary'} className="mt-1">
-                        {conversation.total_turns} balasan
-                      </Badge>
-                    </span>
-                    <ChevronRight
-                      className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
+                    {conversation.label}
                   </Link>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          )}
 
-          <Separator />
           {prevUrl || nextUrl ? (
-            <nav aria-label="Halaman daftar percakapan" className="flex gap-2 px-5 pt-3">
+            <nav aria-label="Halaman daftar percakapan" className="flex justify-between gap-3 pt-3 text-sm font-medium">
               {prevUrl ? (
-                <Button asChild variant="outline" className="flex-1 rounded-full! px-3 text-sm">
-                  <Link href={prevUrl} {...pagerProps}>
-                    Sebelumnya
-                  </Link>
-                </Button>
+                <Link href={prevUrl} {...PAGER_PROPS} className="inline-flex min-h-11 items-center underline underline-offset-4">
+                  Sebelumnya
+                </Link>
               ) : (
-                <span className="flex-1" />
+                <span />
               )}
               {nextUrl ? (
-                <Button asChild variant="outline" className="flex-1 rounded-full! px-3 text-sm">
-                  <Link href={nextUrl} {...pagerProps}>
-                    Berikutnya
-                  </Link>
-                </Button>
-              ) : (
-                <span className="flex-1" />
-              )}
+                <Link href={nextUrl} {...PAGER_PROPS} className="inline-flex min-h-11 items-center underline underline-offset-4">
+                  Berikutnya
+                </Link>
+              ) : null}
             </nav>
           ) : null}
+        </div>
 
-          <CardFooter className="hidden px-5 pt-3 pb-5 lg:flex">
-            <StartConversationButton starting={starting} onClick={onStart} className="w-full" />
-          </CardFooter>
-        </>
-      )}
-    </Card>
+        <div className="shrink-0 border-t border-border p-6">
+          <button
+            type="button"
+            disabled={starting}
+            onClick={() => {
+              close();
+              onStart();
+            }}
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-on-primary hover:bg-nav-hover disabled:opacity-60"
+          >
+            {starting ? <LoaderCircle className="size-4 motion-safe:animate-spin" aria-hidden="true" /> : null}
+            {starting ? 'Memproses...' : 'Percakapan baru'}
+          </button>
+        </div>
+      </dialog>
+    </>
   );
 }

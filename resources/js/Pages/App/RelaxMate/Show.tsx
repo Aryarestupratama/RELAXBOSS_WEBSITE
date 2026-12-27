@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, router, usePage } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { router, usePage } from '@inertiajs/react';
 import AppShell from '@/Layouts/AppShell';
 import ChatBubble from '@/Components/shared/ChatBubble';
 import ChatInput from '@/Components/shared/ChatInput';
@@ -11,12 +10,11 @@ import RelaxMateAvatar from '@/Components/shared/RelaxMateAvatar';
 import SuggestionCard from '@/Components/shared/SuggestionCard';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
-import { Card, CardHeader, CardTitle } from '@/Components/ui/card';
-import { Separator } from '@/Components/ui/separator';
 import { needsConsent, type SharedConsentProps } from '@/lib/consent';
 import { postJson } from '@/lib/http';
 import {
   CHAT_DRAFT_KEY,
+  CHAT_SEND_KEY,
   RELAXMATE_CONSENT_NEEDED,
   RELAXMATE_DAILY_LIMIT,
   RELAXMATE_NEW,
@@ -40,8 +38,7 @@ type ShowProps = {
 };
 
 /**
- * SCR-017 (Percakapan). Kiri: daftar Percakapan (>= 1024px). Kanan: satu kartu obrolan; avatar RelaxMate (gambar statis)
- * ada di kepala kartu dan di samping balasan. Pesan dikirim lewat fetch JSON (API-015); riwayat dari server.
+ * SCR-017 (Percakapan). Satu kolom obrolan di tengah; daftar Percakapan ada di laci kiri. Pesan dikirim lewat fetch JSON (API-015); riwayat dari server.
  * Selama balasan ditunggu tampil tiga titik berdenyut.
  */
 export default function Show({
@@ -202,52 +199,36 @@ export default function Show({
     inputRef.current?.focus();
   };
 
+  // Cerita dari halaman awal langsung dikirim, sekali.
+  useEffect(() => {
+    const auto = sessionStorage.getItem(CHAT_SEND_KEY);
+    sessionStorage.removeItem(CHAT_SEND_KEY);
+    if (auto && canType && draft.trim() !== '') {
+      void send(false);
+    }
+    // Hanya saat halaman dibuka.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
-    <AppShell title="RelaxMate" wide staggered fill>
-      <Link
-        href="/app/relaxmate"
-        className="mb-1 inline-flex min-h-11 shrink-0 items-center gap-2 self-start text-[0.8125rem] font-medium text-text-secondary transition-colors hover:text-text lg:hidden"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Semua percakapan
-      </Link>
+    <AppShell title="RelaxMate" staggered fill>
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4">
+        <ConversationPanel
+          conversations={conversations}
+          activeId={conversation.id}
+          prevUrl={prev_page_url}
+          nextUrl={next_page_url}
+          starting={starting}
+          onStart={start}
+        />
+        <p className="text-xs text-text-secondary">{conversation.label}</p>
+      </div>
+      <h1 className="sr-only">Percakapan dengan RelaxMate</h1>
 
-      {/* Tinggi dari AppShell `fill`: baris ini mengisi sisa layar, tidak ada tinggi tetap. Yang digulir hanya daftar dan riwayat pesan. */}
-      <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
-        <div data-load className="hidden min-h-0 lg:flex lg:w-80 lg:shrink-0">
-          <ConversationPanel
-            conversations={conversations}
-            activeId={conversation.id}
-            prevUrl={prev_page_url}
-            nextUrl={next_page_url}
-            starting={starting}
-            onStart={start}
-            listOnlyReload
-            className="min-h-0 w-full"
-          />
-        </div>
-
-        {/* Satu kartu: kepala berisi avatar RelaxMate, lalu obrolan. */}
-        <Card
-          data-load
-          role="region"
-          aria-label="Percakapan dengan RelaxMate"
-          className="min-h-0 min-w-0 flex-1 gap-0 overflow-hidden"
-        >
-          <CardHeader className="flex-row items-center gap-3 px-4 py-3 md:px-5">
-            <RelaxMateAvatar size="md" />
-            <div className="min-w-0">
-              <CardTitle role="heading" aria-level={1} className="text-base leading-tight font-bold md:text-lg">
-                RelaxMate
-              </CardTitle>
-              <p className="text-[0.8125rem] text-text-secondary">{conversation.label}</p>
-            </div>
-          </CardHeader>
-          <Separator />
-
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      {/* Tinggi dari AppShell `fill`: kolom ini mengisi sisa layar; yang digulir hanya riwayat pesan. */}
+      <div data-load className="mx-auto flex min-h-0 w-full max-w-[45rem] flex-1 flex-col">
             {hasCrisis ? (
-              <div id="bantuan" tabIndex={-1} className="max-h-[45%] shrink-0 overflow-y-auto p-3 outline-none md:px-5">
+              <div id="bantuan" tabIndex={-1} className="max-h-[45%] shrink-0 overflow-y-auto py-3 outline-none">
                 <CrisisBanner />
               </div>
             ) : null}
@@ -256,7 +237,7 @@ export default function Show({
               ref={scrollRef}
               tabIndex={0}
               aria-label="Riwayat pesan"
-              className="flex flex-1 flex-col overflow-y-auto bg-background p-3 md:p-4"
+              className="flex flex-1 flex-col overflow-y-auto px-1 py-3"
             >
               {messages.length === 0 && !sending ? (
                 <div className="m-auto flex flex-col items-center text-center">
@@ -314,8 +295,7 @@ export default function Show({
               </ol>
             </div>
 
-            <Separator />
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 p-3 md:px-5 md:py-4">
+            <div className="grid shrink-0 grid-cols-[minmax(0,1fr)] gap-2.5 pt-2">
               {(error || unanswered) && !sending ? (
                 <Alert variant="destructive">
                   <AlertDescription>
@@ -368,14 +348,12 @@ export default function Show({
               />
 
               <p className="text-center text-xs text-text-secondary">
-                {RELAXMATE_NOTE} Butuh bantuan sekarang?{' '}
-                <a href="/konsultasi" className="font-medium text-primary underline underline-offset-2">
-                  Konsultasi Profesional
+                {RELAXMATE_NOTE}{' '}
+                <a href="/konsultasi" className="font-semibold text-text underline underline-offset-2">
+                  Butuh bantuan sekarang?
                 </a>
               </p>
             </div>
-          </div>
-        </Card>
       </div>
 
       <ConsentDialog

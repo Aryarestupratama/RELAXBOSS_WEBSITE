@@ -25,9 +25,7 @@ export type SendResponse = {
 };
 
 /** Bank teks Design (SCR-017). */
-export const RELAXMATE_INTRO =
-  'Teman bicara berbasis AI. Bukan psikolog atau layanan medis. Ceritakan apa yang kamu rasakan, kapan saja.';
-export const RELAXMATE_NOTE = 'RelaxMate bukan psikolog atau layanan medis.';
+export const RELAXMATE_NOTE = 'RelaxMate itu AI, bukan psikolog.';
 export const RELAXMATE_NEW = 'Mulai bercerita kapan pun kamu siap.';
 export const RELAXMATE_EMPTY = 'Belum ada percakapan. Mulai bercerita kapan pun kamu siap.';
 export const RELAXMATE_TYPING = 'RelaxMate sedang menulis...';
@@ -50,3 +48,5 @@ export const RELAXMATE_THINK_MS = 2800;
 
 /** Draf dari Dashboard yang diisikan ke kolom pesan Percakapan baru (tidak dikirim otomatis). */
 export const CHAT_DRAFT_KEY = 'relaxmate-draft';
+/** Penanda bahwa draf dari halaman awal RelaxMate langsung dikirim. */
+export const CHAT_SEND_KEY = 'relaxmate-send';

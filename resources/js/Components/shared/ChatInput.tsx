@@ -1,12 +1,12 @@
 import { useEffect, useRef, type KeyboardEvent, type Ref } from 'react';
-import { Send } from 'lucide-react';
-import { Button } from '@/Components/ui/button';
+import { ArrowRight } from 'lucide-react';
 
 type ChatInputProps = {
   value: string;
   onChange: (value: string) => void;
   onSend: () => void;
-  maxChars: number;
+  /** Tanpa batas di halaman awal; dicek lagi saat dikirim di Percakapan. */
+  maxChars?: number;
   disabled?: boolean;
   textareaRef?: Ref<HTMLTextAreaElement>;
 };
@@ -20,7 +20,9 @@ const MAX_ROWS_PX = 128; // sekitar 4 baris
  */
 export default function ChatInput({ value, onChange, onSend, maxChars, disabled = false, textareaRef }: ChatInputProps) {
   const innerRef = useRef<HTMLTextAreaElement | null>(null);
-  const tooLong = value.length > maxChars;
+  const tooLong = maxChars !== undefined && value.length > maxChars;
+  // Penghitung baru muncul saat mendekati batas.
+  const showCounter = maxChars !== undefined && value.length > maxChars * 0.8;
 
   useEffect(() => {
     const el = innerRef.current;
@@ -55,8 +57,8 @@ export default function ChatInput({ value, onChange, onSend, maxChars, disabled 
         Pesanmu
       </label>
       <div
-        className={`flex items-end gap-2 rounded-3xl border-[1.5px] bg-card py-1 pl-4 pr-1 transition-colors focus-within:bg-card focus-within:ring-2 focus-within:ring-ring ${
-          tooLong ? 'border-destructive' : 'border-input'
+        className={`flex items-end gap-2 rounded-[2rem] border bg-card py-2 pr-2.5 pl-5 shadow-card focus-within:ring-2 focus-within:ring-ring md:pl-6 ${
+          tooLong ? 'border-destructive' : 'border-border'
         } ${disabled ? 'opacity-60' : ''}`}
       >
         <textarea
@@ -66,25 +68,27 @@ export default function ChatInput({ value, onChange, onSend, maxChars, disabled 
           value={value}
           disabled={disabled}
           aria-invalid={tooLong}
-          aria-describedby="chat-counter"
-          placeholder="Tulis ceritamu di sini..."
+          aria-describedby={showCounter ? 'chat-counter' : undefined}
+          placeholder="Tulis di sini..."
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={onKeyDown}
-          className="min-h-11 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-sm text-foreground md:text-[0.9375rem] outline-none placeholder:text-text-muted disabled:cursor-not-allowed"
+          className="min-h-11 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-base text-foreground outline-none placeholder:text-text-muted disabled:cursor-not-allowed"
         />
-        <Button
+        <button
+          type="button"
           onClick={onSend}
-          disabled={disabled || tooLong || value.trim() === ''}
+          disabled={disabled || tooLong}
           aria-label="Kirim pesan"
-          className="rounded-full! px-4 text-sm"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-on-primary hover:bg-nav-hover disabled:opacity-50"
         >
-          <Send aria-hidden="true" />
-          <span className="hidden sm:inline">Kirim</span>
-        </Button>
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </button>
       </div>
-      <p id="chat-counter" className={`mt-1 text-right text-xs ${tooLong ? 'text-destructive' : 'text-text-muted'}`}>
-        {value.length}/{maxChars} karakter
-      </p>
+      {showCounter ? (
+        <p id="chat-counter" className={`mt-1 text-right text-xs ${tooLong ? 'text-destructive' : 'text-text-muted'}`}>
+          {value.length}/{maxChars} karakter
+        </p>
+      ) : null}
     </div>
   );
 }
