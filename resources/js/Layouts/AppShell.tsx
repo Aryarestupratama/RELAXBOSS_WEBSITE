@@ -26,6 +26,8 @@ type AppShellProps = {
   fill?: boolean;
   /** Di HP, bar navigasi bawah disembunyikan karena halaman memakai tempatnya (bar simpan Ruang tulis). */
   hideBottomNav?: boolean;
+  /** Latar bergradasi ungu muda (obrolan RelaxMate). */
+  tint?: boolean;
   children: ReactNode;
 };
 
@@ -91,7 +93,7 @@ function AccountMenu({ initial, isAdmin }: { initial: string; isAdmin: boolean }
 }
 
 /** Kerangka area pengguna: bar atas di semua layar; navigasi utama di tengah (>= 768px) atau di bar bawah (HP). */
-export default function AppShell({ title, wide = false, staggered = false, fill = false, hideBottomNav = false, children }: AppShellProps) {
+export default function AppShell({ title, wide = false, staggered = false, fill = false, hideBottomNav = false, tint = false, children }: AppShellProps) {
   const { url, props } = usePage();
   const auth = (props as { auth?: { is_admin: boolean; initial: string } | null }).auth;
   const onNotifications = isActive(url, '/app/notifikasi');
@@ -113,7 +115,7 @@ export default function AppShell({ title, wide = false, staggered = false, fill 
       <Head title={`${title} | RelaxBoss`} />
       <Toaster />
       <div
-        className={`bg-background pb-16 md:pb-0 ${fill ? 'relative flex h-dvh min-h-144 flex-col overflow-hidden' : 'min-h-screen'}`}
+        className={`${tint ? 'bg-linear-to-b from-card to-soft-lavender/40' : 'bg-background'} ${hideBottomNav && fill ? '' : 'pb-16'} md:pb-0 ${fill ? 'relative flex h-dvh min-h-144 flex-col overflow-hidden' : 'min-h-screen'}`}
       >
         <a
           href="#konten"

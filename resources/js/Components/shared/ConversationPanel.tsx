@@ -35,7 +35,7 @@ export default function ConversationPanel({ conversations, activeId, prevUrl, ne
       <button
         type="button"
         onClick={() => ref.current?.showModal()}
-        className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-text hover:text-nav-hover"
+        className="inline-flex min-h-11 items-center gap-2 text-left text-[0.8125rem] font-medium text-text hover:text-nav-hover md:text-sm"
       >
         <History className="size-4" aria-hidden="true" />
         Riwayat percakapan

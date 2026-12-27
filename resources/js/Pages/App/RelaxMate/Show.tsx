@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import AppShell from '@/Layouts/AppShell';
 import ChatBubble from '@/Components/shared/ChatBubble';
 import ChatInput from '@/Components/shared/ChatInput';
 import ConsentDialog from '@/Components/shared/ConsentDialog';
 import ConversationPanel, { type ConversationItem } from '@/Components/shared/ConversationPanel';
-import CrisisBanner from '@/Components/shared/CrisisBanner';
+import CrisisCard from '@/Components/shared/CrisisCard';
 import RelaxMateAvatar from '@/Components/shared/RelaxMateAvatar';
 import SuggestionCard from '@/Components/shared/SuggestionCard';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
@@ -63,7 +64,6 @@ export default function Show({
   });
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [dismissed, setDismissed] = useState<Set<number | string>>(new Set());
   const [consentOpen, setConsentOpen] = useState(needsConsent(consent));
   // Balasan yang sedang diketik bertahap; saran tindakan menunggu sampai selesai.
   const [speakingId, setSpeakingId] = useState<number | string | null>(null);
@@ -98,6 +98,8 @@ export default function Show({
   const consentDone = consent?.complete ?? false;
   const limitReached = remaining <= 0;
   const canType = consentDone && !limitReached;
+  // Kartu bantuan menggantikan Crisis Response; bila krisis terdeteksi tanpa pesan itu, kartu tampil di akhir obrolan.
+  const hasCrisisMessage = messages.some((m) => m.role === 'assistant' && m.is_crisis);
   const lastAssistantIndex = messages.map((m) => m.role).lastIndexOf('assistant');
 
   const scrollToEnd = () => {
@@ -211,34 +213,43 @@ export default function Show({
   }, []);
 
   return (
-    <AppShell title="RelaxMate" staggered fill>
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4">
-        <ConversationPanel
-          conversations={conversations}
-          activeId={conversation.id}
-          prevUrl={prev_page_url}
-          nextUrl={next_page_url}
-          starting={starting}
-          onStart={start}
-        />
-        <p className="text-xs text-text-secondary">{conversation.label}</p>
+    <AppShell title="RelaxMate" staggered fill tint hideBottomNav>
+      <div className="mx-auto grid w-full max-w-[42rem] shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 md:pt-2">
+        <div className="justify-self-start">
+          <ConversationPanel
+            conversations={conversations}
+            activeId={conversation.id}
+            prevUrl={prev_page_url}
+            nextUrl={next_page_url}
+            starting={starting}
+            onStart={start}
+          />
+        </div>
+        <h1 className="flex items-center gap-2.5 text-sm font-bold text-text">
+          <RelaxMateAvatar className="size-10! border border-border bg-card!" />
+          RelaxMate
+        </h1>
+        <button
+          type="button"
+          onClick={start}
+          disabled={starting}
+          className="inline-flex min-h-11 items-center gap-2 justify-self-end text-left text-[0.8125rem] font-medium text-text hover:text-nav-hover disabled:opacity-60 md:text-sm"
+        >
+          <Plus className="size-4 shrink-0" aria-hidden="true" />
+          {starting ? 'Memproses...' : 'Percakapan baru'}
+        </button>
       </div>
-      <h1 className="sr-only">Percakapan dengan RelaxMate</h1>
 
-      {/* Tinggi dari AppShell `fill`: kolom ini mengisi sisa layar; yang digulir hanya riwayat pesan. */}
+      {/* Tinggi dari AppShell `fill`: yang digulir hanya riwayat pesan. */}
       <div data-load className="mx-auto flex min-h-0 w-full max-w-[45rem] flex-1 flex-col">
-            {hasCrisis ? (
-              <div id="bantuan" tabIndex={-1} className="max-h-[45%] shrink-0 overflow-y-auto py-3 outline-none">
-                <CrisisBanner />
-              </div>
-            ) : null}
-
             <div
               ref={scrollRef}
               tabIndex={0}
               aria-label="Riwayat pesan"
-              className="flex flex-1 flex-col overflow-y-auto px-1 py-3"
+              className="flex flex-1 flex-col overflow-y-auto py-4 md:px-6"
             >
+              <p className="mb-6 text-center text-xs text-text-secondary md:mb-8">{conversation.label.split(',')[0]}</p>
+
               {messages.length === 0 && !sending ? (
                 <div className="m-auto flex flex-col items-center text-center">
                   <RelaxMateAvatar size="lg" />
@@ -246,15 +257,23 @@ export default function Show({
                 </div>
               ) : null}
 
-              <ol role="log" aria-live="polite" aria-label="Percakapan" className="flex flex-col gap-3">
+              <ol role="log" aria-live="polite" aria-label="Percakapan" className="flex flex-col gap-7">
                 {messages.map((message, index) => {
+                  if (message.role === 'assistant' && message.is_crisis) {
+                    return (
+                      <li key={message.id}>
+                        <CrisisCard />
+                      </li>
+                    );
+                  }
+
                   const suggestion = message.suggestion;
                   const speaking = message.id === speakingId;
                   const visible =
                     suggestion !== null &&
+                    suggestion.type !== 'escalate_crisis' &&
                     !speaking &&
-                    !dismissed.has(message.id) &&
-                    (suggestion.priority === 1 || index === lastAssistantIndex);
+                    index === lastAssistantIndex;
 
                   return (
                     <ChatBubble
@@ -266,23 +285,21 @@ export default function Show({
                       onTypingTick={scrollToEnd}
                       onTypingDone={() => setSpeakingId((current) => (current === message.id ? null : current))}
                     >
-                      {visible && suggestion ? (
-                        <SuggestionCard
-                          suggestion={suggestion}
-                          onDismiss={() => setDismissed((prev) => new Set(prev).add(message.id))}
-                        />
-                      ) : null}
+                      {visible && suggestion ? <SuggestionCard suggestion={suggestion} /> : null}
                     </ChatBubble>
                   );
                 })}
 
+                {hasCrisis && !hasCrisisMessage && speakingId === null && !sending ? (
+                  <li>
+                    <CrisisCard />
+                  </li>
+                ) : null}
+
                 {sending ? (
-                  <li className="flex items-start gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
-                    <RelaxMateAvatar />
-                    <p
-                      role="status"
-                      className="flex items-center gap-3 rounded-2xl rounded-bl-md bg-card px-3.5 py-2.5 text-sm text-text-secondary shadow-card"
-                    >
+                  <li className="flex items-center gap-3 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
+                    <RelaxMateAvatar className="size-10! border border-border bg-card!" />
+                    <p role="status" className="flex items-center gap-3 text-sm text-text-secondary">
                       <span className="flex items-center gap-1.5" aria-hidden="true">
                         <span className="size-2 rounded-full bg-brand motion-safe:animate-pulse" />
                         <span className="size-2 rounded-full bg-brand motion-safe:animate-pulse [animation-delay:200ms]" />
@@ -295,7 +312,7 @@ export default function Show({
               </ol>
             </div>
 
-            <div className="grid shrink-0 grid-cols-[minmax(0,1fr)] gap-2.5 pt-2">
+            <div className="-mx-4 grid shrink-0 grid-cols-[minmax(0,1fr)] gap-2.5 border-t border-border px-4 pt-4 md:mx-0 md:border-0 md:px-0 md:pt-2">
               {(error || unanswered) && !sending ? (
                 <Alert variant="destructive">
                   <AlertDescription>
