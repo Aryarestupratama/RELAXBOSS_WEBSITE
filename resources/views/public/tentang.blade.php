@@ -3,235 +3,152 @@
 @section('title', 'Tentang RelaxBoss')
 @section('description', 'RelaxBoss membantu mahasiswa mengenali dan mengelola stres lewat asesmen, mood tracker, dan RelaxMate, teman bicara berbasis AI.')
 
+@php
+    // Klaim kampus, acara, dan tim hanya dari config (RULE-049). Bagian kosong disembunyikan.
+    $collaboration = (string) ($about['collaboration'] ?? '');
+    $award = (array) ($about['award'] ?? []);
+    $awardText = filled($award['title'] ?? null)
+        ? $award['title'].(filled($award['event'] ?? null) ? ', '.trim($award['event'].' '.($award['year'] ?? '')) : '').'.'
+        : '';
+    $events = array_values(array_filter((array) ($about['events'] ?? []), fn ($event): bool => filled($event['title'] ?? null)));
+    $teamGroups = array_values(array_filter($team, fn ($group): bool => count((array) ($group['members'] ?? [])) > 0));
+
+    $principles = [
+        'Bukan diagnosis' => 'Hasil asesmen adalah gambaran awal untuk membantumu mengenali kondisi, bukan penilaian medis.',
+        'Privasi dijaga' => 'Isi catatan dan percakapanmu dienkripsi, dan tinjauan kualitas dilakukan tanpa identitasmu.',
+        'Ada jalan ke profesional' => 'Selalu ada arahan dan kontak bantuan bila kamu butuh pendampingan lebih lanjut.',
+    ];
+    // Placeholder foto acara (bergiliran) sampai `image` diisi di config.
+    $tones = ['bg-mood-2/30', 'bg-mood-4/30', 'bg-mood-3/25', 'bg-soft-lavender/70'];
+
+    $wrap = 'mx-auto max-w-6xl px-4';
+    $h2 = 'text-[1.75rem]! leading-tight font-extrabold! tracking-tight md:text-[2.5rem]!';
+@endphp
+
 @section('content')
-    {{-- DRAF SEMENTARA: teks dibaca founder sebelum launch (TASK-030). Klaim kampus hanya dari config (RULE-049). --}}
-    @php
-        $collaboration = (string) ($about['collaboration'] ?? '');
-        $award = (array) ($about['award'] ?? []);
-        $awardText = filled($award['title'] ?? null)
-            ? trim((string) preg_replace('/\s+/', ' ', $award['title'].' '.(filled($award['event'] ?? null) ? 'di '.$award['event'] : '').' '.($award['year'] ?? '')))
-            : '';
-        // Kelompok tim: hanya yang punya anggota (RULE-049). Config: relaxboss.about via controller, relaxboss.team.
-        $teamGroups = array_values(array_filter($team, fn ($group): bool => count((array) ($group['members'] ?? [])) > 0));
-        // Acara yang pernah diikuti: hanya entri berjudul, dari config (RULE-049).
-        $events = array_values(array_filter((array) ($about['events'] ?? []), fn ($event): bool => filled($event['title'] ?? null)));
-        $campusCards = array_values(array_filter([
-            filled($collaboration) ? ['icon' => 'users', 'tone' => 'sky', 'title' => 'Kolaborasi dua fakultas', 'text' => $collaboration] : null,
-            filled($awardText) ? ['icon' => 'graduation-cap', 'tone' => 'peach', 'title' => 'Penghargaan', 'text' => $awardText.'.'] : null,
-        ]));
-    @endphp
-
-    {{-- 1. Hero: teks di kiri, logo di kanan --}}
-    <section class="bg-background" aria-labelledby="judul-tentang">
-        <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 pt-10 pb-10 md:pt-14 md:pb-14 lg:grid-cols-[3fr_2fr] lg:gap-14">
-            <div>
-                <h1 id="judul-tentang" data-load class="text-[1.875rem] leading-[1.1] font-bold tracking-tight md:text-5xl lg:text-[3.25rem]">
-                    Tentang <span class="rounded-xl bg-soft-lavender px-2 box-decoration-clone">RelaxBoss</span>
-                </h1>
-                <p data-load class="mt-4 max-w-lg text-base text-text-secondary">
-                    Teman yang sederhana, gratis, dan ramah untuk membantu mahasiswa mengenali dan mengelola stres lebih awal.
-                </p>
-            </div>
-            <div data-load="pop" class="flex justify-center">
-                <img src="{{ asset('images/logo-relaxboss.png') }}" width="192" height="192" fetchpriority="high" alt="Logo RelaxBoss" class="size-32 rounded-3xl shadow-lift-hover md:size-40">
-            </div>
-        </div>
-    </section>
-
-    {{-- 2. Cerita awal dan visi --}}
-    <section class="bg-surface-alt" aria-labelledby="judul-cerita">
-        <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 md:py-14 lg:grid-cols-[7fr_5fr] lg:gap-14">
-            <div data-reveal="left">
-                <h2 id="judul-cerita" class="text-2xl leading-tight font-bold tracking-tight md:text-[2rem]">Berawal dari burnout</h2>
-                <p class="mt-3 max-w-prose text-base text-text-secondary">
-                    Ide RelaxBoss muncul dari pengalaman pengembangnya sendiri: mengalami burnout saat kuliah. Dari situ lahir pertanyaan sederhana,
-                    bagaimana kalau mahasiswa punya tempat untuk mengenali stres lebih awal, tanpa biaya dan tanpa rasa canggung?
-                </p>
-                <h3 class="mt-6 text-lg font-bold">Visi</h3>
-                <p class="mt-2 max-w-prose text-base text-text-secondary">
-                    Membantu mahasiswa mengenali dan mengelola stres lebih awal, dengan cara yang sederhana, gratis, dan ramah.
-                    Kami percaya kamu yang memegang kendali atas kondisimu, bukan sebaliknya.
-                </p>
-            </div>
-
-            <figure data-reveal="right" class="flex min-h-40 flex-col justify-center rounded-3xl bg-card p-6 text-text shadow-lift md:p-8">
-                <blockquote class="text-xl leading-snug font-bold md:text-2xl">
-                    &ldquo;Anda yang mengendalikan stres, bukan sebaliknya.&rdquo;
-                </blockquote>
-            </figure>
-        </div>
-    </section>
-
-    {{-- 3. Dibangun bersama kampus (hanya bila config terisi, RULE-049) --}}
-    @if (count($campusCards) > 0)
-        <section class="bg-background" aria-labelledby="judul-kampus">
-            <div class="mx-auto max-w-6xl px-4 py-10 md:py-14">
-                <div data-reveal class="mx-auto max-w-xl text-center">
-                    <h2 id="judul-kampus" class="text-2xl leading-tight font-bold tracking-tight md:text-[2rem]">Dibangun bersama kampus</h2>
-                    <p class="mt-3 text-base text-text-secondary">RelaxBoss dikembangkan di lingkungan Universitas Mercu Buana.</p>
-                </div>
-                <div data-stagger class="mt-8 grid gap-4 {{ count($campusCards) > 1 ? 'md:grid-cols-2' : 'mx-auto max-w-md' }}">
-                    @foreach ($campusCards as $card)
-                        <x-ui.card tag="article" :tone="$card['tone']" radius="rounded-3xl" data-item data-lift class="gap-2! px-5 transition-shadow duration-300 hover:shadow-lift-hover">
-                            <x-ui.card.header class="px-0!">
-                                <span class="grid size-12 place-items-center rounded-full bg-soft-lavender text-primary" aria-hidden="true"><x-icon name="{{ $card['icon'] }}" class="size-5" /></span>
-                                <x-ui.card.title class="mt-1 text-xl">{{ $card['title'] }}</x-ui.card.title>
-                            </x-ui.card.header>
-                            <x-ui.card.content class="px-0!">
-                                <p class="text-[0.8125rem] leading-relaxed text-text-secondary">{{ $card['text'] }}</p>
-                            </x-ui.card.content>
-                        </x-ui.card>
-                    @endforeach
-                </div>
-            </div>
+    <div class="bg-background pb-12 md:pb-20">
+        {{-- 1. Judul dan foto tim: taruh public/images/about/tim.webp untuk mengganti placeholder --}}
+        <section class="{{ $wrap }} pt-8 text-center md:pt-20" aria-labelledby="judul-tentang">
+            <h1 id="judul-tentang" data-load class="text-[2rem] leading-[1.2] font-extrabold tracking-tight text-balance md:text-[3.5rem]">Kami juga pernah burnout.</h1>
+            <p data-load class="mx-auto mt-4 max-w-xl text-base text-text-secondary md:mt-6 md:text-lg">RelaxBoss lahir dari pengalaman kuliah yang menumpuk, dan dari keinginan supaya mahasiswa lain punya tempat untuk berhenti sebentar.</p>
+            @if (file_exists(public_path('images/about/tim.webp')))
+                <img src="{{ asset('images/about/tim.webp') }}" alt="Foto tim RelaxBoss" class="mt-6 h-40 w-full rounded-3xl object-cover md:mt-12 md:h-[28rem]">
+            @else
+                <div class="mt-6 grid h-40 place-items-center rounded-3xl border border-border bg-surface-alt text-sm text-text-muted md:mt-12 md:h-[28rem]">Foto tim RelaxBoss</div>
+            @endif
         </section>
-    @endif
 
-    {{-- 3b. Jejak RelaxBoss: acara yang pernah diikuti, kartu sejajar dua kolom. Dari config (RULE-049). --}}
-    @if (count($events) > 0)
-        <section class="bg-background" aria-labelledby="judul-jejak">
-            <div class="mx-auto max-w-6xl px-4 pt-2 pb-10 md:pb-14">
-                <div data-reveal class="mx-auto max-w-xl text-center">
-                    <h2 id="judul-jejak" class="text-2xl leading-tight font-bold tracking-tight md:text-[2rem]">Jejak RelaxBoss</h2>
-                    <p class="mt-3 text-base text-text-secondary">Acara-acara tempat RelaxBoss ikut hadir dan dikenalkan.</p>
+        {{-- 2. Kutipan dan cerita --}}
+        <section class="{{ $wrap }} mt-14 grid gap-5 md:mt-32 md:grid-cols-2 md:gap-12" aria-label="Cerita awal">
+            <blockquote class="text-[1.625rem] leading-tight font-extrabold tracking-tight md:text-[2.5rem]">&ldquo;Anda yang mengendalikan stres, bukan sebaliknya.&rdquo;</blockquote>
+            <p class="text-text-secondary md:text-lg">Pertanyaannya sederhana: gimana kalau mahasiswa bisa mengenali stresnya lebih awal, tanpa biaya dan tanpa rasa canggung? Dari situ RelaxBoss dibuat.</p>
+        </section>
+
+        {{-- 3. Tentang nama --}}
+        <section class="{{ $wrap }} mt-14 grid gap-6 md:mt-32 md:grid-cols-2 md:gap-12" aria-label="Arti nama RelaxBoss">
+            @foreach (['Relax' => 'Ajakan untuk tenang.', 'Boss' => 'Pengingat bahwa kamu yang pegang kendali.'] as $word => $meaning)
+                <div class="border-t border-border pt-6 md:pt-8">
+                    <h2 class="text-5xl! leading-none font-extrabold! tracking-tight md:text-7xl!">{{ $word }}</h2>
+                    <p class="mt-4 text-text-secondary md:mt-6 md:text-lg">{{ $meaning }}</p>
                 </div>
+            @endforeach
+        </section>
 
-                <ul data-stagger class="mt-8 grid gap-4 md:grid-cols-2">
+        {{-- 4. Kampus dan penghargaan --}}
+        @if ($collaboration !== '' || $awardText !== '')
+            <section class="{{ $wrap }} mt-14 md:mt-32" aria-labelledby="judul-kampus">
+                <div class="grid items-center gap-6 rounded-3xl bg-soft-lavender p-6 md:p-16 {{ $awardText !== '' ? 'md:grid-cols-[3fr_2fr] md:gap-0' : '' }}">
+                    <div class="md:pr-10">
+                        <h2 id="judul-kampus" class="{{ $h2 }}">Dibangun bersama kampus.</h2>
+                        @if ($collaboration !== '')
+                            <p class="mt-4 max-w-lg text-text-secondary md:text-lg">{{ $collaboration }}</p>
+                        @endif
+                    </div>
+                    @if ($awardText !== '')
+                        <p class="text-xl leading-snug font-bold md:border-l md:border-primary/15 md:pl-10 md:text-[1.75rem]">{{ $awardText }}</p>
+                    @endif
+                </div>
+            </section>
+        @endif
+
+        {{-- 5. Jejak --}}
+        @if (count($events) > 0)
+            <section class="{{ $wrap }} mt-12 md:mt-32" aria-labelledby="judul-jejak">
+                <h2 id="judul-jejak" class="{{ $h2 }}">Jejak RelaxBoss</h2>
+                <ul class="mt-5 border-t border-border md:mt-10">
                     @foreach ($events as $event)
-                        <li data-item class="flex">
-                            <x-ui.card tag="article" radius="rounded-3xl" class="w-full gap-4! px-5">
-                                <x-ui.card.header class="px-0!">
-                                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                                        <x-ui.badge variant="soft" tone="lavender">{{ $event['type'] }}</x-ui.badge>
-                                        @if (filled($event['date'] ?? null))
-                                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary"><x-icon name="calendar" class="size-4 shrink-0" />{{ $event['date'] }}</span>
-                                        @endif
-                                    </div>
-                                    <x-ui.card.title tag="h3" class="mt-3 text-xl">{{ $event['title'] }}</x-ui.card.title>
-                                    @if (filled($event['place'] ?? null))
-                                        <p class="mt-1 flex items-start gap-1.5 text-[0.8125rem] text-text-secondary"><x-icon name="map-pin" class="mt-0.5 size-4 shrink-0" />{{ $event['place'] }}</p>
-                                    @endif
-                                    @if (filled($event['description'] ?? null))
-                                        <x-ui.card.description class="mt-3">{{ $event['description'] }}</x-ui.card.description>
-                                    @endif
-                                </x-ui.card.header>
-                                @if (filled($event['role'] ?? null))
-                                    <x-ui.card.footer class="flex-col gap-3 px-0!">
-                                        <x-ui.separator />
-                                        <p class="text-sm leading-relaxed text-text"><span class="font-semibold text-primary">Peran RelaxBoss:</span> {{ $event['role'] }}</p>
-                                    </x-ui.card.footer>
+                        @php $meta = implode(' · ', array_filter([$event['date'] ?? null, $event['place'] ?? null])); @endphp
+                        <li class="flex flex-col gap-4 border-b border-border py-5 md:flex-row md:gap-8 md:py-10">
+                            @if (filled($event['image'] ?? null))
+                                <img src="{{ asset('images/about/'.$event['image']) }}" alt="" loading="lazy" class="h-40 w-full shrink-0 rounded-2xl object-cover md:h-48 md:w-64">
+                            @else
+                                <span class="h-40 w-full shrink-0 rounded-2xl md:h-48 md:w-64 {{ $tones[$loop->index % 4] }}" aria-hidden="true"></span>
+                            @endif
+                            <div class="min-w-0">
+                                @if ($meta !== '')
+                                    <p class="text-sm text-text-muted">{{ $meta }}</p>
                                 @endif
-                            </x-ui.card>
+                                <h3 class="mt-2 text-lg! leading-snug font-bold! md:text-[1.625rem]!">{{ $event['title'] }}</h3>
+                                @if (filled($event['description'] ?? null))
+                                    <p class="mt-3 text-text-secondary">{{ $event['description'] }}</p>
+                                @endif
+                                @if (filled($event['role'] ?? null))
+                                    <p class="mt-3 text-text-secondary"><span class="font-bold text-primary">Peran RelaxBoss:</span> {{ $event['role'] }}</p>
+                                @endif
+                            </div>
                         </li>
                     @endforeach
                 </ul>
-            </div>
+            </section>
+        @endif
+
+        {{-- 6. Yang dijaga --}}
+        <section class="{{ $wrap }} mt-12 md:mt-32" aria-labelledby="judul-jaga">
+            <h2 id="judul-jaga" class="{{ $h2 }}">Yang kami jaga.</h2>
+            <ul class="mt-5 grid divide-y divide-border border-t border-border md:mt-10 md:grid-cols-3 md:divide-x md:divide-y-0">
+                @foreach ($principles as $name => $text)
+                    <li class="py-5 md:px-8 md:py-8 md:first:pl-0 md:last:pr-0">
+                        <h3 class="text-lg! font-bold! md:text-[1.375rem]!">{{ $name }}</h3>
+                        <p class="mt-3 text-text-secondary">{{ $text }}</p>
+                    </li>
+                @endforeach
+            </ul>
         </section>
-    @endif
 
-    {{-- 4. Yang bisa kamu lakukan --}}
-    <section class="bg-surface-alt" aria-labelledby="fitur">
-        <div class="mx-auto max-w-6xl px-4 py-10 md:py-14">
-            <h2 id="fitur" data-reveal class="text-2xl leading-tight font-bold tracking-tight md:text-[2rem]">Yang bisa kamu lakukan</h2>
-            <div data-stagger class="mt-6 grid gap-4 md:grid-cols-3">
-                @foreach ([
-                    ['icon' => 'clipboard-check', 'tone' => 'peach', 'name' => 'Asesmen', 'text' => 'Jawab beberapa pertanyaan dan lihat gambaran awal kondisimu. Hasilnya bukan diagnosis.'],
-                    ['icon' => 'smile', 'tone' => 'sky', 'name' => 'Mood Tracker', 'text' => 'Catat perasaanmu dari hari ke hari dan lihat polanya.'],
-                    ['icon' => 'message-circle', 'tone' => 'mint', 'name' => 'RelaxMate', 'text' => 'Teman bicara berbasis AI untuk bercerita kapan saja. Bukan psikolog atau layanan medis.'],
-                ] as $feature)
-                    <x-ui.card tag="article" :tone="$feature['tone']" radius="rounded-3xl" data-item data-lift class="gap-2! px-5 transition-shadow duration-300 hover:shadow-lift-hover">
-                        <x-ui.card.header class="px-0!">
-                            <span class="grid size-12 place-items-center rounded-full bg-soft-lavender text-primary" aria-hidden="true"><x-icon name="{{ $feature['icon'] }}" class="size-5" /></span>
-                            <x-ui.card.title class="mt-1 text-xl">{{ $feature['name'] }}</x-ui.card.title>
-                            <x-ui.card.description class="text-[0.8125rem]">{{ $feature['text'] }}</x-ui.card.description>
-                        </x-ui.card.header>
-                    </x-ui.card>
-                @endforeach
-            </div>
-
-            <x-inline-note data-reveal class="mt-8">Mood Tracker terinspirasi dari model Circumplex (Russell, 1980), yang menggambarkan perasaan lewat suasana hati dan tingkat tenaga.</x-inline-note>
-        </div>
-    </section>
-
-    {{-- 5. Tentang nama: tipografi saja, tanpa kartu. Relax di kiri atas, Boss di kanan bawah. --}}
-    <section class="bg-background" aria-labelledby="nama">
-        <div class="mx-auto max-w-5xl px-4 py-16 md:py-24">
-            <h2 id="nama" data-reveal class="text-xs font-semibold tracking-[0.3em] text-text-secondary uppercase">Tentang nama</h2>
-
-            <div class="mt-10 md:mt-14">
-                <div data-reveal="left" class="max-w-md">
-                    <p class="text-xs font-medium tracking-[0.3em] text-text-secondary" aria-hidden="true">01</p>
-                    <h3 class="mt-3 text-6xl leading-none font-light tracking-tight text-text md:text-8xl">Relax</h3>
-                    <p class="mt-5 text-base leading-relaxed text-text-secondary md:text-lg">Ajakan untuk tenang.</p>
-                </div>
-
-                <div class="my-10 border-t border-border md:my-14" aria-hidden="true"></div>
-
-                <div data-reveal="right" class="ml-auto max-w-md text-right">
-                    <p class="text-xs font-medium tracking-[0.3em] text-text-secondary" aria-hidden="true">02</p>
-                    <h3 class="mt-3 text-6xl leading-none font-light tracking-tight text-primary md:text-8xl">Boss</h3>
-                    <p class="mt-5 text-base leading-relaxed text-text-secondary md:text-lg">Pengingat bahwa kamulah yang memegang kendali atas stresmu.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- 6. Ruang aman, ditutup catatan sebaris (pola halaman Artikel dan Asesmen) --}}
-    <section class="bg-surface-alt" aria-labelledby="judul-aman">
-        <div class="mx-auto max-w-6xl px-4 pt-10 pb-14 md:pt-14 md:pb-20">
-            <h2 id="judul-aman" data-reveal class="text-2xl leading-tight font-bold tracking-tight md:text-[2rem]">Ruang aman untuk mahasiswa</h2>
-            <div data-stagger class="mt-6 grid gap-4 md:grid-cols-3">
-                @foreach ([
-                    ['icon' => 'clipboard-check', 'tone' => 'peach', 'name' => 'Bukan diagnosis', 'text' => 'Hasil asesmen adalah gambaran awal untuk membantumu mengenali kondisi, bukan penilaian medis.'],
-                    ['icon' => 'shield-check', 'tone' => 'sky', 'name' => 'Privasi dijaga', 'text' => 'Isi catatan dan percakapanmu dienkripsi, dan tinjauan kualitas dilakukan tanpa identitasmu.'],
-                    ['icon' => 'message-circle', 'tone' => 'mint', 'name' => 'Jalur ke profesional', 'text' => 'Selalu ada arahan dan kontak bantuan bila kamu butuh pendampingan lebih lanjut.'],
-                ] as $item)
-                    <x-ui.card tag="article" data-item data-lift class="gap-0! px-5 transition-shadow duration-300 hover:shadow-lift-hover">
-                        <x-ui.card.header class="px-0!">
-                            <span class="grid size-11 place-items-center rounded-full text-primary {{ ['peach' => 'bg-soft-peach', 'sky' => 'bg-soft-sky', 'mint' => 'bg-soft-mint'][$item['tone']] }}" aria-hidden="true"><x-icon name="{{ $item['icon'] }}" class="size-5" /></span>
-                            <x-ui.card.title class="mt-3 text-lg">{{ $item['name'] }}</x-ui.card.title>
-                            <x-ui.card.description class="mt-1 leading-relaxed">{{ $item['text'] }}</x-ui.card.description>
-                        </x-ui.card.header>
-                    </x-ui.card>
-                @endforeach
-            </div>
-
-            <x-inline-note data-reveal class="mt-8">RelaxBoss bukan psikolog atau layanan medis, jadi untuk penilaian yang tepat <a href="{{ url('/konsultasi') }}">bicarakan dengan profesional</a>.</x-inline-note>
-        </div>
-    </section>
-
-    {{-- 7. Orang-orang di balik RelaxBoss: tiga kelompok sejajar (bukan bagan), tanpa foto. Hanya dari config (RULE-049). --}}
-    @if (count($teamGroups) > 0)
-        <section class="bg-background" aria-labelledby="judul-tim">
-            <div class="mx-auto max-w-6xl px-4 py-10 md:py-14">
-                <div data-reveal class="mx-auto max-w-xl text-center">
-                    <h2 id="judul-tim" class="text-2xl leading-tight font-bold tracking-tight md:text-[2rem]">Orang-orang di balik RelaxBoss</h2>
-                    <p class="mt-3 text-base text-text-secondary">Dikembangkan bersama mahasiswa dan dosen lintas fakultas, dari ilmu komputer sampai psikologi.</p>
-                </div>
-
-                {{-- Kelompok sejajar sebagai daftar kredit: judul kelompok di kiri, nama dan peran di kanan. Tanpa kartu, foto, atau inisial. --}}
-                <div class="mx-auto mt-10 max-w-5xl divide-y divide-border border-y border-border">
+        {{-- 7. Tim --}}
+        @if (count($teamGroups) > 0)
+            <section class="{{ $wrap }} mt-10 md:mt-32" aria-labelledby="judul-tim">
+                <h2 id="judul-tim" class="{{ $h2 }}">Orang-orang di baliknya.</h2>
+                <div class="mt-5 divide-y divide-border border-y border-border md:mt-10">
                     @foreach ($teamGroups as $group)
-                        <section data-reveal class="grid gap-5 py-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-10 md:py-10">
+                        <section class="grid gap-3 py-6 md:grid-cols-[1fr_2fr] md:gap-12 md:py-10">
                             <div>
-                                <span class="grid size-11 place-items-center rounded-full bg-soft-lavender text-primary" aria-hidden="true"><x-icon name="{{ $group['icon'] ?? 'users' }}" class="size-5" /></span>
-                                <h3 class="mt-4 text-xl leading-snug font-bold">{{ $group['title'] }}</h3>
+                                <h3 class="text-lg! font-bold! md:text-[1.375rem]!">{{ $group['title'] }}</h3>
                                 @if (filled($group['description'] ?? null))
-                                    <p class="mt-1.5 max-w-xs text-[0.8125rem] leading-relaxed text-text-secondary">{{ $group['description'] }}</p>
+                                    <p class="mt-2 text-text-secondary">{{ $group['description'] }}</p>
                                 @endif
                             </div>
-                            <ul class="divide-y divide-border/60 self-center">
+                            <ul class="divide-y divide-border/70">
                                 @foreach ($group['members'] as $member)
-                                    <li class="flex flex-col gap-0.5 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-                                        <span class="text-base font-semibold text-text">{{ $member['name'] }}</span>
-                                        <span class="text-sm text-text-secondary sm:text-right">{{ $member['role'] }}</span>
+                                    <li class="flex flex-col gap-1 py-4 first:pt-2 last:pb-0 md:flex-row md:items-center md:justify-between md:gap-6 md:first:pt-0">
+                                        <span class="font-bold md:text-lg">{{ $member['name'] }}</span>
+                                        <span class="text-sm text-text-secondary md:max-w-[50%] md:shrink-0 md:text-right md:text-base">{{ $member['role'] }}</span>
                                     </li>
                                 @endforeach
                             </ul>
                         </section>
                     @endforeach
                 </div>
+            </section>
+        @endif
+
+        {{-- 8. Ajakan akhir --}}
+        <section class="{{ $wrap }} mt-10 md:mt-32" aria-labelledby="judul-coba">
+            <div class="flex flex-col items-center gap-4 rounded-3xl bg-soft-lavender p-6 text-center md:flex-row md:gap-8 md:p-16 md:text-left">
+                <img src="{{ asset('images/mood/mood-1.webp') }}" width="360" height="360" alt="" class="size-20 shrink-0 md:size-24">
+                <h2 id="judul-coba" class="{{ $h2 }} md:flex-1">Mau coba pelan-pelan?</h2>
+                <x-account-cta label="Buat akun gratis" class="w-full rounded-full! px-8 md:w-auto" />
             </div>
         </section>
-    @endif
+    </div>
 @endsection
