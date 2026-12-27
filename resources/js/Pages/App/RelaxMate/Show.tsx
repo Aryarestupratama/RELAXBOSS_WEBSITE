@@ -18,6 +18,7 @@ import {
   CHAT_SEND_KEY,
   RELAXMATE_CONSENT_NEEDED,
   RELAXMATE_DAILY_LIMIT,
+  RELAXMATE_GREETING,
   RELAXMATE_NEW,
   RELAXMATE_NOTE,
   RELAXMATE_THINK_MS,
@@ -253,7 +254,8 @@ export default function Show({
               {messages.length === 0 && !sending ? (
                 <div className="m-auto flex flex-col items-center text-center">
                   <RelaxMateAvatar size="lg" />
-                  <p className="mt-2 max-w-xs text-sm text-text-secondary">{RELAXMATE_NEW}</p>
+                  <p className="mt-3 max-w-xs text-base font-semibold text-text">{RELAXMATE_GREETING}</p>
+                  <p className="mt-1 max-w-xs text-sm text-text-secondary">{RELAXMATE_NEW}</p>
                 </div>
               ) : null}
 

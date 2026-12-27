@@ -26,6 +26,7 @@ export type SendResponse = {
 
 /** Bank teks Design (SCR-017). */
 export const RELAXMATE_NOTE = 'RelaxMate itu AI, bukan psikolog.';
+export const RELAXMATE_GREETING = 'Halo! Aku RelaxMate, kamu bisa panggil aku Mates.';
 export const RELAXMATE_NEW = 'Mulai bercerita kapan pun kamu siap.';
 export const RELAXMATE_EMPTY = 'Belum ada percakapan. Mulai bercerita kapan pun kamu siap.';
 export const RELAXMATE_TYPING = 'RelaxMate sedang menulis...';
