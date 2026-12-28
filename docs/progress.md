@@ -347,3 +347,4 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 - 2026-12-27: Redesign UI Pengumuman admin (SCR-028) sesuai mockup.
 - 2026-12-27: Redesign UI Pengguna admin (SCR-021) sesuai mockup.
 - 2026-12-27: Redesign UI Monitoring admin (SCR-022) sesuai mockup.
+- 2026-12-28: Tentang: perbaiki tata letak kartu medali emas (teks menumpuk) sesuai mockup.

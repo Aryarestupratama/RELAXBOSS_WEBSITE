@@ -55,18 +55,18 @@
         {{-- 4. Kampus dan penghargaan --}}
         @if ($collaboration !== '' || $awardText !== '')
             <section class="{{ $wrap }} mt-14 md:mt-24" aria-labelledby="judul-kampus">
-                <div class="grid items-center gap-6 rounded-3xl bg-soft-lavender p-6 md:p-16 {{ $awardText !== '' ? 'md:grid-cols-[3fr_2fr] md:gap-0' : '' }}">
-                    <div class="md:pr-10">
+                <div class="grid items-center gap-6 rounded-3xl bg-soft-lavender p-6 md:p-16 {{ $awardText !== '' ? 'lg:grid-cols-[3fr_4fr] lg:gap-0' : '' }}">
+                    <div class="lg:pr-10">
                         <h2 id="judul-kampus" class="{{ $h2 }}">Dibangun bersama kampus.</h2>
                         @if ($collaboration !== '')
                             <p class="mt-4 max-w-lg text-text-secondary text-base">{{ $collaboration }}</p>
                         @endif
                     </div>
                     @if ($awardText !== '')
-                        <div class="flex flex-col gap-4 md:flex-row md:items-center md:gap-6 md:border-l md:border-primary/15 md:pl-10">
-                            <p class="text-h3 leading-snug font-bold md:flex-1">{{ $awardText }}</p>
+                        <div class="flex flex-col-reverse gap-4 lg:flex-row lg:items-center lg:gap-6 lg:border-l lg:border-primary/15 lg:pl-10">
+                            <p class="text-h3 leading-snug font-bold lg:max-w-[12em] lg:flex-1">{{ $awardText }}</p>
                             @if (filled($award['image'] ?? null))
-                                <button type="button" class="{{ $thumb }} h-48 border border-border md:h-40 md:w-60" aria-label="Perbesar foto {{ $awardText }}"
+                                <button type="button" class="{{ $thumb }} h-48 border border-border md:h-80 lg:h-40 lg:w-60" aria-label="Perbesar foto {{ $awardText }}"
                                     data-media="{{ json_encode(['images' => [asset('images/about/'.$award['image'])]]) }}" data-media-title="{{ $awardText }}">
                                     <img src="{{ asset('images/about/'.$award['image']) }}" alt="Tim RelaxBoss dengan medali emas" loading="lazy" class="size-full object-cover object-[center_75%]">
                                     <span class="{{ $expand }}"><x-icon name="maximize" class="size-4" /></span>
