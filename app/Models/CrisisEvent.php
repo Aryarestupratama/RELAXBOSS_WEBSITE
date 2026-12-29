@@ -8,7 +8,7 @@ use App\Enums\CrisisLayer;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * ENT-009. Satu kejadian krisis untuk hitungan saja (M-5, FR-025).
+ * Satu kejadian krisis untuk hitungan saja (M-5).
  * Sengaja tanpa user_id dan tanpa isi; jangan menambah relasi ke pengguna atau pesan.
  */
 class CrisisEvent extends Model

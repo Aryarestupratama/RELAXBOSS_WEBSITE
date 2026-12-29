@@ -10,7 +10,7 @@ use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
 
 /**
- * Daftar eksportir dari `config('relaxboss.exporters')` (RULE-072). Fitur AI baru cukup menambah
+ * Daftar eksportir dari `config('relaxboss.exporters')`. Fitur AI baru cukup menambah
  * satu kelas `AiDataExporter` dan satu baris di config.
  */
 final class AiDataExporterRegistry

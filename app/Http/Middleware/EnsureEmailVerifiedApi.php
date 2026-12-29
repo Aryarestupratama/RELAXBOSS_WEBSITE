@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Varian API dari `verified` (Architecture-M bagian 7): 403 `unverified` dalam amplop galat seragam.
+ * Varian API dari `verified`: 403 `unverified` dalam amplop galat seragam.
  * Middleware bawaan `verified` mengembalikan 403 generik yang terbaca klien sebagai `forbidden`.
  */
 final class EnsureEmailVerifiedApi

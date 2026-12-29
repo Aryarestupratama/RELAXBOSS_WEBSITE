@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * Badge bergaya shadcn. Warna hanya dari token. Bawaan `secondary`: mist + teks navy + garis tepi tipis; penanda khusus
- * memakai pastel (`lavender`) dengan teks --text (RULE-052).
+ * memakai pastel (`lavender`) dengan teks --text.
  * `crisis` memakai pasangan --crisis-bg dan --crisis-text.
  */
 const badgeVariants = cva(
@@ -18,7 +18,7 @@ const badgeVariants = cva(
         sky: 'bg-soft-sky text-text',
         mint: 'bg-soft-mint text-text',
         peach: 'bg-soft-peach text-text',
-        /* Krisis: pasangan token --crisis-bg dan --crisis-text (Design, Crisis Response). */
+        /* Krisis: pasangan token --crisis-bg dan --crisis-text (Crisis Response). */
         crisis: 'bg-crisis-bg text-crisis-text',
       },
     },

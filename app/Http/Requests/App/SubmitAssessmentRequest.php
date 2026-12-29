@@ -10,7 +10,7 @@ use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * API-008. Validasi di server: semua butir terjawab, nilai sesuai pilihan Instrumen, tanpa butir asing.
+ * Validasi di server: semua butir terjawab, nilai sesuai pilihan Instrumen, tanpa butir asing.
  */
 final class SubmitAssessmentRequest extends FormRequest
 {

@@ -10,7 +10,7 @@ use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * Verifikasi email lewat tautan bertanda tangan TANPA sesi login (OQ-MA2).
+ * Verifikasi email lewat tautan bertanda tangan TANPA sesi login.
  * Dipakai email yang dipicu API mobile: pengguna membukanya di peramban HP yang tidak punya sesi.
  * Tautan web biasa tetap memakai `verification.verify` (wajib login).
  * Keamanan: tanda tangan (middleware `signed`) dan hash email yang cocok.

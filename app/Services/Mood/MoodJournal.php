@@ -8,11 +8,11 @@ use App\Models\MoodEntry;
 use App\Models\User;
 
 /**
- * API-M020 (TASK-M078): buku harian di aplikasi mobile.
+ * Buku harian di aplikasi mobile.
  *
  * Hanya Mood Entry yang punya catatan, terbaru dulu, dibaca per halaman berkursor `id`
- * (`id` naik sesuai waktu simpan dan unik). Query lewat relasi pemilik (RULE-033).
- * Isi catatan hanya dikirim ke pemiliknya dan tidak pernah masuk log (RULE-040).
+ * (`id` naik sesuai waktu simpan dan unik). Query lewat relasi pemilik.
+ * Isi catatan hanya dikirim ke pemiliknya dan tidak pernah masuk log.
  */
 final class MoodJournal
 {

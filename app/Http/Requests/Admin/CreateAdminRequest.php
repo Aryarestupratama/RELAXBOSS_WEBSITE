@@ -7,7 +7,7 @@ namespace App\Http\Requests\Admin;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/** API-023. Akses dijaga middleware `admin` pada route. */
+/** Akses dijaga middleware `admin` pada route. */
 final class CreateAdminRequest extends FormRequest
 {
     public function authorize(): bool

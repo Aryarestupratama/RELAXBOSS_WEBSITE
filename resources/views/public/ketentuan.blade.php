@@ -4,7 +4,7 @@
 @section('description', 'Aturan pemakaian RelaxBoss: bukan layanan medis, tanggung jawab akun, batas pemakaian wajar, dan keterbatasan RelaxMate.')
 
 @section('content')
-    {{-- Teks final untuk fitur yang berjalan (TASK-030). --}}
+    {{-- Teks final untuk fitur yang berjalan. --}}
     @php
         $toc = [
             'layanan' => 'Bukan layanan medis',

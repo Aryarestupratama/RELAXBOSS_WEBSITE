@@ -19,17 +19,17 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 /**
- * API-P003: bagi satu tugas ke hari-hari yang tersedia (FR-P012, P013, P016; Architecture 6.2).
+ * Bagi satu tugas ke hari-hari yang tersedia (P013, P016).
  *
  * Urutan: (1) pemeriksaan isi yang butuh data server (kategori milik sendiri, tenggat tidak di masa lalu,
  * rentang, hari tersedia); (2) porsi per hari dihitung `TaskSplitPlanner`, deterministik; (3) kuota harian;
  * (3b) jam blok tiap hari bila `preferred_period` diisi (`TaskSplitPlanner::block`, deterministik, tidak ke AI);
- * (3c) kekurangan estimasi `estimate_minutes` (FR-P012a, `TaskSplitPlanner::estimateShortfall`; peringatan saja, tidak menolak);
+ * (3c) kekurangan estimasi `estimate_minutes` (`TaskSplitPlanner::estimateShortfall`; peringatan saja, tidak menolak);
  * (4) judul dan deskripsi dari AI, atau teks cadangan "Bagian n dari N" bila AI gagal (`ai_text = false`);
- * (5) satu baris catatan di `relaxplan_split_requests` tanpa isi (RULE-P083).
+ * (5) satu baris catatan di `relaxplan_split_requests` tanpa isi.
  *
- * Tidak membuat tugas atau rencana: hanya klien yang menerapkan hasilnya (RULE-P081). Isi permintaan dan
- * keluaran tidak masuk log (RULE-040); log hanya jumlah hari, ada tidaknya teks AI, dan durasi.
+ * Tidak membuat tugas atau rencana: hanya klien yang menerapkan hasilnya. Isi permintaan dan
+ * keluaran tidak masuk log; log hanya jumlah hari, ada tidaknya teks AI, dan durasi.
  */
 final class SplitTask
 {
@@ -162,8 +162,8 @@ final class SplitTask
 
     /**
      * Tanggal "hari ini" menurut jam awal hari milik pengguna (`relaxplan_settings.day_start_hour`, bawaan di config):
-     * pukul 02.00 dengan jam awal 04.00 masih dihitung hari sebelumnya, sama dengan aplikasi (RULE-P033).
-     * Acuan zona waktu: WIB, zona produk (RULE-035).
+     * pukul 02.00 dengan jam awal 04.00 masih dihitung hari sebelumnya, sama dengan aplikasi.
+     * Acuan zona waktu: WIB, zona produk.
      */
     private function today(User $user): string
     {

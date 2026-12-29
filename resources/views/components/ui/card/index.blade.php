@@ -1,8 +1,8 @@
 @props(['tag' => 'div', 'tone' => null, 'interactive' => false, 'flush' => false, 'radius' => 'rounded-2xl'])
 @php
-    // Kartu bergaya shadcn (Card). Warna hanya dari token (RULE-050/052).
+    // Kartu bergaya shadcn (Card). Warna hanya dari token.
     // `interactive`: seluruh kartu bisa diklik lewat satu tautan `after:absolute after:inset-0` di judul.
-    // Keputusan founder (TASK-028AB): semua kartu putih; `tone` dipertahankan agar pemanggil lama tidak berubah.
+    // `tone` dipertahankan agar pemanggil lama tidak berubah.
     $surface = 'bg-card';
 @endphp
 <{{ $tag }} data-slot="card" @if ($interactive) data-lift @endif

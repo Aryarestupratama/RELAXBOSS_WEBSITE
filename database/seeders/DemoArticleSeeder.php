@@ -10,7 +10,7 @@ use App\Models\Article;
 use Illuminate\Database\Seeder;
 
 /**
- * Artikel contoh DUMMY (RULE-008): slug berawalan `demo-`, isi bukan konten asli.
+ * Artikel contoh DUMMY: slug berawalan `demo-`, isi bukan konten asli.
  * Tiga artikel untuk menguji: terbit, draf, dan terbit dengan tanggal di masa depan. Hanya lokal.
  */
 class DemoArticleSeeder extends Seeder

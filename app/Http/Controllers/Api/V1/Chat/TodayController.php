@@ -12,9 +12,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * API-M012: ambil atau buat Percakapan hari ini beserta seluruh pesannya (satu hari paling banyak
- * `chat_per_day` pesan pengguna, jadi satu halaman cukup). Hanya milik pemilik token (RULE-033);
- * isi pesan tidak pernah masuk log (RULE-040).
+ * Ambil atau buat Percakapan hari ini beserta seluruh pesannya (satu hari paling banyak
+ * `chat_per_day` pesan pengguna, jadi satu halaman cukup). Hanya milik pemilik token;
+ * isi pesan tidak pernah masuk log.
  */
 final class TodayController extends Controller
 {

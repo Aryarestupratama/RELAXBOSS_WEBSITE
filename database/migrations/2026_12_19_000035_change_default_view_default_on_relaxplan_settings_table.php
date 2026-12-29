@@ -6,12 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * ENT-P05 (Relaxplan, TASK-P135): nilai bawaan `default_view` berubah dari `list` ke `schedule`. Pengaturan
- * "Tampilan Jadwal" di mobile hanya menawarkan Jadwal, Eisenhower, dan Kanban (tanpa Daftar), dan Jadwal tetap
- * dibuka di Minggu. Hanya nilai bawaan baris baru yang berubah; baris yang sudah ada tidak diubah (aplikasi belum
- * dirilis; mobile memperlakukan `list` lama sebagai `schedule`). Nilai yang diterima validasi tidak berubah.
- */
+/** Bawaan `default_view` menjadi `schedule`; hanya berlaku untuk baris baru. */
 return new class extends Migration
 {
     public function up(): void

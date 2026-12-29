@@ -9,7 +9,7 @@ use App\Enums\Intent;
 use App\Exceptions\AiUnavailableException;
 
 /**
- * Membaca keluaran model: `{reply, intent, confidence, strategy, flow_action}` (Architecture 6.3).
+ * Membaca keluaran model: `{reply, intent, confidence, strategy, flow_action}`.
  *
  * - JSON sah (boleh dibungkus ```json atau diberi teks di sekitarnya): dipakai.
  * - JSON rusak atau terpotong, atau teks yang kemasukan sisa metadata (mis. `...apa?intent":"academic_pressure"`):

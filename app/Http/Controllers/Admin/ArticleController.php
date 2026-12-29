@@ -18,7 +18,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * SCR-026 (FR-021, API-022 sampai API-024): kelola artikel edukasi. Konten publik tanpa data pengguna.
+ * Kelola artikel edukasi. Konten publik tanpa data pengguna.
  * Tanpa hapus: artikel dikembalikan ke draf bila tidak ingin tampil (URL dan SEO tidak rusak tanpa sengaja).
  */
 final class ArticleController extends Controller
@@ -62,7 +62,7 @@ final class ArticleController extends Controller
         return redirect()->route('admin.articles.edit', $article)->with('status', 'article-updated');
     }
 
-    /** API-024: pratinjau Markdown dengan renderer yang sama dengan halaman Publik. */
+    /** Pratinjau Markdown dengan renderer yang sama dengan halaman Publik. */
     public function preview(PreviewArticleRequest $request, ArticleRenderer $renderer): JsonResponse
     {
         return response()->json([

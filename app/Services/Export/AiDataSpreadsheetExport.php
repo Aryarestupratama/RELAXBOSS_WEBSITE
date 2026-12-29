@@ -14,12 +14,12 @@ use InvalidArgumentException;
 use Throwable;
 
 /**
- * Merakit satu berkas Excel dari satu atau lebih eksportir AI (TASK-057, FR-030).
+ * Merakit satu berkas Excel dari satu atau lebih eksportir AI.
  *
  * Data memakai `query()` dan `toRecord()` eksportir, jadi penjaga identitas dan consent (hanya `granted`, tanpa
- * `user_id`, kontak krisis diganti penanda) tidak diduplikasi di sini (RULE-070, RULE-072). ID record diacak per ekspor.
+ * `user_id`, kontak krisis diganti penanda) tidak diduplikasi di sini. ID record diacak per ekspor.
  * Berkas ditulis bertahap ke folder non-publik `storage/app/private/exports`; pemanggil wajib menghapusnya setelah dikirim.
- * Log hanya fitur, jumlah record, dan durasi (RULE-040).
+ * Log hanya fitur, jumlah record, dan durasi.
  */
 final class AiDataSpreadsheetExport
 {
@@ -114,7 +114,7 @@ final class AiDataSpreadsheetExport
         } catch (Throwable $e) {
             $writer->abort();
 
-            // Hanya nama kelas galat yang dicatat, tidak pernah isi data (RULE-040).
+            // Hanya nama kelas galat yang dicatat, tidak pernah isi data.
             Log::error('ai_export_xlsx_failed', ['features' => implode(',', array_keys($exporters)), 'error' => $e::class]);
 
             throw $e;

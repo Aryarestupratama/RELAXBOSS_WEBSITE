@@ -11,8 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * API-M006. Ringkasan akun pemilik token: tanpa ID, peran, atau kolom internal.
- * Batas dibaca dari config (RULE-026) agar klien tidak menggandakan angkanya (RULE-M026).
+ * Ringkasan akun pemilik token: tanpa ID, peran, atau kolom internal.
+ * Batas dibaca dari config agar klien tidak menggandakan angkanya.
  */
 final class MeResource extends JsonResource
 {

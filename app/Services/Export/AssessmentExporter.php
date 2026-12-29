@@ -15,19 +15,12 @@ use App\Services\Chat\CrisisDetector;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Eksportir fitur `assessment` (FR-030): satu record per hasil Asesmen yang selesai, berisi slug
- * Instrumen, jawaban per butir, hasil per subskala, jawaban PFA, dan rekomendasi AI (Architecture bagian 9).
+ * Eksportir data asesmen: satu record per hasil selesai.
  *
- * Penjaga identitas (RULE-070): hanya pengguna `granted` (subquery, bukan join); kolom dipilih eksplisit
- * sehingga `user_id` tidak dimuat; tanpa tanggal. `ai_summary` sengaja tidak diekspor (tidak ada di
- * daftar Architecture bagian 9; meringkas konteks pengguna).
+ * Hanya pengguna `granted` (subquery, bukan join). Kolom dipilih eksplisit, tanpa `user_id`, tanggal, atau
+ * `ai_summary`. `is_crisis` dihitung dari jawaban PFA.
  *
- * `is_crisis` dihitung dari jawaban PFA lewat `CrisisDetector` (tanpa kolom di database, Schema v1.1),
- * jadi `--exclude-crisis` untuk fitur ini ditangani perintah dari nilai `is_crisis` pada record.
- *
- * Ekspor Excel (TASK-057): tiga lembar. `Asesmen` (satu baris per hasil), `Hasil_Subskala` (skor per subskala), dan
- * `Jawaban_Butir` (jawaban per butir; `item_no` dari urutan butir Instrumen, kosong bila butirnya sudah diganti admin).
- * `attempt_id` adalah ID acak per ekspor dan satu-satunya penghubung antarlembar.
+ * Excel berisi lembar `Asesmen`, `Hasil_Subskala`, dan `Jawaban_Butir`, dihubungkan `attempt_id` acak.
  */
 final class AssessmentExporter implements SpreadsheetAiDataExporter
 {

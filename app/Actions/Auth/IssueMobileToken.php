@@ -9,11 +9,11 @@ use InvalidArgumentException;
 use Laravel\Sanctum\NewAccessToken;
 
 /**
- * Menerbitkan token Sanctum untuk aplikasi mobile (Architecture-M bagian 7, ADR-P02).
+ * Menerbitkan token Sanctum untuk aplikasi mobile.
  * Nama dan kemampuan token mengikuti aplikasi (`relaxboss.mobile.apps`). Satu token per perangkat dengan nama
  * yang sama: token lama bernama sama dicabut agar tidak menumpuk. Karena nama berbeda per aplikasi, masuk di
  * satu aplikasi tidak mengeluarkan pengguna dari aplikasi lain. Token mentah hanya ada di hasil ini; di
- * database hanya hash-nya (RULE-040).
+ * database hanya hash-nya.
  */
 final class IssueMobileToken
 {

@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * ENT-004. Aturan skor per subskala; rentang inklusif setelah pembalikan dan pengali.
- * Tanpa timestamps (Schema).
+ * Aturan skor per subskala; rentang inklusif setelah pembalikan dan pengali.
+ * Tanpa timestamps.
  */
 class AssessmentScoringRule extends Model
 {

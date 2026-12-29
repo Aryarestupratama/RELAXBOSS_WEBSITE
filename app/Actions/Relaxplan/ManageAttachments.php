@@ -15,12 +15,12 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Lampiran berkas Relaxplan (ENT-P09; API-P004 sampai API-P006 dan API-P011; TASK-P099).
+ * Lampiran berkas Relaxplan.
  *
  * Berkas disimpan di disk privat `local` pada `relaxplan/attachments/{user_id}/{id}` (tanpa ekstensi, nama asli
- * hanya di basis data) dan hanya disajikan kepada pemiliknya lewat API (RULE-P042). Hapus menaruh tombstone
+ * hanya di basis data) dan hanya disajikan kepada pemiliknya lewat API. Hapus menaruh tombstone
  * (`deleted_at`, `updated_at`) supaya perangkat lain menerimanya lewat pull, dan membuang berkasnya. Berkas
- * terhapus tidak dihitung kuota (OQ-P81d). Nama berkas, tipe, dan isi tidak masuk log (RULE-040).
+ * terhapus tidak dihitung kuota. Nama berkas, tipe, dan isi tidak masuk log.
  */
 final class ManageAttachments
 {

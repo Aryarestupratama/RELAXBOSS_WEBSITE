@@ -27,7 +27,6 @@ const PILL = 'inline-flex min-h-12 items-center justify-center rounded-full bg-p
 const TEXT_LINK = 'inline-flex min-h-11 items-center font-semibold text-text underline underline-offset-4 hover:text-nav-hover';
 const HEADING = 'text-h2 font-extrabold tracking-tight';
 
-/** SCR-011 */
 export default function Dashboard({ first_name, week, last_attempt, article }: DashboardProps) {
   const form = useForm<{ mood: MoodValue | null }>({ mood: null });
   const moodError = (form.errors as Partial<Record<string, string>>).mood;

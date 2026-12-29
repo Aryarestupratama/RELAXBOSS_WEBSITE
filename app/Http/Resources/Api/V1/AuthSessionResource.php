@@ -10,7 +10,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Laravel\Sanctum\NewAccessToken;
 
 /**
- * Sesi hasil register atau login (API-M001, API-M002). Waktu dalam ISO-8601 UTC (RULE-M033).
+ * Sesi hasil register atau login. Waktu dalam ISO-8601 UTC.
  */
 final class AuthSessionResource extends JsonResource
 {

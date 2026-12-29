@@ -5,9 +5,8 @@ import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
- * Toast gaya shadcn di atas Radix Toast (Design CMP-013). Radix Toast tidak menyuntik <style>, jadi lolos CSP
- * (`style-src` bernonce); atribut `style` yang dipakainya diizinkan `style-src-attr`.
- * Warna hanya dari token (RULE-050): kartu `--card`, garis kiri sebagai penanda nada (selalu disertai ikon dan teks).
+ * Toast di atas Radix Toast, yang tidak menyuntik <style> sehingga lolos CSP. Nada ditandai garis kiri disertai
+ * ikon dan teks.
  */
 const ToastProvider = ToastPrimitive.Provider;
 

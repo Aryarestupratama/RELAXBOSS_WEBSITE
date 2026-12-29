@@ -1,6 +1,6 @@
 @props(['href' => null, 'variant' => 'default', 'size' => 'default'])
 @php
-    // Tombol bergaya shadcn untuk Blade. Hover bernavy memakai --nav-hover (RULE-052); target sentuh 44px.
+    // Tombol bergaya shadcn untuk Blade. Hover bernavy memakai --nav-hover; target sentuh 44px.
     $variantClass = match ($variant) {
         'outline' => 'border-primary bg-transparent text-primary hover:bg-primary hover:text-on-primary',
         'secondary' => 'border-transparent bg-surface-alt text-text hover:bg-soft-lavender',

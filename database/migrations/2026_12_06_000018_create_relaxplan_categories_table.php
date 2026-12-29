@@ -7,9 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ENT-P01 (Relaxplan, Schema mobile): kategori tugas. Entitas sinkron: `id` UUID dibuat klien
- * (kategori bawaan dibuat server oleh `SeedDefaultCategories`), `updated_at` diisi server (UTC, 6 digit),
- * `deleted_at` adalah tombstone. TASK-P010.
+ * Kategori tugas. `id` UUID dibuat klien (kategori bawaan dibuat server), `updated_at` diisi server (UTC, 6
+ * digit), `deleted_at` adalah tombstone.
  */
 return new class extends Migration
 {

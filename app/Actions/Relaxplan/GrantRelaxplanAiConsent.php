@@ -7,7 +7,7 @@ namespace App\Actions\Relaxplan;
 use App\Models\User;
 
 /**
- * API-P010: catat consent AI Relaxplan versi terbaru (FR-P002, ADR-P16). Idempoten: bila consent versi terbaru
+ * Catat consent AI Relaxplan versi terbaru. Idempoten: bila consent versi terbaru
  * sudah ada, waktu aslinya dipertahankan. Tidak menyentuh kolom consent RelaxMate. Kolom consent tidak ada di
  * `$fillable`, jadi diisi eksplisit lewat `forceFill`.
  */

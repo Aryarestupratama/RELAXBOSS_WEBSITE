@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * Skala mood 1 sampai 5 (ENT-006). Nilai disimpan sebagai angka; label dipetakan di sini.
- * Label mengikuti Design.md (SCR-016).
+ * Skala mood 1 sampai 5. Nilai disimpan sebagai angka; label dipetakan di sini.
+ * Label.
  */
 enum MoodLevel: int
 {
@@ -27,7 +27,7 @@ enum MoodLevel: int
         };
     }
 
-    /** Kunci snake_case yang tercatat di Schema ENT-006. */
+    /** Kunci snake_case yang disimpan di database. */
     public function key(): string
     {
         return match ($this) {

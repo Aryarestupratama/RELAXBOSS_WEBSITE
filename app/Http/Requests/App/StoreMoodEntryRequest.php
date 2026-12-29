@@ -9,7 +9,7 @@ use App\Enums\MoodLevel;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/** API-011. Validasi di server (RULE-023); batas harian dicek di `CreateMoodEntry`. */
+/** Validasi di server; batas harian dicek di `CreateMoodEntry`. */
 final class StoreMoodEntryRequest extends FormRequest
 {
     public function authorize(): bool

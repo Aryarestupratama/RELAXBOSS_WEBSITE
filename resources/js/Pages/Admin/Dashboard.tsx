@@ -166,7 +166,6 @@ function AiUsage({ ai }: { ai: Stats['ai'] }) {
   );
 }
 
-/** SCR-019 */
 export default function Dashboard({ stats, min_group_size }: DashboardProps) {
   const { users, usage, crisis, kpi, ai } = stats;
 

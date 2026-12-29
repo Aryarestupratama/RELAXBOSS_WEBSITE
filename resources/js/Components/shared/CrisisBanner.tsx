@@ -17,8 +17,8 @@ type SharedProps = {
 
 /**
  * CMP-008. Banner bantuan: teks Crisis Response dan kontak dari prop bersama `crisisContacts`
- * (config `crisis_contacts`, tidak pernah ditulis di sini). Dipakai di RelaxMate (SCR-017) dan
- * hasil Asesmen (SCR-014). Tidak bisa ditutup.
+ * (config `crisis_contacts`, tidak pernah ditulis di sini). Dipakai di RelaxMate dan
+ * hasil Asesmen. Tidak bisa ditutup.
  */
 export default function CrisisBanner() {
   const { crisisContacts = [] } = usePage<SharedProps>().props;

@@ -2,7 +2,7 @@ import { usePage } from '@inertiajs/react';
 import { CRISIS_DUMMY_LABEL, CRISIS_NO_CONTACTS, telHref, type CrisisContact } from '@/lib/crisis';
 
 /**
- * Kartu bantuan di dalam obrolan (SCR-017). Kontak pertama yang bernomor telepon dari prop bersama `crisisContacts`
+ * Kartu bantuan di dalam obrolan. Kontak pertama yang bernomor telepon dari prop bersama `crisisContacts`
  * (config `crisis_contacts`, tidak pernah ditulis di sini). Tidak bisa ditutup.
  */
 export default function CrisisCard() {

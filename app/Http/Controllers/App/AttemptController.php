@@ -14,10 +14,10 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Hasil dan riwayat Asesmen. Semua data lewat relasi pemilik (RULE-033). */
+/** Hasil dan riwayat Asesmen. Semua data lewat relasi pemilik. */
 final class AttemptController extends Controller
 {
-    /** SCR-015: riwayat, terbaru dulu (FR-009). */
+    /** Riwayat, terbaru dulu. */
     public function index(Request $request, AttemptPresenter $presenter): Response
     {
         $attempts = $request->user()
@@ -36,7 +36,7 @@ final class AttemptController extends Controller
         ]);
     }
 
-    /** SCR-014: hasil per subskala, langkah PFA, rekomendasi statis (FR-008). */
+    /** Hasil per subskala, langkah PFA, rekomendasi statis. */
     public function show(Request $request, int $attempt, AttemptPresenter $presenter): Response
     {
         $record = $request->user()->assessmentAttempts()->findOrFail($attempt);
@@ -47,7 +47,7 @@ final class AttemptController extends Controller
         ]);
     }
 
-    /** API-009: simpan jawaban PFA (opsional; kosong = lewati). Sekali saja per hasil. */
+    /** Simpan jawaban PFA (opsional; kosong = lewati). Sekali saja per hasil. */
     public function storeContext(StoreAssessmentContextRequest $request, SaveAssessmentContext $action): RedirectResponse
     {
         $attempt = $request->attempt();

@@ -1,7 +1,7 @@
 @props(['paginator', 'label' => 'Halaman'])
 @php
     // Paginasi bernomor bergaya shadcn untuk Blade (Pagination): Sebelumnya, nomor halaman, Berikutnya.
-    // Warna hanya dari token (RULE-050/052). Halaman aktif memakai aria-current, bukan warna saja (RULE-052).
+    // Warna hanya dari token. Halaman aktif memakai aria-current, bukan warna saja.
     $current = $paginator->currentPage();
     $last = $paginator->lastPage();
     $items = \App\Support\PageWindow::make($current, $last);

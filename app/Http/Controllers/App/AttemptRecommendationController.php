@@ -12,9 +12,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * API-010: buat Rekomendasi AI untuk hasil Asesmen (JSON). Consent AI dipasang di route (`ai.consent`).
- * Kepemilikan lewat relasi pemilik (RULE-033): hasil milik orang lain menghasilkan 404.
- * Isi hasil, jawaban PFA, dan rekomendasi tidak pernah masuk log (RULE-040).
+ * Buat Rekomendasi AI untuk hasil Asesmen (JSON). Consent AI dipasang di route (`ai.consent`).
+ * Kepemilikan lewat relasi pemilik: hasil milik orang lain menghasilkan 404.
+ * Isi hasil, jawaban PFA, dan rekomendasi tidak pernah masuk log.
  */
 final class AttemptRecommendationController extends Controller
 {
@@ -33,7 +33,7 @@ final class AttemptRecommendationController extends Controller
                 default => $this->error('busy', 'Rekomendasi masih disusun. Tunggu sebentar, ya.', 429),
             };
         } catch (AiUnavailableException) {
-            // Alasan teknis tidak ditampilkan; klien jatuh ke rekomendasi statis (FR-010).
+            // Alasan teknis tidak ditampilkan; klien jatuh ke rekomendasi statis.
             return $this->error('ai_unavailable', 'Rekomendasi AI sedang tidak tersedia. Sementara itu, ini rekomendasi umum untuk hasilmu.', 503);
         }
 

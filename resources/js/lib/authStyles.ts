@@ -1,6 +1,6 @@
 /**
  * Kelas bersama halaman tamu (Masuk, Daftar, Lupa Sandi, Reset Sandi, Verifikasi Email).
- * Hanya token dari app.css (RULE-050): tanpa heksadesimal.
+ * Hanya token dari app.css: tanpa heksadesimal.
  */
 
 /** Input 52px; fokus memberi lingkar lavender lembut di samping cincin fokus global. */

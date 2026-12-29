@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** API-M003: mencabut token yang sedang dipakai. */
+/** Mencabut token yang sedang dipakai. */
 final class LogoutController extends Controller
 {
     public function __invoke(Request $request): JsonResponse

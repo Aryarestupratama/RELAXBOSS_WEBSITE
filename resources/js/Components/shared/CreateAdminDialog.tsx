@@ -13,7 +13,7 @@ type CreateAdminDialogProps = {
 };
 
 /**
- * Tambah admin baru (API-023, FR-035). Tanpa kata sandi: admin baru menerima tautan atur sandi lewat email.
+ * Tambah admin baru. Tanpa kata sandi: admin baru menerima tautan atur sandi lewat email.
  * Memakai elemen <dialog> bawaan, sama seperti DeleteAccountDialog.
  */
 export default function CreateAdminDialog({ open, onClose }: CreateAdminDialogProps) {

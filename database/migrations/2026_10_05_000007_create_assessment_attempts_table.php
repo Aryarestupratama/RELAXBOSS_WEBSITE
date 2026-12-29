@@ -13,7 +13,7 @@ return new class extends Migration
         Schema::create('assessment_attempts', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            // Asesmen dinonaktifkan, bukan dihapus (Schema ENT-005).
+            // Asesmen dinonaktifkan, bukan dihapus.
             $table->foreignId('assessment_id')->constrained()->restrictOnDelete();
             $table->longText('answers');            // terenkripsi (cast pada model)
             $table->json('results');                // salinan per subskala, tidak dienkripsi demi agregasi

@@ -8,7 +8,7 @@ use RuntimeException;
 
 /**
  * Satu giliran chat ditolak sebelum diproses (bukan galat teknis). Membawa kode galat, pesan untuk
- * pengguna, dan status HTTP, supaya web dan API memakai teks yang sama (RULE-022).
+ * pengguna, dan status HTTP, supaya web dan API memakai teks yang sama.
  */
 final class ChatTurnRejectedException extends RuntimeException
 {

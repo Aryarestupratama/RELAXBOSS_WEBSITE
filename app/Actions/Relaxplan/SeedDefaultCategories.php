@@ -10,10 +10,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Membuat empat kategori bawaan Relaxplan (Schema ENT-P01) bila pengguna belum punya satu pun.
+ * Membuat empat kategori bawaan Relaxplan bila pengguna belum punya satu pun.
  *
- * Dipanggil pada pull penuh (tanpa kursor), jadi pengguna baru langsung punya kategori tanpa langkah lain
- * (OQ-P15). Idempoten: pemanggilan berikutnya tidak membuat apa-apa. Kategori bawaan tidak bisa dihapus,
+ * Dipanggil pada pull penuh (tanpa kursor), jadi pengguna baru langsung punya kategori tanpa langkah lain.
+ * Idempoten: pemanggilan berikutnya tidak membuat apa-apa. Kategori bawaan tidak bisa dihapus,
  * jadi "belum punya" berarti benar-benar belum pernah disemai. UUID dibuat server.
  */
 final class SeedDefaultCategories

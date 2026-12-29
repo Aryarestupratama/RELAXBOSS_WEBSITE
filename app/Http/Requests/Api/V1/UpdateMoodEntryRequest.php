@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
- * API-M021. Kirim hanya kolom yang diubah. `arousal_input` dan `note` boleh `null` untuk mengosongkan.
+ * Kirim hanya kolom yang diubah. `arousal_input` dan `note` boleh `null` untuk mengosongkan.
  * Sedikitnya satu kolom wajib ada.
  */
 final class UpdateMoodEntryRequest extends FormRequest

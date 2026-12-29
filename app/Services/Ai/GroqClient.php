@@ -17,7 +17,7 @@ use SensitiveParameter;
 use Throwable;
 
 /**
- * Klien Groq (kompatibel OpenAI) di balik `ChatCompletionClient` (RULE-030, ADR-003, ADR-009).
+ * Klien Groq (kompatibel OpenAI) di balik `ChatCompletionClient`.
  *
  * Urutan: model utama dengan semua key yang tersedia (round-robin), lalu model cadangan.
  * - 429: cooldown key itu di model itu, coba key berikutnya.
@@ -26,7 +26,7 @@ use Throwable;
  *   (tidak mengulang ke key lain agar waktu tunggu pengguna tidak berlipat).
  * - Semua gagal: AiUnavailableException; pemanggil memakai respons statis.
  *
- * Log hanya fitur, nomor key, model, kode status, token, dan durasi (RULE-040, RULE-045).
+ * Log hanya fitur, nomor key, model, kode status, token, dan durasi.
  * Isi pesan, balasan, dan key tidak pernah dicatat.
  */
 final class GroqClient implements ChatCompletionClient

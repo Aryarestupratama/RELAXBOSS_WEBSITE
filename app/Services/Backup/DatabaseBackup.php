@@ -11,14 +11,14 @@ use Symfony\Component\Process\Process;
 use Throwable;
 
 /**
- * Cadangan database harian (Architecture bagian 12, retensi `relaxboss.backup.retention_days`).
+ * Cadangan database harian (retensi `relaxboss.backup.retention_days`).
  *
  * - MySQL atau MariaDB: `mysqldump` dialirkan langsung ke berkas gzip. Sandi dikirim lewat variabel
  *   lingkungan proses (MYSQL_PWD), bukan argumen perintah, agar tidak terlihat di daftar proses.
  * - SQLite (lokal): berkas database disalin ke gzip.
  *
- * Berkas disimpan di `storage/app/private/backups` (non-publik, tidak masuk repo, RULE-013), mode 0600.
- * Kolom sensitif sudah terenkripsi aplikasi (RULE-032); `APP_KEY` disimpan terpisah dari cadangan.
+ * Berkas disimpan di `storage/app/private/backups` (non-publik, tidak masuk repo), mode 0600.
+ * Kolom sensitif sudah terenkripsi aplikasi; `APP_KEY` disimpan terpisah dari cadangan.
  */
 final class DatabaseBackup
 {

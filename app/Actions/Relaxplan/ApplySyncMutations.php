@@ -17,14 +17,14 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * API-P002: menerapkan antrean mutasi Relaxplan milik satu pengguna, satu transaksi per mutasi.
+ * Menerapkan antrean mutasi Relaxplan milik satu pengguna, satu transaksi per mutasi.
  *
  * - Idempoten: `(user_id, mutation_id)` dicatat di `relaxplan_mutations`; pengiriman ulang dijawab `duplicate`.
- * - Penulis terakhir menang per baris. `updated_at` selalu diisi server (ADR-P03) dan dijamin naik tegas di
+ * - Penulis terakhir menang per baris. `updated_at` selalu diisi server dan dijamin naik tegas di
  *   dalam satu permintaan; `client_updated_at` hanya informasi.
  * - Mutasi yang gagal validasi atau aturan bisnis dijawab `rejected` dan tidak mengubah apa pun, termasuk
  *   catatan idempotensinya. Mutasi lain dalam permintaan yang sama tetap diproses.
- * - Semua kueri dibatasi `user_id` pemilik token (RULE-033). Isi tugas tidak masuk log (RULE-040).
+ * - Semua kueri dibatasi `user_id` pemilik token. Isi tugas tidak masuk log.
  *
  * @phpstan-type Mutation array{mutation_id: string, entity: string, op: string, id: string, data?: array<string, mixed>|null}
  */
@@ -71,7 +71,7 @@ final class ApplySyncMutations
                 'errors' => $e->errors(),
             ]);
         } catch (QueryException $e) {
-            // Pesan QueryException memuat nilai kolom (judul, catatan), jadi tidak boleh sampai ke log (RULE-040).
+            // Pesan QueryException memuat nilai kolom (judul, catatan), jadi tidak boleh sampai ke log.
             Log::error('relaxplan.sync.write_failed', ['entity' => $entity->value, 'sqlstate' => (string) $e->getCode()]);
 
             throw new \RuntimeException('Sinkron gagal.');
@@ -219,7 +219,7 @@ final class ApplySyncMutations
         }
 
         // Tautan dan lampiran berkas ikut dihapus bersama pemiliknya (tugas atau catatan), supaya perangkat lain
-        // menerima tombstone-nya lewat pull dan berkasnya tidak tertinggal di disk (ENT-P09, ENT-P11).
+        // menerima tombstone-nya lewat pull dan berkasnya tidak tertinggal di disk.
         if ($entity === RelaxplanEntity::Task || $entity === RelaxplanEntity::Note) {
             $ownerType = $entity === RelaxplanEntity::Task ? 'task' : 'note';
 
@@ -243,7 +243,7 @@ final class ApplySyncMutations
             }
         }
 
-        // Schema ENT-P01: tugas dan rencana dari kategori yang dihapus menjadi "Tanpa kategori".
+        // Tugas dan rencana dari kategori yang dihapus menjadi "Tanpa kategori".
         if ($entity === RelaxplanEntity::Category) {
             foreach (['relaxplan_tasks', 'relaxplan_plans', 'relaxplan_notes'] as $child) {
                 DB::table($child)->where('user_id', $userId)->where('category_id', $id)->whereNull('deleted_at')
@@ -326,8 +326,8 @@ final class ApplySyncMutations
             throw ValidationException::withMessages(['due_time' => ['Jam tenggat butuh tanggal tenggat.']]);
         }
 
-        // Fase 2 (ENT-P03, TASK-P070): blok jam Jadwal. Hari blok = `due_date`; jam mengambang dan tidak melewati
-        // tengah malam [Assumption, OQ-P36]. Nilai yang tidak dikirim memakai nilai lama, seperti `due_time` di atas.
+        // Fase 2: blok jam Jadwal. Hari blok = `due_date`; jam mengambang dan tidak melewati
+        // tengah malam (asumsi). Nilai yang tidak dikirim memakai nilai lama, seperti `due_time` di atas.
         $startTime = array_key_exists('start_time', $validated) ? $validated['start_time'] : ($existing->start_time ?? null);
         $endTime = array_key_exists('end_time', $validated) ? $validated['end_time'] : ($existing->end_time ?? null);
 
@@ -344,7 +344,7 @@ final class ApplySyncMutations
             throw ValidationException::withMessages(['end_time' => ['Jam selesai harus setelah jam mulai.']]);
         }
 
-        // ENT-P03: status 2 mengisi `completed_at`; kembali ke 0 atau 1 mengosongkannya.
+        // Status 2 mengisi `completed_at`; kembali ke 0 atau 1 mengosongkannya.
         $status = array_key_exists('status', $validated) ? (int) $validated['status'] : (int) ($existing->status ?? 0);
 
         if ($status === 2) {
@@ -387,8 +387,8 @@ final class ApplySyncMutations
     }
 
     /**
-     * Tautan lampiran (ENT-P11): pemiliknya harus tugas atau catatan hidup milik pengguna, dan jumlah tautan aktif
-     * per pemilik dibatasi `links_per_item` (OQ-P81c `[Assumption]`). Tautan tidak ikut batas berkas (OQ-P81e).
+     * Pemilik tautan harus tugas atau catatan aktif milik pengguna, dengan jumlah tautan dibatasi
+     * `links_per_item`. Tautan tidak dihitung dalam batas berkas.
      *
      * @param  array<string, mixed>  $validated
      * @return array<string, mixed>

@@ -7,11 +7,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ENT-P09 (lampiran berkas) dan ENT-P11 (tautan lampiran), Relaxplan Fase 3. TASK-P099.
+ * Lampiran berkas dan tautan.
  *
- * `owner_id` menunjuk tugas atau catatan (`owner_type`) milik pengguna yang sama; tanpa FK karena polimorfik,
- * keterkaitannya dijaga Action. Berkas ada di disk privat (`storage_path`), tidak pernah tautan publik (RULE-P042).
- * Nama berkas dan tautan adalah isi pengguna: tidak boleh masuk log atau tampilan admin (RULE-040).
+ * `owner_id` polimorfik (tugas atau catatan), jadi tanpa FK dan dijaga Action. Berkas ada di disk privat. Nama
+ * berkas dan tautan tidak boleh masuk log atau tampilan admin.
  */
 return new class extends Migration
 {

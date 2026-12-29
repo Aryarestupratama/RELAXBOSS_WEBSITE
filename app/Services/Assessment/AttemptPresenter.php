@@ -11,7 +11,7 @@ use App\Support\Wib;
 use Illuminate\Support\Collection;
 
 /**
- * Menyusun data hasil untuk ditampilkan (SCR-014, SCR-015).
+ * Menyusun data hasil untuk ditampilkan.
  *
  * `results` adalah salinan saat pengerjaan, jadi riwayat tidak berubah bila admin mengubah rentang.
  * Teks yang tidak ada di salinan (rekomendasi statis, pertanyaan PFA, batas atas meter) diambil dari
@@ -69,9 +69,9 @@ final class AttemptPresenter
             'sub_scales' => $subScales,
             // null = belum memutuskan; array (boleh kosong) = sudah menjawab atau melewati.
             'context' => $context,
-            // Dihitung ulang dari jawaban PFA setiap dibuka (Architecture 6.6), tanpa kolom tambahan.
+            // Dihitung ulang dari jawaban PFA setiap dibuka, tanpa kolom tambahan.
             'crisis' => $this->hasCrisis($context),
-            // Rekomendasi AI yang sudah dibuat (API-010); null bila belum ada.
+            // Rekomendasi AI yang sudah dibuat; null bila belum ada.
             'ai_recommendation' => $attempt->ai_recommendation,
             'ai_summary' => $attempt->ai_summary,
         ];

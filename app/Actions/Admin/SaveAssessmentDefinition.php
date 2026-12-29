@@ -8,11 +8,11 @@ use App\Models\Assessment;
 use Illuminate\Support\Facades\DB;
 
 /**
- * API-017 dan API-018 (FR-023): simpan Instrumen beserta pilihan, butir, dan aturan skor dalam satu transaksi.
+ * Simpan Instrumen beserta pilihan, butir, dan aturan skor dalam satu transaksi.
  *
  * Butir yang sudah ada dipertahankan menurut `id` (jawaban lama memakai `question_id`), butir baru dibuat,
  * butir yang hilang dari form dihapus. Aturan skor diganti seluruhnya: hasil lama adalah salinan (`results`),
- * jadi tidak terpengaruh (Schema ENT-005). Instrumen tidak pernah dihapus (FK `assessment_attempts` restrict).
+ * jadi tidak terpengaruh. Instrumen tidak pernah dihapus (FK `assessment_attempts` restrict).
  *
  * Posisi butir dipindah dua tahap karena ada indeks unik `(assessment_id, position)`.
  */

@@ -10,7 +10,7 @@ use App\Services\Relaxplan\RelaxplanConsentInfo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** API-P010 (catat): setujui consent AI Relaxplan versi terbaru. Idempoten, tanpa isi permintaan. */
+/** Mencatat persetujuan consent AI Relaxplan versi terbaru. Idempoten. */
 final class ConsentStoreController extends Controller
 {
     public function __invoke(Request $request, GrantRelaxplanAiConsent $action, RelaxplanConsentInfo $consent): JsonResponse

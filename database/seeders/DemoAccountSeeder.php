@@ -9,8 +9,8 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Akun uji dummy (domain example.test, RULE-008). Hanya lokal.
- * Sandi semua akun: "password". Dua akun aktif dipakai uji isolasi data (TASK-029).
+ * Akun uji dummy (domain example.test). Hanya lokal.
+ * Sandi semua akun: "password". Dua akun aktif dipakai uji isolasi data.
  */
 class DemoAccountSeeder extends Seeder
 {

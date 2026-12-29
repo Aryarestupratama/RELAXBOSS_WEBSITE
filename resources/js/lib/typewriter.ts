@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 /**
- * Efek mengetik untuk Rekomendasi AI (TASK-056, SCR-014). Waktu tidak sama rata: koma, titik, dan baris baru memberi
+ * Efek mengetik untuk Rekomendasi AI. Waktu tidak sama rata: koma, titik, dan baris baru memberi
  * jeda kecil seperti orang mengetik. Seluruh teks selesai dalam waktu yang dibatasi (tidak terlalu cepat untuk teks pendek,
  * tidak terlalu lama untuk teks panjang). Karakter dihitung per titik kode, bukan per unit UTF-16, supaya emoji tidak terbelah.
  */
@@ -80,7 +80,7 @@ export type Typewriter = {
 export function useTypewriter(texts: string[], enabled: boolean): Typewriter {
   // Kunci berdasarkan ISI, bukan identitas array. Pemanggil yang membuat array baru di tiap render tidak boleh mengulang
   // animasi dari awal: setiap `setCount` merender ulang, dan array baru akan membuat jadwal baru yang mereset efek
-  // sehingga teks tertahan di satu huruf dan berkedip (bug TASK-057).
+  // sehingga teks tertahan di satu huruf dan berkedip.
   const key = JSON.stringify(texts);
   const chars = useMemo(() => (JSON.parse(key) as string[]).map((text) => Array.from(text)), [key]);
   const lengths = useMemo(() => chars.map((list) => list.length), [chars]);

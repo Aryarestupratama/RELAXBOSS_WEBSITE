@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\App\UpdateNotificationPreferencesRequest;
 use Illuminate\Http\RedirectResponse;
 
-/** SCR-018 (kartu Notifikasi): simpan pengaturan notifikasi milik sendiri (FR-036). */
+/** Menyimpan pengaturan notifikasi milik sendiri. */
 final class NotificationPreferenceController extends Controller
 {
     public function update(UpdateNotificationPreferencesRequest $request, UpdateNotificationPreferences $action): RedirectResponse

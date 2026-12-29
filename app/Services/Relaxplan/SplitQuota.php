@@ -9,8 +9,8 @@ use App\Support\Wib;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Kuota harian Bagi dengan AI per pengguna (FR-P016, ADR-P14, OQ-P3): `relaxplan.split_per_day` permintaan per hari WIB,
- * terpisah dari kuota chat. Dihitung dari `relaxplan_split_requests` (ENT-P10), bukan dari klien.
+ * Kuota harian Bagi dengan AI per pengguna: `relaxplan.split_per_day` permintaan per hari WIB,
+ * terpisah dari kuota chat. Dihitung dari `relaxplan_split_requests`, bukan dari klien.
  *
  * Yang dihitung hanya permintaan yang benar-benar memakai teks AI (`ai_text = true`), sama dengan Rekomendasi
  * Asesmen: permintaan yang jatuh ke teks cadangan tidak mengurangi jatah. Pemeriksaan dan pencatatan tidak

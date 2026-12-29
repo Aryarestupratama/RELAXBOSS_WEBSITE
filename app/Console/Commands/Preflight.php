@@ -8,9 +8,8 @@ use App\Services\Preflight\ProductionReadiness;
 use Illuminate\Console\Command;
 
 /**
- * `php artisan relaxboss:preflight` (RULE-048, TASK-029). Dijalankan founder sebelum go-live dan setiap deploy.
- * Keluar dengan kode 1 bila ada pemeriksaan blocking yang gagal. Di lokal sengaja gagal (data dummy).
- * Tidak mencetak nilai rahasia.
+ * Pemeriksaan kesiapan produksi, dijalankan sebelum go-live dan setiap deploy. Keluar dengan kode 1 bila ada
+ * pemeriksaan wajib yang gagal (di lokal sengaja gagal karena data dummy). Tidak mencetak nilai rahasia.
  */
 final class Preflight extends Command
 {

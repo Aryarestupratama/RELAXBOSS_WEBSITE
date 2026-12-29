@@ -15,8 +15,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * SCR-020 (FR-023, API-017, API-018): kelola Instrumen. Hanya definisi Instrumen;
- * admin tidak melihat jawaban atau hasil pengguna (RULE-042). Tidak ada hapus: Instrumen dinonaktifkan.
+ * Kelola Instrumen. Hanya definisi Instrumen;
+ * admin tidak melihat jawaban atau hasil pengguna. Tidak ada hapus: Instrumen dinonaktifkan.
  */
 final class AssessmentController extends Controller
 {

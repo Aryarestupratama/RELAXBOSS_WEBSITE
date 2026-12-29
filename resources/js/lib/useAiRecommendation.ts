@@ -15,8 +15,8 @@ export type AiRecommendationState =
 const FINAL_ERRORS = new Set(['daily_limit', 'ai_skipped', 'consent_required', 'context_pending']);
 
 /**
- * Meminta Rekomendasi AI (API-010) sekali saat `enabled` menjadi true, kecuali hasil sudah tersimpan.
- * Gagal apa pun jatuh ke rekomendasi statis (FR-010); `retry` mengulang atas permintaan pengguna.
+ * Meminta Rekomendasi AI sekali saat `enabled` menjadi true, kecuali hasil sudah tersimpan.
+ * Gagal apa pun jatuh ke rekomendasi statis; `retry` mengulang atas permintaan pengguna.
  */
 export function useAiRecommendation(attemptId: number, saved: SavedRecommendation | null, enabled: boolean) {
   const [state, setState] = useState<AiRecommendationState>(

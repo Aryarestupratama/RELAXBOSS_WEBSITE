@@ -7,7 +7,7 @@ namespace App\Services\Consent;
 use App\Models\User;
 
 /**
- * Sumber tunggal teks dan versi consent (OQ-MA8, RULE-049): teks ada di `config/relaxboss.php` bagian `consent`.
+ * Sumber tunggal teks dan versi consent: teks ada di `config/relaxboss.php` bagian `consent`.
  * Dipakai prop bersama web (ConsentDialog, halaman Akun) dan API mobile (`GET /consent`, `GET /me`).
  */
 final class ConsentInfo

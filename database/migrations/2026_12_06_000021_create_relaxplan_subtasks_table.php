@@ -7,8 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ENT-P04 (Relaxplan): subtugas. `user_id` disimpan juga di sini agar sinkron per pengguna tanpa gabungan
- * tabel; kesamaan pemilik dengan tugas induk diperiksa aplikasi (TASK-P012). `title` polos (OQ-S1). TASK-P010.
+ * Subtugas. `user_id` disimpan di sini agar sinkron tidak perlu join; kesamaan pemilik dengan tugas induk
+ * diperiksa aplikasi.
  */
 return new class extends Migration
 {

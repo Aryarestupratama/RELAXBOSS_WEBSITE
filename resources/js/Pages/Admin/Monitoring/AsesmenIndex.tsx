@@ -26,7 +26,7 @@ function AiBadge({ row }: { row: AttemptRow }) {
   return row.has_ai_recommendation ? <Badge variant="mint">Ada</Badge> : <Badge>Belum ada</Badge>;
 }
 
-/** SCR-022, tab Asesmen: daftar hasil tanpa isi dan tanpa pemilik. Isi dibuka lewat halaman detail (tercatat). */
+/** Tab Asesmen: daftar hasil tanpa isi dan tanpa pemilik. Isi dibuka lewat halaman detail (tercatat). */
 export default function AsesmenIndex({ filter, rows, prev_page_url, next_page_url }: AsesmenIndexProps) {
   return (
     <AdminShell title="Monitoring Asesmen" staggered>

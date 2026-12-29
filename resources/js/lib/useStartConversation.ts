@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { needsConsent, type ConsentState } from '@/lib/consent';
 
 /**
- * Memulai Percakapan baru (API-014). Bila consent belum lengkap, membuka dialog (aksi AI ditolak server tanpa consent).
+ * Memulai Percakapan baru. Bila consent belum lengkap, membuka dialog (aksi AI ditolak server tanpa consent).
  * Dipakai daftar dan halaman Percakapan.
  */
 export function useStartConversation(

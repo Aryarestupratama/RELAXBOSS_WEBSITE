@@ -10,7 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\App\StoreTrainingConsentRequest;
 use Illuminate\Http\RedirectResponse;
 
-/** API-013: catat pilihan persetujuan pelatihan. Dipakai dialog consent dan (TASK-022) halaman Akun. */
+/** Catat pilihan persetujuan pelatihan. Dipakai dialog consent dan halaman Akun. */
 final class TrainingConsentController extends Controller
 {
     public function __invoke(StoreTrainingConsentRequest $request, RecordTrainingConsent $action): RedirectResponse

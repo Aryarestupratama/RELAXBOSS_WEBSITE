@@ -7,7 +7,7 @@ namespace App\Contracts;
 use App\DTOs\ExportOptions;
 
 /**
- * Kontrak eksportir data fitur AI (FR-030, RULE-072, Architecture bagian 9).
+ * Kontrak eksportir data fitur AI.
  * Fitur AI baru = satu kelas yang mengimplementasikan kontrak ini + satu baris di
  * `config('relaxboss.exporters')`; bukan perintah ekspor baru.
  */

@@ -9,7 +9,7 @@ use App\Models\Announcement;
 use App\Support\Wib;
 use Illuminate\Contracts\Pagination\Paginator;
 
-/** Menyusun data Admin Pengumuman (SCR-028). Konten global; tidak ada data pengguna. */
+/** Menyusun data Admin Pengumuman. Konten global; tidak ada data pengguna. */
 final class AnnouncementAdminPresenter
 {
     public function paginate(): Paginator

@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 /**
- * API-016 (FR-019): hapus akun dan seluruh data pribadi setelah konfirmasi kata sandi.
+ * Hapus akun dan seluruh data pribadi setelah konfirmasi kata sandi.
  *
  * Satu transaksi. Token API mobile (RelaxMate dan Relaxplan) dihapus lebih dulu (tanpa FK). `DELETE users` memicu cascade FK ke sessions,
- * assessment_attempts, mood_entries, conversations, messages (Schema bagian 5), dan seluruh tabel `relaxplan_*`
- * (categories, plans, tasks, subtasks, settings, mutations, split_requests; Schema bagian 4, TASK-P016). Cascade itulah
+ * assessment_attempts, mood_entries, conversations, messages, dan seluruh tabel `relaxplan_*`
+ * (categories, plans, tasks, subtasks, settings, mutations, split_requests). Cascade itulah
  * mekanismenya, jadi tabel Relaxplan baru wajib ber-FK `user_id` `ON DELETE CASCADE`. Berkas lampiran Relaxplan (Fase 3)
  * belum ada; task yang membuatnya MUST menghapus berkasnya di sini, seperti foto profil. `crisis_events`, `ai_usage_daily`,
  * dan `admin_access_logs` tidak punya identitas pengguna sehingga tidak terpengaruh.
@@ -27,7 +27,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class DeleteUserAccount
 {
-    /** Pengguna adalah admin terakhir: akun ini tidak boleh dihapus (API-016). */
+    /** Pengguna adalah admin terakhir: akun ini tidak boleh dihapus. */
     public function isOnlyAdmin(User $user): bool
     {
         if (! $user->isAdmin()) {
@@ -81,7 +81,7 @@ final class DeleteUserAccount
 
             $this->assertNotOnlyAdmin($user);
 
-            // Token mobile (Sanctum) tidak punya FK ke users, jadi dicabut di sini agar tidak yatim (API-M017).
+            // Token mobile (Sanctum) tidak punya FK ke users, jadi dicabut di sini agar tidak yatim.
             $user->tokens()->delete();
 
             // Sengaja hapus lewat query, bukan $user->delete(): model tetap `exists = true`
@@ -89,10 +89,10 @@ final class DeleteUserAccount
             User::query()->whereKey($user->getKey())->delete();
         });
 
-        // Foto profil ikut dihapus (FR-019): berkasnya di luar cascade basis data.
+        // Foto profil ikut dihapus: berkasnya di luar cascade basis data.
         $this->avatar->purge((int) $user->getKey());
 
-        // Lampiran berkas Relaxplan (TASK-P099): barisnya ikut cascade, berkasnya di luar cascade basis data.
+        // Lampiran berkas Relaxplan: barisnya ikut cascade, berkasnya di luar cascade basis data.
         $this->attachments->purgeUserFiles((int) $user->getKey());
     }
 

@@ -13,7 +13,6 @@ use Inertia\Response;
 
 class LoginController extends Controller
 {
-    /** SCR-008 */
     public function create(): Response
     {
         return Inertia::render('Auth/Masuk', [
@@ -21,7 +20,6 @@ class LoginController extends Controller
         ]);
     }
 
-    /** API-002 */
     public function store(LoginRequest $request, LoginUser $login): RedirectResponse
     {
         $login->handle(

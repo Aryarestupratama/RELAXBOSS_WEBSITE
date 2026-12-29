@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Password;
 use Throwable;
 
 /**
- * API-004. Hasil tidak dikembalikan: respons ke pengguna selalu sama
+ * Hasil tidak dikembalikan: respons ke pengguna selalu sama
  * (email terdaftar atau tidak, terkirim atau tidak) agar email tidak bisa ditebak.
  */
 final class SendPasswordResetLink

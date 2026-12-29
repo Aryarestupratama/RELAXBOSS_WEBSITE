@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Ai;
 
 /**
- * Baris konteks jurusan untuk system prompt (RULE-041: hanya jurusan, tanpa nama, email, ID, kampus).
+ * Baris konteks jurusan untuk system prompt (hanya jurusan, tanpa nama, email, ID, kampus).
  * Jurusan adalah teks bebas dari pengguna, jadi dibersihkan, dipotong, dan diberi penanda sebagai data.
  */
 final class MajorContext

@@ -12,7 +12,7 @@ type IndexProps = {
   items: NotificationItem[];
 };
 
-/** SCR-027. Dihitung saat dibuka (ADR-019); pengingat dan ajakan lebih dulu, lalu pengumuman. */
+/** Dihitung saat dibuka; pengingat dan ajakan lebih dulu, lalu pengumuman. */
 export default function Index({ items }: IndexProps) {
   const announcements = items.filter((item): item is AnnouncementNotification => item.kind === 'announcement');
 

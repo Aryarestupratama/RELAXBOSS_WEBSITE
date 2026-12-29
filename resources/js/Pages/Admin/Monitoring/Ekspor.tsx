@@ -113,7 +113,7 @@ function ConfirmDownload({ open, onCancel, onConfirm }: ConfirmDownloadProps) {
   );
 }
 
-/** SCR-022 (TASK-057, FR-030): ekspor dataset AI ke Excel. Pilihan waktu hanya semua data atau rentang tanggal. */
+/** Ekspor dataset AI ke Excel. Pilihan waktu hanya semua data atau rentang tanggal. */
 export default function Ekspor({ datasets, consented_users, today }: EksporProps) {
   const [dataset, setDataset] = useState<ExportDataset>(ALL);
   const [range, setRange] = useState<ExportRange>('all');

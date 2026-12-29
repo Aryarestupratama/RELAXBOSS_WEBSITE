@@ -9,10 +9,10 @@ use App\Support\Wib;
 use Illuminate\Contracts\Pagination\Paginator;
 
 /**
- * Daftar Pengguna terbatas untuk admin (FR-024, Schema bagian 4).
+ * Daftar Pengguna terbatas untuk admin.
  *
  * Hanya email, tanggal daftar, status verifikasi, status aktif, dan peran. Sengaja tidak memuat
- * nama, jurusan, kampus, kolom consent, atau relasi ke data pribadi (RULE-042).
+ * nama, jurusan, kampus, kolom consent, atau relasi ke data pribadi.
  */
 final class UserAdminPresenter
 {

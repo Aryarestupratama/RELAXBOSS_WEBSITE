@@ -10,8 +10,8 @@ use App\Services\Mood\MoodSeries;
 use Illuminate\Http\JsonResponse;
 
 /**
- * API-M019: deret mood 7 atau 30 hari untuk grafik di aplikasi mobile (TASK-M077, FR-M030).
- * Hanya milik pemilik token (RULE-033). Catatan (`note`) tidak pernah dikirim.
+ * Deret mood 7 atau 30 hari untuk grafik di aplikasi mobile.
+ * Hanya milik pemilik token. Catatan (`note`) tidak pernah dikirim.
  */
 final class MoodEntryIndexController extends Controller
 {

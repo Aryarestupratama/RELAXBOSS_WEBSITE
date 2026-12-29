@@ -16,19 +16,19 @@ use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Lampiran berkas Relaxplan (API-P004 sampai API-P006, API-P011; TASK-P099). Hanya milik sendiri; berkas orang
- * lain dan yang sudah dihapus dijawab 404 yang sama (keberadaannya tidak bocor, RULE-P042). Tautan lampiran tidak
- * punya rute sendiri: ia entitas sinkron `link` (API-P001, API-P002).
+ * Lampiran berkas Relaxplan. Hanya milik sendiri; berkas orang
+ * lain dan yang sudah dihapus dijawab 404 yang sama (keberadaannya tidak bocor). Tautan lampiran tidak
+ * punya rute sendiri: ia entitas sinkron `link`.
  */
 final class AttachmentController extends Controller
 {
-    /** API-P011: sisa kuota dan batas, untuk menentukan lebih awal apakah pengguna menyimpan berkas atau tautan. */
+    /** Sisa kuota dan batas, untuk menentukan lebih awal apakah pengguna menyimpan berkas atau tautan. */
     public function quota(Request $request, ManageAttachments $attachments): JsonResponse
     {
         return response()->json(['data' => ['quota' => $attachments->quota($request->user())]]);
     }
 
-    /** API-P004. 201 untuk lampiran baru, 200 untuk unggah ulang dengan ID yang sama. */
+    /** 201 untuk lampiran baru, 200 untuk unggah ulang dengan ID yang sama. */
     public function store(StoreAttachmentRequest $request, ManageAttachments $attachments): JsonResponse
     {
         $file = $request->file('file');
@@ -57,7 +57,7 @@ final class AttachmentController extends Controller
         );
     }
 
-    /** API-P005: unduh berkas privat sebagai lampiran (tanpa membuka di peramban; tanpa tebakan tipe). */
+    /** Unduh berkas privat sebagai lampiran (tanpa membuka di peramban; tanpa tebakan tipe). */
     public function show(Request $request, string $attachment, ManageAttachments $attachments): StreamedResponse|JsonResponse
     {
         $row = $attachments->find($request->user(), $attachment);
@@ -73,7 +73,7 @@ final class AttachmentController extends Controller
         ]);
     }
 
-    /** API-P006: idempoten (yang tidak ada atau sudah terhapus tetap 204). */
+    /** Idempoten (yang tidak ada atau sudah terhapus tetap 204). */
     public function destroy(Request $request, string $attachment, ManageAttachments $attachments): Response
     {
         $attachments->delete($request->user(), $attachment);

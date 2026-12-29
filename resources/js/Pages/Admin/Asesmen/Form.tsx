@@ -6,7 +6,7 @@ type FormProps = {
   form: AssessmentFormData;
 };
 
-/** SCR-020: buat dan ubah Asesmen. `key` memuat ulang formulir setelah simpan agar ID butir baru ikut terbaca. */
+/** Buat dan ubah Asesmen. `key` memuat ulang formulir setelah simpan agar ID butir baru ikut terbaca. */
 export default function Form({ form }: FormProps) {
   return (
     <AdminShell title={form.mode === 'create' ? 'Asesmen baru' : 'Ubah Asesmen'} staggered>

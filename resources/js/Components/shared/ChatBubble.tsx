@@ -19,8 +19,7 @@ type ChatBubbleProps = {
 
 /**
  * CMP-007 (bagian pesan). Pesan pengguna rata kanan dalam gelembung ungu muda; balasan RelaxMate rata kiri tanpa gelembung,
- * di samping avatar. Teks biasa: React meng-escape isi, `whitespace-pre-wrap` menjaga baris baru; tanpa HTML atau Markdown
- * (Architecture 6.3).
+ * di samping avatar. Teks biasa: React meng-escape isi, `whitespace-pre-wrap` menjaga baris baru; tanpa HTML atau Markdown.
  */
 export default function ChatBubble({
   message,

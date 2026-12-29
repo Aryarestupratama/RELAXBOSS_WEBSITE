@@ -6,7 +6,7 @@ type FormProps = {
   form: AnnouncementFormData;
 };
 
-/** SCR-028: buat dan ubah pengumuman. `key` memuat ulang formulir setelah simpan. */
+/** Buat dan ubah pengumuman. `key` memuat ulang formulir setelah simpan. */
 export default function Form({ form }: FormProps) {
   return (
     <AdminShell title={form.mode === 'create' ? 'Pengumuman baru' : 'Ubah pengumuman'} staggered>

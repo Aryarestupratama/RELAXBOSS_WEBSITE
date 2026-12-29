@@ -15,7 +15,7 @@ type StatCardProps = {
 
 /**
  * Kartu angka agregat (Admin). Harus berada di dalam `<dl>`: label = `dt`, angka = `dd`.
- * Pastel `--soft-*` dengan teks `--text`; `crisis` memakai `--crisis-bg` dan `--crisis-text` (RULE-050/052).
+ * Pastel `--soft-*` dengan teks `--text`; `crisis` memakai `--crisis-bg` dan `--crisis-text`.
  */
 export default function StatCard({ label, value, icon: Icon, tone = 'lavender', className }: StatCardProps) {
   const crisis = tone === 'crisis';

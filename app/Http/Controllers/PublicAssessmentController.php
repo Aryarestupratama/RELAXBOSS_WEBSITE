@@ -8,10 +8,7 @@ use App\Models\Assessment;
 use App\Services\Assessment\PublicAssessmentPresenter;
 use Illuminate\Contracts\View\View;
 
-/**
- * Info Asesmen (Blade, dirender di server). FR-006, FR-020, SCR-002.
- * Hanya Asesmen yang boleh tampil Publik; nonaktif atau tidak ada menghasilkan 404.
- */
+/** Info asesmen publik. Asesmen nonaktif atau tidak ada menghasilkan 404. */
 class PublicAssessmentController extends Controller
 {
     public function index(PublicAssessmentPresenter $presenter): View

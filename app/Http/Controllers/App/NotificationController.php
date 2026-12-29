@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** SCR-027: halaman Notifikasi. Dihitung saat dibuka (ADR-019); selalu milik pengguna yang masuk (RULE-033). */
+/** Halaman Notifikasi. Dihitung saat dibuka; selalu milik pengguna yang masuk. */
 final class NotificationController extends Controller
 {
     public function index(Request $request, NotificationFeed $feed): Response

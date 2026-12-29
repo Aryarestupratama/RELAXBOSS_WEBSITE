@@ -6,12 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * ENT-P03 (Relaxplan, Fase 4, FR-P040a): penilaian Eisenhower per tugas. `is_important` dan `is_urgent` berisi
- * jawaban pengguna atas dua pertanyaan Penting dan Mendesak. Kosong (null) berarti tugas belum dinilai; tanpa
- * nilai bawaan dan tanpa isi ulang untuk tugas lama (OQ-P130b). Kolom `priority` tetap wajib; nilainya diturunkan
- * klien dari kuadran saat penilaian disimpan (OQ-P130a), bukan oleh server.
- */
+/** Penilaian Eisenhower. Null berarti belum dinilai. `priority` diturunkan klien, bukan server. */
 return new class extends Migration
 {
     public function up(): void

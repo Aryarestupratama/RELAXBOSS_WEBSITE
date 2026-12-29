@@ -9,7 +9,7 @@ use App\Services\Consent\ConsentInfo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** API-M008. Teks dan versi consent terbaru dari config (sama dengan web), plus status pengguna. */
+/** Teks dan versi consent terbaru dari config (sama dengan web), plus status pengguna. */
 final class ConsentController extends Controller
 {
     public function __invoke(Request $request, ConsentInfo $consent): JsonResponse

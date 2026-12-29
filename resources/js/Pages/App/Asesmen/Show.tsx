@@ -21,11 +21,11 @@ type ShowProps = {
   };
 };
 
-/** Detail Asesmen sebelum mengerjakan (setara SCR-002 untuk pengguna yang sudah masuk). */
+/** Detail asesmen sebelum dikerjakan. */
 export default function Show({ assessment }: ShowProps) {
   const { headline, name, question_count: count, estimated_minutes: minutes } = assessment;
   const validation = [assessment.validated_by, assessment.validated_date].filter(Boolean).join(' · ');
-  // Hanya baris yang datanya terisi yang tampil; klaim sumber dan validasi mengikuti RULE-049.
+  // Hanya baris yang datanya terisi yang tampil; klaim sumber dan validasi.
   const rows = [
     ['Yang diukur', assessment.description],
     ['Aspek yang dinilai', assessment.sub_scales.join(', ')],

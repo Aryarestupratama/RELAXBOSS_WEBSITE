@@ -19,7 +19,7 @@ use Throwable;
  * Menyeragamkan galat di bawah `/api/*` ke amplop `{ "error": {...} }`.
  * Rute web tidak tersentuh (mengembalikan null agar ditangani seperti biasa).
  * Galat 500 sengaja tidak dirender di sini: tetap lewat penanganan bawaan yang tidak
- * membocorkan jejak tumpukan di produksi (RULE-040).
+ * membocorkan jejak tumpukan di produksi.
  */
 final class ApiExceptionRenderer
 {

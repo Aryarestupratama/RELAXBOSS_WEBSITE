@@ -6,7 +6,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\Assessment;
 
-/** API-018: ubah Asesmen. Slug tidak ikut diubah (tautan Publik tidak boleh putus). */
+/** Ubah Asesmen. Slug tidak ikut diubah (tautan Publik tidak boleh putus). */
 final class UpdateAssessmentRequest extends AssessmentFormRequest
 {
     protected function existingQuestionIds(): array

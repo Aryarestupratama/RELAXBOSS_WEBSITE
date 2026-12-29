@@ -10,17 +10,14 @@ use App\Exceptions\AiUnavailableException;
 use App\Services\Ai\PromptLoader;
 
 /**
- * Menyusun judul dan deskripsi tiap bagian lewat AI (API-P003, Architecture 6.2). AI TIDAK menghitung porsi,
- * tanggal, atau menit (RULE-P080); itu sudah dihitung `TaskSplitPlanner`.
+ * Menyusun judul dan deskripsi tiap bagian lewat AI. Porsi, tanggal, dan menit dihitung `TaskSplitPlanner`, bukan
+ * AI.
  *
- * Yang dikirim ke penyedia AI hanya isian formulir (RULE-P082, FR-P018): nama tugas, nama kategori, catatan,
- * estimasi total tugas (opsional, FR-P012a; hanya konteks, AI tidak menghitung dan tidak menulisnya), menit per hari, nama hari yang dilewati, dan tanggal tiap bagian. Tanpa ID, email, nama pengguna, lampiran,
- * atau tugas lain. Isian pengguna dikirim sebagai nilai JSON di pesan `user`, bukan disisipkan ke teks prompt,
- * jadi diperlakukan sebagai data (RULE-036 web). Prompt sistem milik founder; berkas yang masih `[PLACEHOLDER]`
- * tidak pernah dikirim: dianggap AI tidak tersedia, pemanggil memakai teks cadangan.
+ * Hanya isian formulir yang dikirim, sebagai nilai JSON (data, bukan instruksi), tanpa identitas. Prompt yang
+ * masih `[PLACEHOLDER]` dianggap AI tidak tersedia sehingga dipakai teks cadangan.
  *
- * Kontrak keluaran untuk prompt: `{"parts":[{"title":"...","description":"..."}]}` dengan jumlah bagian tepat
- * sama dengan `jumlah_bagian` pada masukan, urut sesuai `bagian`. Isi masukan dan keluaran tidak masuk log.
+ * Keluaran: `{"parts":[{"title":"...","description":"..."}]}`, jumlahnya sama dengan `jumlah_bagian`. Tidak masuk
+ * log.
  */
 final class TaskSplitTextWriter
 {

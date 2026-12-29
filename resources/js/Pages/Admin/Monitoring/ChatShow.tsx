@@ -15,7 +15,7 @@ type ChatShowProps = {
   messages: MonitoringMessage[];
 };
 
-/** SCR-022, detail Percakapan: isi tanpa identitas, tanpa jam. Membuka halaman ini sudah tercatat di server. */
+/** Detail Percakapan: isi tanpa identitas, tanpa jam. Membuka halaman ini sudah tercatat di server. */
 export default function ChatShow({ conversation, messages }: ChatShowProps) {
   return (
     <AdminShell title={`Percakapan ${conversation.pseudo_id}`} staggered>

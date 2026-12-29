@@ -6,11 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * ENT-P03 (Relaxplan): aturan pengulangan tugas (FR-P056). `repeat_rule` berisi teks JSON (objek); kosong (null)
- * berarti tugas tidak berulang, dan tugas lama tidak diisi. Server hanya menyimpan dan memeriksa bahwa isinya JSON
- * objek yang sah; bentuk isinya diputuskan di TASK-P161. TASK-P158.
- */
+/** Aturan pengulangan tugas sebagai objek JSON; null berarti tidak berulang. Server hanya memeriksa keabsahan JSON. */
 return new class extends Migration
 {
     public function up(): void

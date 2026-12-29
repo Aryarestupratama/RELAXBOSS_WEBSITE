@@ -17,7 +17,7 @@ type WriteProps = {
   note_max_chars: number;
   initial_mood: MoodValue | null;
   initial_arousal: ArousalValue | null;
-  /** Catatan yang diubah (mode ubah, TASK-053); `null` berarti menulis catatan baru. */
+  /** Catatan yang diubah (mode ubah); `null` berarti menulis catatan baru. */
   editing: JournalEntryData | null;
 };
 
@@ -39,7 +39,7 @@ const TOP_LINK = 'inline-flex min-h-11 items-center gap-2 text-sm font-medium te
 const CHIP =
   'flex min-h-9 cursor-pointer items-center gap-2 rounded-xl border px-3.5 text-sm text-text md:text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring';
 
-/** SCR-029. Ruang tulis: kertas bergaris yang menulis seperti mesin tik, dengan mode Ruang sunyi. */
+/** Ruang tulis: kertas bergaris yang menulis seperti mesin tik, dengan mode Ruang sunyi. */
 export default function Write({ limit, remaining, note_max_chars, initial_mood, initial_arousal, editing }: WriteProps) {
   const form = useForm<FormData>({
     mood: editing?.mood ?? initial_mood,

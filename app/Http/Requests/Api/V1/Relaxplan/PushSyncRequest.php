@@ -11,7 +11,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 
 /**
- * API-P002. Memeriksa amplop saja; isi `data` tiap mutasi diperiksa per mutasi di `ApplySyncMutations`,
+ * Memeriksa amplop saja; isi `data` tiap mutasi diperiksa per mutasi di `ApplySyncMutations`,
  * agar satu mutasi yang salah tidak menggagalkan seluruh antrean. Tubuh melebihi batas dijawab 413.
  */
 final class PushSyncRequest extends FormRequest

@@ -62,7 +62,7 @@
                     </ul>
             </section>
 
-            {{-- 3. Validasi (hanya bila config terisi, RULE-049) --}}
+            {{-- 3. Validasi (hanya bila config terisi) --}}
             @if (count($validation) > 0)
                 <ul class="mt-14 flex flex-col divide-y divide-border border-y border-border py-2 md:mt-24 md:flex-row md:divide-x md:divide-y-0 md:py-8" aria-label="Validasi asesmen">
                     @foreach ($validation as $item)

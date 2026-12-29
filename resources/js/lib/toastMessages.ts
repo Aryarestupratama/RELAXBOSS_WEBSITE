@@ -10,7 +10,7 @@ export type SharedFlashProps = {
 type FlashMessage = { tone: ToastTone; text: string };
 
 /**
- * Bank teks toast untuk kode status dari server (Design bagian 8). Kode yang tidak ada di sini (mis. `password-reset`,
+ * Bank teks toast untuk kode status dari server. Kode yang tidak ada di sini (mis. `password-reset`,
  * `reset-link-sent`, `verification-link-sent`) tetap tampil sebagai Alert di tempatnya karena pengguna perlu membacanya lama.
  */
 export const FLASH_MESSAGES: Record<string, FlashMessage> = {

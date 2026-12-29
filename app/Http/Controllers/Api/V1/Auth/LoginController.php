@@ -14,7 +14,7 @@ use App\Http\Resources\Api\V1\AuthSessionResource;
 use App\Support\ApiError;
 use Illuminate\Http\JsonResponse;
 
-/** API-M002. Tanpa sesi: hanya token Sanctum. Pesan galat umum agar akun tidak bisa ditebak. */
+/** Tanpa sesi: hanya token Sanctum. Pesan galat umum agar akun tidak bisa ditebak. */
 final class LoginController extends Controller
 {
     public function __invoke(LoginRequest $request, LoginUser $login, IssueMobileToken $issueToken): JsonResponse

@@ -7,8 +7,8 @@ namespace App\Exceptions;
 use RuntimeException;
 
 /**
- * Unggahan lampiran ditolak (API-P004). Pesan Bahasa Indonesia aman ditampilkan; tidak memuat nama berkas
- * (isi pengguna, RULE-040). `$extra` ikut ke tingkat atas badan galat (mis. `quota`).
+ * Unggahan lampiran ditolak. Pesan Bahasa Indonesia aman ditampilkan; tidak memuat nama berkas
+ * (isi pengguna). `$extra` ikut ke tingkat atas badan galat (mis. `quota`).
  */
 final class AttachmentRejectedException extends RuntimeException
 {

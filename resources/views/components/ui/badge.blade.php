@@ -1,6 +1,6 @@
 @props(['variant' => 'secondary', 'tone' => null])
 @php
-    // Badge bergaya shadcn. Bawaan: mist + teks navy + garis tepi tipis (tidak pernah isian aksen). `soft` + `tone` memakai pastel; teks selalu --text (RULE-052).
+    // Badge bergaya shadcn. Bawaan: mist + teks navy + garis tepi tipis (tidak pernah isian aksen). `soft` + `tone` memakai pastel; teks selalu --text.
     $style = match ($variant) {
         'default' => 'bg-primary text-on-primary',
         'outline' => 'border border-border bg-card text-text',

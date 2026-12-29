@@ -13,12 +13,12 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Eksportir fitur `chat` (FR-030): satu record per Percakapan dengan pesan terurut.
+ * Eksportir fitur `chat`: satu record per Percakapan dengan pesan terurut.
  *
- * Penjaga identitas (RULE-070): hanya pengguna `granted` (lewat subquery, bukan join); kolom dipilih
+ * Penjaga identitas: hanya pengguna `granted` (lewat subquery, bukan join); kolom dipilih
  * eksplisit sehingga `user_id` tidak pernah dimuat; tanpa tanggal, jurusan, atau kampus.
  *
- * Ekspor Excel (TASK-057): lembar `Chatbot` berisi satu baris per pesan; `conversation_id` adalah ID acak per ekspor.
+ * Ekspor Excel: lembar `Chatbot` berisi satu baris per pesan; `conversation_id` adalah ID acak per ekspor.
  */
 final class ChatExporter implements SpreadsheetAiDataExporter
 {

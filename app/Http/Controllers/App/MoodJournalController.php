@@ -15,9 +15,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * SCR-030 Buku harian dan ubah-hapus catatan di web (TASK-053, FR-011, FR-040). Memakai `MoodJournal` dan `UpdateMoodEntry`
- * yang sama dengan API mobile (API-M020 sampai M022). Entri dicari lewat relasi pemilik (RULE-033): milik orang lain atau
- * tidak ada = 404. Isi catatan hanya dikirim ke pemiliknya dan tidak pernah masuk log (RULE-040).
+ * Buku harian: membaca, mengubah, dan menghapus catatan. Entri dicari lewat relasi pemilik, jadi milik orang lain
+ * menghasilkan 404. Isi catatan tidak pernah masuk log.
  */
 final class MoodJournalController extends Controller
 {
@@ -55,7 +54,7 @@ final class MoodJournalController extends Controller
         return redirect()->route('app.mood.journal')->with('status', 'mood-updated');
     }
 
-    /** Hapus permanen; mengurangi hitungan batas harian dan menggeser grafik (sama dengan API-M022). */
+    /** Hapus permanen; ikut mengubah hitungan batas harian dan grafik. */
     public function destroy(Request $request, string $entry): RedirectResponse
     {
         $request->user()->moodEntries()->findOrFail($entry)->delete();

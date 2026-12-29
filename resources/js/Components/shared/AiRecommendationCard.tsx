@@ -34,7 +34,7 @@ const linkClass = 'font-medium text-primary underline underline-offset-4';
 const SKELETON_WIDTHS = ['w-full', 'w-[92%]', 'w-[96%]', 'w-[58%]'];
 
 /**
- * CMP-004a (TASK-056). Kotak Rekomendasi AI di hasil Asesmen (SCR-014, FR-010): selalu hadir di tempat yang sama selama AI
+ * CMP-004a. Kotak Rekomendasi AI di hasil Asesmen: selalu hadir di tempat yang sama selama AI
  * relevan (butuh consent, menunggu konteks, menyusun, siap, atau gagal), jadi tidak lagi hilang lalu muncul lagi. Selagi AI
  * menyusun tampil animasi menunggu; begitu hasil tiba, ringkasan lalu rekomendasi diketik huruf demi huruf (hasil tersimpan
  * dari riwayat langsung tampil). Saat menyusun dan siap berlabel "Disusun oleh AI". Teks dirender sebagai teks biasa (bukan HTML),

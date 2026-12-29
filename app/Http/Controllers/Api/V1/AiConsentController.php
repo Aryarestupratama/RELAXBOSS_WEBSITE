@@ -10,7 +10,7 @@ use App\Services\Consent\ConsentInfo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** API-M009. Catat consent AI versi terbaru (Action yang sama dengan web, idempoten). */
+/** Catat consent AI versi terbaru (Action yang sama dengan web, idempoten). */
 final class AiConsentController extends Controller
 {
     public function __invoke(Request $request, GrantAiConsent $action, ConsentInfo $consent): JsonResponse

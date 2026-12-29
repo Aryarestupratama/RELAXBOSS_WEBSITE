@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
-/** Lapisan pendeteksi krisis (ENT-009). */
+/** Lapisan pendeteksi krisis. */
 enum CrisisLayer: string
 {
     /** Pesan chat. */

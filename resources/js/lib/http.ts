@@ -1,4 +1,4 @@
-/** Hasil panggilan JSON ke server (API-015). Format galat server: `{ error: { code, message } }`. */
+/** Hasil panggilan JSON ke server. Format galat server: `{ error: { code, message } }`. */
 export type ApiResult<T> =
   | { ok: true; data: T }
   | { ok: false; status: number; code: string; message: string };
@@ -63,7 +63,7 @@ export async function postJson<T>(url: string, body: Record<string, unknown>, ti
   }
 }
 
-/** Hasil unduhan berkas lewat POST (TASK-057). `fieldErrors` berisi galat validasi per kolom bila server menjawab 422. */
+/** Hasil unduhan berkas lewat POST. `fieldErrors` berisi galat validasi per kolom bila server menjawab 422. */
 export type FileResult =
   | { ok: true; blob: Blob; filename: string; headers: Headers }
   | { ok: false; status: number; code: string; message: string; fieldErrors: Record<string, string> };

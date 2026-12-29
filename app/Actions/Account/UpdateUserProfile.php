@@ -6,7 +6,7 @@ namespace App\Actions\Account;
 
 use App\Models\User;
 
-/** API-020 (FR-033): ubah nama, jurusan, dan kampus milik sendiri. Email tidak bisa diubah di sini. */
+/** Ubah nama, jurusan, dan kampus milik sendiri. Email tidak bisa diubah di sini. */
 final class UpdateUserProfile
 {
     /**

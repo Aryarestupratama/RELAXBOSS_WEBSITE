@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Chat;
 
 /**
- * Daftar kontak bantuan dari config (OQ-3), satu sumber untuk web (prop bersama `crisisContacts`)
+ * Daftar kontak bantuan dari config, satu sumber untuk web (prop bersama `crisisContacts`)
  * dan API mobile (`GET /crisis-contacts`). Tautan hanya `https`. Versi = sidik dari isi daftar,
  * jadi berubah sendiri bila kontak berubah dan klien tahu kapan menyegarkan salinannya.
  */

@@ -16,7 +16,7 @@ type NotificationListProps = {
 const ROW = 'block min-h-11 w-full text-left';
 const TIME = 'mt-0.5 block text-xs text-text-secondary';
 
-/** Daftar notifikasi (CMP-045 dan SCR-027): satu baris per notifikasi, titik untuk yang belum dibaca. */
+/** Daftar notifikasi, dengan titik untuk yang belum dibaca. */
 export default function NotificationList({ items, freshKeys, onDismiss, onNavigate }: NotificationListProps) {
   const [openKey, setOpenKey] = useState<string | null>(null);
 

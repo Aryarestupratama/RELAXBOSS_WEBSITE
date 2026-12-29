@@ -1,8 +1,4 @@
-/**
- * Toast RelaxBoss (Design CMP-013). Store kecil di luar React agar `toast.success()` bisa dipanggil dari mana saja.
- * Hanya teks singkat tanpa data sensitif (RULE-040): jangan masukkan isi pesan, catatan mood, atau email.
- * Dirender oleh `Components/shared/Toaster.tsx` (Radix Toast, tanpa menyuntik <style> sehingga lolos CSP).
- */
+/** Store toast di luar React agar `toast.success()` bisa dipanggil dari mana saja. Jangan isi data sensitif. */
 export type ToastTone = 'success' | 'error' | 'info';
 
 export type ToastItem = {

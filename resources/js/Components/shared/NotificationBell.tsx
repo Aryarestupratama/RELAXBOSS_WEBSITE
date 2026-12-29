@@ -29,7 +29,7 @@ async function post(url: string, body: object): Promise<void> {
 
 /**
  * CMP-045. Lonceng yang membuka panel notifikasi: popover di >= 768px, layar penuh di HP.
- * Isi diambil dari halaman Notifikasi (SCR-027) hanya saat dibuka, sebagai JSON Inertia, tanpa pindah halaman.
+ * Isi diambil dari halaman Notifikasi hanya saat dibuka, sebagai JSON Inertia, tanpa pindah halaman.
  */
 export default function NotificationBell({ active }: { active: boolean }) {
   const { props, version } = usePage<SharedNotificationProps>();

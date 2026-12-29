@@ -9,13 +9,13 @@ use App\Enums\AiFeature;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Pool API key Groq per fitur (ADR-009, RULE-045). Semua key milik founder.
+ * Pool API key Groq per fitur.
  *
- * - Round-robin dengan penghitung di cache (`groq:index:{fitur}`).
- * - Cooldown 429 per `fitur:model:nomor key`, jadi satu key bisa cooldown di model A tetapi dipakai di model B.
- * - 401/403 menonaktifkan key 1 jam (semua model).
- * - Tidak pernah mereset cooldown atau memaksa key saat semuanya terbatas.
- * - Hanya nomor key (mulai 1) yang muncul di cache dan log.
+ * - Round-robin dengan penghitung di cache.
+ * - Cooldown 429 berlaku per fitur, model, dan key.
+ * - 401/403 menonaktifkan key selama 1 jam.
+ * - Cooldown tidak pernah direset paksa.
+ * - Cache dan log hanya memuat nomor key.
  */
 final class GroqKeyManager
 {

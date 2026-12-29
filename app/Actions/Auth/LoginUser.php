@@ -12,11 +12,11 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 /**
- * API-002. Batas: login_per_minute percobaan GAGAL per kombinasi akun + IP.
+ * Batas: login_per_minute percobaan GAGAL per kombinasi akun + IP.
  * Kunci memakai sha1 agar email tidak tersimpan di tabel cache.
  * Status nonaktif baru diungkap setelah sandi terbukti benar.
  *
- * `verify()` memeriksa kredensial tanpa membuat sesi (dipakai API mobile, API-M002);
+ * `verify()` memeriksa kredensial tanpa membuat sesi (dipakai API mobile);
  * `handle()` untuk web: memanggil `verify()` lalu membuat sesi.
  */
 final class LoginUser

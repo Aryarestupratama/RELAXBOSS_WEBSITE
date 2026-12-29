@@ -4,7 +4,7 @@
 @section('description', 'RelaxBoss membantu mahasiswa mengenali dan mengelola stres lewat asesmen, mood tracker, dan RelaxMate, teman bicara berbasis AI.')
 
 @php
-    // Klaim kampus, acara, dan tim hanya dari config (RULE-049). Bagian kosong disembunyikan.
+    // Klaim kampus, acara, dan tim hanya dari config. Bagian kosong disembunyikan.
     $collaboration = (string) ($about['collaboration'] ?? '');
     $award = (array) ($about['award'] ?? []);
     $awardText = filled($award['title'] ?? null)

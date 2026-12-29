@@ -9,8 +9,8 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
 /**
- * `php artisan relaxplan:prune-tombstones` (TASK-P016). Dijadwalkan harian di `routes/console.php` dan boleh
- * dijalankan manual; aman diulang. Log dan keluaran hanya memuat jumlah baris (RULE-P040).
+ * `php artisan relaxplan:prune-tombstones`. Dijadwalkan harian di `routes/console.php` dan boleh
+ * dijalankan manual; aman diulang. Log dan keluaran hanya memuat jumlah baris.
  */
 final class PruneRelaxplanTombstones extends Command
 {

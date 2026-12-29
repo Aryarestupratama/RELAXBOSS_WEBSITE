@@ -9,8 +9,8 @@ use App\Models\User;
 use App\Support\Wib;
 
 /**
- * Menyusun data Mood Tracker untuk tampilan (SCR-016, FR-012).
- * Semua query lewat relasi pemilik (RULE-033). Catatan hanya dikirim ke pemiliknya.
+ * Menyusun data Mood Tracker untuk tampilan.
+ * Semua query lewat relasi pemilik. Catatan hanya dikirim ke pemiliknya.
  */
 final class MoodPresenter
 {

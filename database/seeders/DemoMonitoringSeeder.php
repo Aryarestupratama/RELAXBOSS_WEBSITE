@@ -14,7 +14,7 @@ use App\Support\Wib;
 use Illuminate\Database\Seeder;
 
 /**
- * Data DUMMY (RULE-008) untuk menguji Monitoring admin (TASK-026). Hanya lokal.
+ * Data DUMMY untuk menguji Monitoring admin. Hanya lokal.
  * Isi sengaja berupa teks contoh bertanda [DEMO], bukan percakapan sungguhan.
  *
  * Aman dijalankan ulang: dilewati bila akun demo-a sudah punya Percakapan bertanda krisis.

@@ -6,7 +6,7 @@ namespace App\Http\Requests\App;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** API-021. Kecocokan kata sandi saat ini diperiksa di Action `ChangeUserPassword` (bersama pembatasan percobaan). */
+/** Kecocokan kata sandi saat ini diperiksa di Action `ChangeUserPassword` (bersama pembatasan percobaan). */
 final class ChangePasswordRequest extends FormRequest
 {
     public function authorize(): bool

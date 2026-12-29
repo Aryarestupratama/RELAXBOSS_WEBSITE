@@ -18,7 +18,7 @@ type ConsentDialogProps = {
 /**
  * CMP-014. Dua langkah: (1) consent AI, (2) persetujuan pelatihan.
  * Langkah mengikuti prop bersama `consent` dari server, jadi dialog yang dibuka ulang
- * langsung ke langkah yang belum selesai. Langkah 2 tanpa pilihan awal dan dua tombol setara (RULE-071).
+ * langsung ke langkah yang belum selesai. Langkah 2 tanpa pilihan awal dan dua tombol setara.
  * Memakai <dialog> bawaan browser (fokus terkunci, Esc menutup, tanpa <style> yang disuntik; aman untuk CSP).
  */
 export default function ConsentDialog({ open, onDecline, onComplete }: ConsentDialogProps) {

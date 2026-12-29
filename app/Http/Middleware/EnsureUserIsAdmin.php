@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Pemeriksaan peran di sisi server untuk /admin (Architecture bagian 8).
+ * Pemeriksaan peran di sisi server untuk /admin.
  */
 final class EnsureUserIsAdmin
 {

@@ -23,7 +23,7 @@
 @source '../../storage/framework/views/*.php';
 
 @theme inline {
-    /* Font (Design bagian 2: lokal, tanpa CDN). Plus Jakarta Sans sejak TASK-028Q; Poppins tetap terpasang sebagai cadangan. */
+    /* Font (Design bagian 2: lokal, tanpa CDN). Plus Jakarta Sans; Poppins tetap terpasang sebagai cadangan. */
     --font-sans: 'Plus Jakarta Sans', 'Poppins', system-ui, sans-serif;
     --font-heading: var(--font-sans);
 

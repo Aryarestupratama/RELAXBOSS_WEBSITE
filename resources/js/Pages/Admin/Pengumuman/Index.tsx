@@ -49,7 +49,7 @@ function NewButton() {
   );
 }
 
-/** SCR-028: daftar pengumuman. Konten global; tidak ada data pengguna. */
+/** Daftar pengumuman. Konten global; tidak ada data pengguna. */
 export default function Index({ announcements, prev_page_url, next_page_url }: IndexProps) {
   return (
     <AdminShell title="Pengumuman" staggered>

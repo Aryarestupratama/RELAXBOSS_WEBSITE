@@ -7,7 +7,7 @@ namespace App\Actions\Notification;
 use App\Models\NotificationPreference;
 use App\Models\User;
 
-/** FR-036: simpan pengaturan notifikasi milik sendiri. Baris dibuat saat pertama disimpan. */
+/** Simpan pengaturan notifikasi milik sendiri. Baris dibuat saat pertama disimpan. */
 final class UpdateNotificationPreferences
 {
     public function handle(User $user, bool $moodReminderEnabled, int $moodReminderHour, bool $nudgesEnabled): void

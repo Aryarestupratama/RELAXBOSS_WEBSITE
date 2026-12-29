@@ -8,8 +8,8 @@ use App\Enums\AiFeature;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * ENT-010. Pemakaian AI per hari (UTC), model, dan fitur. Tanpa identitas pengguna.
- * Unik pada (usage_date, model, feature). Diisi oleh `GroqKeyManager` (TASK-016).
+ * Pemakaian AI per hari (UTC), model, dan fitur. Tanpa identitas pengguna.
+ * Unik pada (usage_date, model, feature). Diisi oleh `GroqKeyManager`.
  */
 class AiUsageDaily extends Model
 {

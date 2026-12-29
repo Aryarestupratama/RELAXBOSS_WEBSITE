@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import { Slot } from "radix-ui"
 
 /**
- * Tombol RelaxBoss (Design bagian 2, CMP-001).
+ * Tombol RelaxBoss (CMP-001).
  * - Varian: default, outline, ghost, destructive. `secondary` dan `link` tidak dibawa.
  * - Ukuran: default dan icon (44 x 44). Target sentuh minimal 44px.
  * - Cincin fokus: outline 2px --focus-ring (navy), offset 3px (aturan global di app.css).

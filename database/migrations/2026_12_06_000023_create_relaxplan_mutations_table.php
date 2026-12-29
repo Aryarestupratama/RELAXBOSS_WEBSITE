@@ -6,10 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * ENT-P06 (Relaxplan): catatan idempotensi mutasi sinkron (`mutation_id` dari klien). Hanya ID dan jenis
- * entitas; tanpa isi mutasi. Dibersihkan setelah 30 hari (`relaxplan:prune-tombstones`, TASK-P016). TASK-P010.
- */
+/** Catatan idempotensi mutasi sinkron: hanya ID dan jenis entitas. Dibersihkan setelah 30 hari. */
 return new class extends Migration
 {
     public function up(): void

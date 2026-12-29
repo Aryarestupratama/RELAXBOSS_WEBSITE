@@ -12,7 +12,6 @@ type VerifikasiEmailProps = {
   status: string | null;
 };
 
-/** SCR-010 */
 export default function VerifikasiEmail({
   email,
   expireMinutes,

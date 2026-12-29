@@ -12,7 +12,7 @@ type DeleteAccountDialogProps = {
 };
 
 /**
- * Konfirmasi hapus akun (API-016). Memakai elemen <dialog> bawaan (bukan Radix) agar aman untuk CSP bernonce,
+ * Konfirmasi hapus akun. Memakai elemen <dialog> bawaan (bukan Radix) agar aman untuk CSP bernonce,
  * sama seperti ConfirmLeaveDialog dan ConsentDialog. Setelah berhasil, server mengarahkan ke Beranda (kunjungan penuh).
  */
 export default function DeleteAccountDialog({ open, onClose }: DeleteAccountDialogProps) {

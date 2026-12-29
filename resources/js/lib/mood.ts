@@ -1,4 +1,4 @@
-/** Tipe dan konstanta Mood Tracker (SCR-016). Label mengikuti Design.md dan enum `MoodLevel`. */
+/** Tipe dan konstanta Mood Tracker. Label.md dan enum `MoodLevel`. */
 
 export type MoodValue = 1 | 2 | 3 | 4 | 5;
 export type ArousalValue = 'energized' | 'tired';
@@ -38,7 +38,7 @@ export type MoodEntryItem = {
   note: string | null;
 };
 
-/** Satu catatan buku harian (bentuk sama dengan API-M020; `MoodJournal::entry` di server). */
+/** Satu catatan buku harian; bentuknya sama dengan `MoodJournal::entry` di server. */
 export type JournalEntryData = {
   id: number;
   mood: MoodValue;

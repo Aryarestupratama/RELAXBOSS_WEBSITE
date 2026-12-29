@@ -15,10 +15,10 @@ use App\Services\Chat\ChatQuota;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * API-015: satu giliran chat (kirim pesan baru, atau ulang balasan untuk pesan terakhir).
- * Dipakai web dan API mobile. Pemanggil sudah memastikan kepemilikan Percakapan (RULE-033),
- * consent, dan batas per menit. Di sini: kunci per pengguna (Architecture 6.3), batas harian,
- * lalu `ChatbotService`. Isi pesan tidak pernah masuk log (RULE-040).
+ * Satu giliran chat (kirim pesan baru, atau ulang balasan untuk pesan terakhir).
+ * Dipakai web dan API mobile. Pemanggil sudah memastikan kepemilikan Percakapan,
+ * consent, dan batas per menit. Di sini: kunci per pengguna, batas harian,
+ * lalu `ChatbotService`. Isi pesan tidak pernah masuk log.
  *
  * @throws ChatTurnRejectedException `busy`, `daily_limit`, `nothing_to_retry`, `ai_unavailable`
  */
@@ -54,11 +54,11 @@ final class SendChatMessage
                         throw ChatTurnRejectedException::dailyLimit();
                     }
 
-                    // handle() menjalankan CrisisDetector sebelum AI (FR-018), lalu menyimpan pesan.
+                    // handle() menjalankan CrisisDetector sebelum AI, lalu menyimpan pesan.
                     $result = $this->chat->handle($user, $conversation, (string) $content);
                 }
             } catch (AiUnavailableException) {
-                // Pesan pengguna sudah tersimpan (FR-017). Alasan teknis tidak ditampilkan.
+                // Pesan pengguna sudah tersimpan. Alasan teknis tidak ditampilkan.
                 throw ChatTurnRejectedException::aiUnavailable();
             }
 

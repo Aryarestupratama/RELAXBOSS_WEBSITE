@@ -8,12 +8,8 @@ use App\Enums\ArticleStatus;
 use App\Models\Article;
 
 /**
- * Alat bantu RULE-049 (klaim publik hanya yang terkonfirmasi), dipakai `relaxboss:preflight`.
- *
- * Pemindai heuristik: menandai artikel terbit yang memuat frasa berisiko (kolaborasi UMB, validasi
- * atau pengujian, klaim diagnosis) supaya founder membacanya ulang sebelum go-live. Ini peringatan,
- * bukan pengganti membaca artikel: tidak menangkap semua kalimat dan bisa menandai kalimat yang aman.
- * Hanya mengembalikan slug dan jenis temuan, tidak pernah isi artikel.
+ * Pemindai heuristik untuk klaim publik berisiko (kolaborasi, validasi, diagnosis) pada artikel terbit. Hanya
+ * peringatan: artikel tetap perlu dibaca sebelum terbit. Mengembalikan slug dan jenis temuan saja.
  */
 final class ArticleClaimScanner
 {
@@ -36,7 +32,7 @@ final class ArticleClaimScanner
 
     /**
      * Jenis temuan pada satu teks. Klaim UMB hanya dihitung selama `relaxboss.umb` masih kosong,
-     * yaitu selama kolaborasi UMB belum terkonfirmasi (OQ-2).
+     * yaitu selama kolaborasi UMB belum terkonfirmasi.
      *
      * @return list<string>
      */

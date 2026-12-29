@@ -9,7 +9,7 @@ use App\Enums\AiFeature;
 use App\Exceptions\AiUnavailableException;
 
 /**
- * Satu-satunya pintu ke penyedia AI (RULE-030). Dilarang memanggil `Http` ke Groq dari tempat lain.
+ * Satu-satunya pintu ke penyedia AI. Dilarang memanggil `Http` ke Groq dari tempat lain.
  */
 interface ChatCompletionClient
 {

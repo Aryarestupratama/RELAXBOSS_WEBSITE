@@ -13,7 +13,6 @@ use Inertia\Response;
 
 class PasswordResetLinkController extends Controller
 {
-    /** SCR-009 (form email) */
     public function create(): Response
     {
         return Inertia::render('Auth/LupaSandi', [
@@ -22,7 +21,7 @@ class PasswordResetLinkController extends Controller
         ]);
     }
 
-    /** API-004: respons selalu sama. */
+    /** Respons selalu sama. */
     public function store(ForgotPasswordRequest $request, SendPasswordResetLink $sendLink): RedirectResponse
     {
         $sendLink->handle((string) $request->validated('email'));

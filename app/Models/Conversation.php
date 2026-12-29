@@ -12,9 +12,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /**
- * ENT-007. Satu Percakapan RelaxMate. ID berupa UUID v4.
+ * Satu Percakapan RelaxMate. ID berupa UUID v4.
  * Tidak ada judul, ringkasan, atau data riset. Isi pesan ada di `Message` (terenkripsi).
- * Akses selalu lewat relasi pemilik (RULE-033): $user->conversations().
+ * Akses selalu lewat relasi pemilik: $user->conversations().
  */
 class Conversation extends Model
 {
@@ -49,7 +49,7 @@ class Conversation extends Model
         ];
     }
 
-    /** UUID v4 sesuai Schema (bawaan trait adalah v7). */
+    /** UUID v4 (bawaan trait adalah v7). */
     public function newUniqueId(): string
     {
         return (string) Str::uuid();

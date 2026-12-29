@@ -12,7 +12,7 @@ use App\Http\Middleware\ResolveMobileApp;
 use App\Http\Resources\Api\V1\AuthSessionResource;
 use Illuminate\Http\JsonResponse;
 
-/** API-M001. Aturan sama dengan web (FR-001), termasuk `terms` wajib `true`. */
+/** Aturan sama dengan web, termasuk `terms` wajib `true`. */
 final class RegisterController extends Controller
 {
     public function __invoke(RegisterRequest $request, RegisterUser $registerUser, IssueMobileToken $issueToken): JsonResponse

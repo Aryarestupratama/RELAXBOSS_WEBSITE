@@ -6,10 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * ENT-P10 (Relaxplan): catatan permintaan Bagi dengan AI, hanya untuk kuota harian per pengguna dan
- * pemantauan teknis. TIDAK menyimpan judul, catatan, atau keluaran AI (ADR-P10, RULE-P083). TASK-P010.
- */
+/** Permintaan pembagian AI, untuk kuota harian dan pemantauan. Tidak menyimpan judul, catatan, atau keluaran AI. */
 return new class extends Migration
 {
     public function up(): void

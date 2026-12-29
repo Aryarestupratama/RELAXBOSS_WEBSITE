@@ -37,7 +37,7 @@ function Flags({ row }: { row: ConversationRow }) {
   );
 }
 
-/** SCR-022, tab Chat: daftar Percakapan tanpa isi dan tanpa pemilik. Isi dibuka lewat halaman detail (tercatat). */
+/** Tab Chat: daftar Percakapan tanpa isi dan tanpa pemilik. Isi dibuka lewat halaman detail (tercatat). */
 export default function ChatIndex({ filter, rows, prev_page_url, next_page_url }: ChatIndexProps) {
   return (
     <AdminShell title="Monitoring Chat" staggered>

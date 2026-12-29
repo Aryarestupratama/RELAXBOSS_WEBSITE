@@ -1,7 +1,7 @@
 @props(['title', 'intro', 'toc', 'active', 'updated', 'summary' => []])
 @php
     // Kerangka halaman hukum Publik (Ketentuan, Privasi): kepala di tengah, ringkasan tiga kolom, daftar isi, bagian bergaris.
-    // Hanya token (RULE-050). Gerak memakai penanda data-* halaman Publik lain.
+    // Hanya token. Gerak memakai penanda data-* halaman Publik lain.
     $docs = ['ketentuan' => 'Ketentuan', 'privasi' => 'Privasi'];
     $other = $active === 'ketentuan' ? 'privasi' : 'ketentuan';
     $otherLink = ['ketentuan' => 'Baca ketentuan penggunaan', 'privasi' => 'Baca kebijakan privasi'][$other];

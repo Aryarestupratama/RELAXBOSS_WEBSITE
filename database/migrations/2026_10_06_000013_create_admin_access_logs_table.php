@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // ENT-011. Catatan setiap pembukaan isi oleh admin (FR-031).
+        // Catatan setiap pembukaan isi oleh admin.
         // Sengaja tanpa isi pesan dan tanpa kolom pemilik data: hanya siapa admin, jenis, dan ID sumber daya.
         Schema::create('admin_access_logs', function (Blueprint $table): void {
             $table->id();

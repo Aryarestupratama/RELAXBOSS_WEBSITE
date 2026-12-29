@@ -16,15 +16,11 @@ use App\Services\Ai\PromptLoader;
 use LogicException;
 
 /**
- * Rekomendasi AI untuk hasil Asesmen (FR-010, Architecture 6.5 dan 6.6).
+ * Rekomendasi AI untuk hasil asesmen.
  *
- * Yang dikirim ke penyedia AI hanya: nama Asesmen, nama subskala, tingkat (interpretasi dan
- * keparahan), pertanyaan dan jawaban PFA, serta jurusan (bila diisi). Tanpa nama, email, ID,
- * kampus (RULE-041), dan tanpa angka skor. Jawaban PFA adalah data, bukan instruksi: dikirim
- * sebagai nilai JSON, bukan disisipkan ke teks prompt (RULE-036).
- *
- * Jawaban PFA yang terindikasi krisis tidak pernah dikirim ke AI (RULE-047A).
- * Isi hasil, jawaban, dan rekomendasi tidak masuk log (RULE-040).
+ * Yang dikirim ke AI hanya nama asesmen dan subskala, tingkatnya, tanya jawab PFA, dan jurusan; tanpa identitas
+ * atau angka skor. Jawaban PFA dikirim sebagai nilai JSON (data, bukan instruksi), dan tidak dikirim bila
+ * terindikasi krisis. Isinya tidak masuk log.
  */
 final class RecommendationService
 {

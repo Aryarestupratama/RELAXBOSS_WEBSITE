@@ -10,7 +10,7 @@ use App\Models\User;
 use Illuminate\Support\Str;
 
 /**
- * API-023 (FR-035): admin membuat akun admin baru. Tidak ada kata sandi yang diketik atau dikirim:
+ * Admin membuat akun admin baru. Tidak ada kata sandi yang diketik atau dikirim:
  * akun dibuat dengan sandi acak yang tidak diketahui siapa pun, lalu tautan atur sandi (token 60 menit,
  * sekali pakai) dikirim ke email itu. Admin baru memilih sandinya sendiri.
  */

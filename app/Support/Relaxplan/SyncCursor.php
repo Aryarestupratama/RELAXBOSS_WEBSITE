@@ -7,10 +7,8 @@ namespace App\Support\Relaxplan;
 use Carbon\CarbonImmutable;
 
 /**
- * Kursor buram API-P001: `updated_at` dan `id` perubahan terakhir yang sudah diterima klien.
- *
- * Isinya bukan rahasia dan tidak ditandatangani: setiap kueri pull tetap dibatasi `user_id` pemilik token,
- * jadi kursor palsu paling jauh memberi pengguna itu data miliknya sendiri lagi.
+ * Kursor buram: `updated_at` dan `id` perubahan terakhir. Tidak rahasia dan tidak ditandatangani karena setiap
+ * pull tetap dibatasi ke pemilik token.
  */
 final class SyncCursor
 {

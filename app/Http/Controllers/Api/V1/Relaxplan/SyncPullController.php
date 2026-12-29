@@ -14,9 +14,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 
 /**
- * API-P001: tarik perubahan Relaxplan milik pemilik token sejak kursor (Architecture-P bagian 5.1).
- * Tanpa kursor: tarik penuh, sekaligus menyemai kategori bawaan. Kursor lebih tua dari masa simpan tombstone
- * dijawab 410 `cursor_expired`. Isi tugas tidak masuk log (RULE-040).
+ * Menarik perubahan sejak kursor. Tanpa kursor berarti tarik penuh sekaligus menyiapkan kategori bawaan. Kursor
+ * yang terlalu lama dijawab 410 `cursor_expired`. Isi tugas tidak masuk log.
  */
 final class SyncPullController extends Controller
 {

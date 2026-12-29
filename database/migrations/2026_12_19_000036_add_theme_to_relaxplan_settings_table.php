@@ -7,9 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ENT-P05 (Relaxplan, TASK-P136): tema warna pilihan pengguna (FR-P036). Satu dari `lavender` (bawaan), `ungu`,
- * `mawar`, `mint`, `langit`, `persik`. Baris pengaturan yang sudah ada mendapat `lavender` tanpa mengubah
- * `updated_at`; klien memakai bawaan yang sama. Nilai yang sah divalidasi aplikasi (`RelaxplanEntity`).
+ * Tema warna: `lavender` (bawaan), `ungu`, `mawar`, `mint`, `langit`, atau `persik`. Tidak mengubah `updated_at`
+ * baris lama.
  */
 return new class extends Migration
 {

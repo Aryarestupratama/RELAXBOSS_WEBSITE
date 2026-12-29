@@ -5,10 +5,10 @@ import { cn } from '@/lib/utils';
 
 /**
  * Dialog gaya shadcn di atas elemen <dialog> bawaan peramban (bukan Radix): fokus terkunci dan Esc menutup
- * tanpa menyuntik <style>, jadi aman untuk CSP bernonce (Architecture bagian 11). API mengikuti nama shadcn:
+ * tanpa menyuntik <style>, jadi aman untuk CSP bernonce. API mengikuti nama shadcn:
  * `Dialog`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`.
  * Pemakai mengatur buka dan tutup lewat `ref` (`showModal()` dan `close()`), `onCancel` untuk Esc,
- * dan `aria-labelledby` serta `aria-describedby`. Warna hanya dari token (RULE-050).
+ * dan `aria-labelledby` serta `aria-describedby`. Warna hanya dari token.
  */
 function Dialog({ className, ...props }: ComponentProps<'dialog'>) {
   return (

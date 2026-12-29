@@ -18,8 +18,8 @@ type AsesmenShowProps = {
 const HEAD = 'h-8 px-4 text-xs font-bold tracking-normal text-text';
 
 /**
- * SCR-022, detail hasil Asesmen: hasil per subskala dan Rekomendasi AI. Tanpa jawaban per butir dan tanpa
- * jawaban PFA (RULE-042). Membuka halaman ini sudah tercatat di server.
+ * Detail hasil Asesmen: hasil per subskala dan Rekomendasi AI. Tanpa jawaban per butir dan tanpa
+ * jawaban PFA. Membuka halaman ini sudah tercatat di server.
  */
 export default function AsesmenShow({ attempt }: AsesmenShowProps) {
   return (

@@ -9,22 +9,12 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * TASK-P016 (Schema Relaxplan bagian 4, Architecture-P bagian 9): membuang tombstone yang lebih tua dari
- * `relaxplan.sync.tombstone_days` dan catatan `relaxplan_mutations` yang lebih tua dari `relaxplan.sync.mutation_days`.
+ * Membuang tombstone dan catatan mutasi yang sudah melewati masa simpan. Idempoten.
  *
- * Urutan anak dulu: subtugas, tugas, rencana, kategori. Tiga penjaga supaya perangkat lain tidak kehilangan data
- * diam-diam lewat aksi FK (`CASCADE` dan `SET NULL` tidak mengubah `updated_at`, jadi tidak muncul di pull):
- *  - subtugas hidup di bawah tugas yang tombstone-nya kedaluwarsa ditandai hapus (seperti aturan hapus tugas), dan
- *    tugas itu baru dibuang pada pembersihan berikutnya, setelah subtugasnya sendiri kedaluwarsa;
- *  - tugas hidup yang masih menunjuk rencana atau kategori yang akan dibuang dikosongkan rujukannya dan `updated_at`-nya
- *    dinaikkan (seperti aturan hapus kategori), sehingga perubahan itu ikut pull.
- * Hanya baris ber-`deleted_at` yang dibuang; baris yang dihidupkan lagi (`deleted_at` null) tidak tersentuh. Idempoten.
- * Tautan dan lampiran berkas (TASK-P099) dibuang pertama (hanya baris tombstone; berkas sudah dibuang saat dihapus).
- * Sesi fokus (TASK-P070) dibuang lebih dulu dari tugas. Sesi hidup yang `task_id`-nya menunjuk tugas yang akan dibuang
- * dikosongkan rujukannya dan `updated_at`-nya dinaikkan (FK `SET NULL` tidak mengubah `updated_at`), sehingga
- * perubahan itu ikut pull; sesi tetap menjadi riwayat.
- * Catatan tidur (TASK-P121) tidak punya induk: hanya tombstone-nya yang dibuang.
- * `relaxplan_settings` tidak punya tombstone. Tidak ada isi pengguna yang dibaca atau dikembalikan (RULE-P040).
+ * Urutan hapus: tautan dan lampiran, sesi fokus, lalu subtugas, tugas, rencana, dan kategori. Aksi FK (`CASCADE`,
+ * `SET NULL`) tidak mengubah `updated_at` sehingga tidak terbawa pull, karena itu:
+ * - subtugas aktif milik tugas yang kedaluwarsa ditandai hapus, dan tugasnya baru dibuang pada putaran berikutnya;
+ * - rujukan dari baris aktif ke data yang akan dibuang dikosongkan dan `updated_at` dinaikkan.
  */
 final class PruneSyncData
 {

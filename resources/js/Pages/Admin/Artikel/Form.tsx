@@ -6,7 +6,7 @@ type FormProps = {
   form: ArticleFormData;
 };
 
-/** SCR-026: buat dan ubah artikel. `key` memuat ulang formulir setelah simpan. */
+/** Buat dan ubah artikel. `key` memuat ulang formulir setelah simpan. */
 export default function Form({ form }: FormProps) {
   return (
     <AdminShell title={form.mode === 'create' ? 'Artikel baru' : 'Ubah artikel'} staggered>

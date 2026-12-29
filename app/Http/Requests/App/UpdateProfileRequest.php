@@ -6,7 +6,7 @@ namespace App\Http\Requests\App;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** API-020. Email tidak termasuk: mengubahnya butuh verifikasi ulang (TODO-LATER). */
+/** Email tidak termasuk: mengubahnya butuh verifikasi ulang (TODO-LATER). */
 final class UpdateProfileRequest extends FormRequest
 {
     public function authorize(): bool

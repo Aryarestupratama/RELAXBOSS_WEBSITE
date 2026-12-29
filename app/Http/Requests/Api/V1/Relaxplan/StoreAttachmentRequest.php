@@ -7,7 +7,7 @@ namespace App\Http\Requests\Api\V1\Relaxplan;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * API-P004: badan multipart `id` (UUID buatan klien, kunci idempotensi unggah ulang), `owner_type` (`task` atau
+ * Badan multipart `id` (UUID buatan klien, kunci idempotensi unggah ulang), `owner_type` (`task` atau
  * `note`), `owner_id`, dan `file`. Ukuran dan tipe berkas diperiksa di `ManageAttachments` (kode 413 dan 415 yang
  * tidak bisa dihasilkan aturan validasi); di sini hanya bentuk isiannya.
  */

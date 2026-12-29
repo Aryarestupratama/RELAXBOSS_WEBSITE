@@ -8,10 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * ENT-005. Hasil Asesmen yang sudah selesai.
- * Isi sensitif terenkripsi (RULE-032): answers, user_context, ai_recommendation, ai_summary.
+ * Hasil Asesmen yang sudah selesai.
+ * Isi sensitif terenkripsi: answers, user_context, ai_recommendation, ai_summary.
  * `results` tidak dienkripsi demi agregasi.
- * Akses selalu lewat relasi pemilik (RULE-033): $user->assessmentAttempts().
+ * Akses selalu lewat relasi pemilik: $user->assessmentAttempts().
  */
 class AssessmentAttempt extends Model
 {

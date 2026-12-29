@@ -10,16 +10,13 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Instrumen contoh DUMMY (RULE-008): slug berawalan `demo-`, bukan instrumen asli.
- * Isinya dibuat sendiri (bukan salinan instrumen mana pun) untuk menguji: tiga subskala,
- * satu butir terbalik, pengali skor 2, dan aturan skor dengan PFA. Hanya lokal.
+ * Instrumen contoh (slug `demo-`), hanya untuk lokal: tiga subskala, satu butir terbalik, pengali 2, dan aturan
+ * skor dengan PFA.
  *
- * Asumsi pembalikan (A-3, divalidasi di TASK-030): nilai terbalik = (nilai maks + nilai min) - nilai.
- *
- * Rentang skor setelah pembalikan dan pengali 2.00 (opsi 0 sampai 3):
- *   Stres      5 butir: 0..30
- *   Kecemasan  4 butir: 0..24
- *   Kelelahan  3 butir: 0..18
+ * Rentang skor:
+ * - Stres (5 butir): 0..30
+ * - Kecemasan (4 butir): 0..24
+ * - Kelelahan (3 butir): 0..18
  */
 class DemoAssessmentSeeder extends Seeder
 {

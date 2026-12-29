@@ -10,8 +10,8 @@ use App\Services\Mood\MoodJournal;
 use Illuminate\Http\JsonResponse;
 
 /**
- * API-M020: buku harian (Mood Entry yang punya catatan), terbaru dulu, hanya milik pemilik token
- * (RULE-033). Respons berisi `note` terdekripsi; tidak boleh masuk log (RULE-040).
+ * Buku harian (Mood Entry yang punya catatan), terbaru dulu, hanya milik pemilik token.
+ * Respons berisi `note` terdekripsi; tidak boleh masuk log.
  */
 final class MoodJournalController extends Controller
 {

@@ -7,12 +7,12 @@ namespace App\Services\Relaxplan;
 use App\Exceptions\AiUnavailableException;
 
 /**
- * Membaca keluaran model untuk judul dan deskripsi tiap bagian (API-P003, Architecture 6.2).
+ * Membaca keluaran model untuk judul dan deskripsi tiap bagian.
  *
  * Bentuk yang diharapkan: `{"parts":[{"title":"...","description":"..."}, ...]}` atau daftar polos berisi
  * objek yang sama, dengan jumlah bagian TEPAT sama dengan jumlah hari (urutannya mengikuti hari). JSON boleh
  * dibungkus ```json atau diberi teks di sekitarnya. Jumlah salah, judul kosong, atau bentuk lain:
- * AiUnavailableException('invalid_response'), pemanggil jatuh ke teks cadangan (RULE-P080).
+ * AiUnavailableException('invalid_response'), pemanggil jatuh ke teks cadangan.
  * Judul dan deskripsi yang kepanjangan dipotong; karakter kontrol dibuang.
  */
 final class TaskSplitTextParser

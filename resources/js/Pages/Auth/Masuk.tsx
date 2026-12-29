@@ -13,7 +13,6 @@ type MasukProps = {
   status: string | null;
 };
 
-/** SCR-008 */
 export default function Masuk({ status }: MasukProps) {
   const form = useForm({ email: '', password: '' });
   const errors = form.errors as Partial<Record<string, string>>;

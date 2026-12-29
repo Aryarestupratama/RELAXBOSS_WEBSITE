@@ -13,9 +13,9 @@ use App\Support\ApiError;
 use Illuminate\Http\JsonResponse;
 
 /**
- * API-M018: buat Mood Entry dari aplikasi mobile (Cek Rasa, FR-M013, OQ-M3).
- * Logika dan batas harian ada di Action `CreateMoodEntry` yang sama dengan web (API-011).
- * Entri selalu milik pemilik token (RULE-033). Catatan tidak pernah dikembalikan atau dicatat di log.
+ * Buat Mood Entry dari aplikasi mobile (Cek Rasa).
+ * Logika dan batas harian ada di Action `CreateMoodEntry` yang sama dengan web.
+ * Entri selalu milik pemilik token. Catatan tidak pernah dikembalikan atau dicatat di log.
  */
 final class MoodEntryController extends Controller
 {

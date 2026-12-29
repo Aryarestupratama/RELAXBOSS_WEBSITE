@@ -7,10 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ENT-P12 (Relaxplan) Fase 3: catatan tidur manual (FR-P035; OQ-P99a, OQ-P115a). Data tidur tidak boleh masuk log,
- * tampilan admin, atau masukan AI (RULE-040). `sleep_date` adalah tanggal bangun; `bedtime` dan `wake_time` jam
- * mengambang tanpa zona waktu. Durasi dihitung klien (bangun lebih awal atau sama dengan jam tidur berarti lewat
- * tengah malam). TASK-P121.
+ * Catatan tidur manual; tidak boleh masuk log, tampilan admin, atau masukan AI. `sleep_date` adalah tanggal
+ * bangun; jam tanpa zona waktu; durasi dihitung klien.
  */
 return new class extends Migration
 {

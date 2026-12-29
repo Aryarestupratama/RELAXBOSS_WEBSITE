@@ -9,11 +9,11 @@ use App\Enums\MoodLevel;
 use App\Models\MoodEntry;
 
 /**
- * API-M021: ubah Mood Entry milik pengguna (mood, tenaga, catatan).
+ * Ubah Mood Entry milik pengguna (mood, tenaga, catatan).
  *
  * Hanya kunci yang ada di `$changes` yang diubah. `entry_date` dan `logged_at` tidak pernah berubah,
  * jadi batas harian dan grafik tidak terpengaruh. Catatan kosong disimpan sebagai null (sama dengan
- * `CreateMoodEntry`). Catatan tidak boleh masuk log (RULE-040).
+ * `CreateMoodEntry`). Catatan tidak boleh masuk log.
  */
 final class UpdateMoodEntry
 {

@@ -8,9 +8,9 @@ use App\Models\Conversation;
 use App\Models\User;
 
 /**
- * API-014: mulai Percakapan. Bila pengguna masih punya Percakapan kosong (belum ada pesan),
+ * Mulai Percakapan. Bila pengguna masih punya Percakapan kosong (belum ada pesan),
  * itu yang dipakai, supaya tombol "Mulai percakapan baru" tidak menumpuk Percakapan kosong.
- * Selalu lewat relasi pemilik (RULE-033).
+ * Selalu lewat relasi pemilik.
  */
 final class StartConversation
 {

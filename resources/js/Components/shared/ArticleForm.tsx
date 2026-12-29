@@ -35,7 +35,7 @@ function Panel({ title, aside, children }: { title: string; aside?: ReactNode; c
   );
 }
 
-/** SCR-026: formulir artikel (API-022 membuat, API-023 mengubah, API-024 pratinjau). Konten publik tanpa data pengguna. */
+/** Formulir buat, ubah, dan pratinjau artikel. */
 export default function ArticleForm({ definition }: ArticleFormProps) {
   const form = useForm<ArticleFormValues>(definition.values);
   const errors = form.errors as FormErrors;
@@ -53,7 +53,7 @@ export default function ArticleForm({ definition }: ArticleFormProps) {
   const mode = errors.body_markdown ? 'write' : tab;
   const showSeo = seoOpen || Boolean(errors.meta_title || errors.meta_description);
 
-  // Galat validasi: fokus pindah ke kolom pertama yang salah (Design bagian 5).
+  // Galat validasi: fokus pindah ke kolom pertama yang salah.
   useEffect(() => {
     if (errorCount > 0) {
       document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();

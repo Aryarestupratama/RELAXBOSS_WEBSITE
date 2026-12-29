@@ -23,7 +23,7 @@
                 <p class="mx-auto mt-4 max-w-xl text-base text-text-secondary">Ngobrol dengan profesional itu wajar. Nggak perlu nunggu sampai parah.</p>
             </section>
 
-            {{-- 2. Kontak bantuan, hanya dari config (OQ-3). Kontak pertama = layanan darurat. --}}
+            {{-- 2. Kontak bantuan, hanya dari config. Kontak pertama = layanan darurat. --}}
             <section id="kontak-bantuan" class="mt-6 scroll-mt-24 md:mt-10" aria-label="Kontak bantuan">
                 @if (count($contacts) === 0)
                     <p class="rounded-3xl bg-surface-alt px-5 py-10 text-center text-base font-semibold">Daftar kontak sedang disiapkan.</p>

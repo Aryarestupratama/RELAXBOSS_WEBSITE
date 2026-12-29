@@ -1,4 +1,4 @@
-/** Tipe dan pemformat untuk Monitoring admin (SCR-022). Semua data sudah tanpa identitas dari server. */
+/** Tipe dan pemformat untuk Monitoring admin. Semua data sudah tanpa identitas dari server. */
 
 export type ChatFilter = 'krisis' | 'rendah' | 'acak';
 export type AttemptFilter = 'ai' | 'semua';

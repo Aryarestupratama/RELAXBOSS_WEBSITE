@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * API-021 (FR-034): ganti kata sandi setelah memasukkan kata sandi saat ini.
+ * Ganti kata sandi setelah memasukkan kata sandi saat ini.
  *
  * Galat dikembalikan sebagai galat form `current_password`. Setelah berhasil, sesi perangkat lain
  * diakhiri (sesi yang sedang dipakai tetap hidup) dan remember_token diganti.

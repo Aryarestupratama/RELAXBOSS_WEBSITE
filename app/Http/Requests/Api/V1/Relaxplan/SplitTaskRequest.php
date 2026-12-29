@@ -9,9 +9,9 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * API-P003 (FR-P012). Memeriksa bentuk dan batas isian. Pemeriksaan yang butuh data server (kategori milik sendiri,
+ * Memeriksa bentuk dan batas isian. Pemeriksaan yang butuh data server (kategori milik sendiri,
  * tenggat tidak di masa lalu, rentang, hari tersedia) ada di Action `SplitTask`. Hanya isian formulir yang diterima;
- * kunci lain diabaikan dan tidak pernah diteruskan ke AI (RULE-P082).
+ * kunci lain diabaikan dan tidak pernah diteruskan ke AI.
  */
 final class SplitTaskRequest extends FormRequest
 {

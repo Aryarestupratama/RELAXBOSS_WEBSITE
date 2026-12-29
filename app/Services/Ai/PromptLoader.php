@@ -10,12 +10,8 @@ use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 /**
- * Membaca prompt sistem per fitur dari `resources/prompts/` (RULE-036).
- * Isi prompt milik founder; layanan tidak menulis teks prompt di kode.
- *
- * Baris pertama berkas boleh berupa `<!-- prompt-version: X -->`. Baris itu dibuang dari isi dan
- * versinya dicatat di log (tanpa isi prompt). Berkas yang memuat `[PLACEHOLDER]` ditandai
- * `isPlaceholder`, dipakai `relaxboss:preflight` (RULE-048).
+ * Membaca prompt sistem per fitur dari `resources/prompts/`. Baris pertama boleh berupa `<!-- prompt-version: X
+ * -->`; baris itu dibuang dan versinya dicatat di log. Berkas berisi `[PLACEHOLDER]` ditandai `isPlaceholder`.
  */
 final class PromptLoader
 {

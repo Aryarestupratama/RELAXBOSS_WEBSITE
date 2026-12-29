@@ -21,7 +21,7 @@ const ROWS = [
   },
 ] as const;
 
-/** Bagian Notifikasi di Akun (SCR-018, FR-036): dua Switch dan pilihan jam WIB, tersimpan saat diubah. */
+/** Bagian Notifikasi di Akun: dua Switch dan pilihan jam WIB, tersimpan saat diubah. */
 export default function NotificationSettingsCard({ preferences }: { preferences: NotificationPreferences }) {
   const saved: Values = {
     mood_reminder_enabled: preferences.mood_reminder_enabled,

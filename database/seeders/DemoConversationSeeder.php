@@ -12,14 +12,7 @@ use App\Support\Wib;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Percakapan DUMMY (RULE-008) untuk akun `example.test`. Hanya lokal.
- * Dipakai menguji enkripsi, relasi pemilik, dan isolasi data sebelum UI RelaxMate (TASK-020).
- * Tanpa balasan AI sungguhan dan tanpa percakapan krisis. Kolom intent dibiarkan kosong
- * (enum `Intent` baru ada di TASK-017).
- *
- * Idempotent: percakapan akun demo dihapus lalu dibuat ulang setiap dijalankan.
- */
+/** Percakapan dummy untuk akun `example.test`, hanya lokal. Idempoten: dihapus lalu dibuat ulang. */
 class DemoConversationSeeder extends Seeder
 {
     public function run(): void

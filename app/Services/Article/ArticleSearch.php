@@ -9,9 +9,9 @@ use App\Models\Article;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Pencarian artikel Publik (FR-021): tiap kata harus cocok dengan judul atau nama kategori.
+ * Pencarian artikel Publik: tiap kata harus cocok dengan judul atau nama kategori.
  * Memakai LIKE dengan karakter escape `!` karena SQLite (lokal) tidak punya escape bawaan.
- * Kata kunci tidak pernah dicatat di log (RULE-040).
+ * Kata kunci tidak pernah dicatat di log.
  */
 final class ArticleSearch
 {

@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Table bergaya shadcn. Warna hanya dari token (RULE-050/052). `Table` membungkus `<table>` dalam
+ * Table bergaya shadcn. Warna hanya dari token. `Table` membungkus `<table>` dalam
  * wadah `overflow-x-auto` sehingga halaman tidak pernah menggulir menyamping. Pakai `TableCaption`
  * (boleh `sr-only`) dan `TableHead scope="col"` agar tabel tetap terbaca pembaca layar.
  */

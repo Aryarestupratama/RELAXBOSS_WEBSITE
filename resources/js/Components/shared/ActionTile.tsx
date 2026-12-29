@@ -11,7 +11,7 @@ type ActionTileProps = {
   title: string;
   description: string;
   href: string;
-  /** Warna pastel kartu (teks di atasnya selalu --text, RULE-052). */
+  /** Warna pastel kartu (teks di atasnya selalu --text). */
   tone: CardTone;
   /** Isi tambahan di bawah deskripsi, mis. lencana. */
   children?: ReactNode;
@@ -22,7 +22,7 @@ type ActionTileProps = {
 /**
  * Kartu aksi menuju fitur (shadcn Card), satu bahasa dengan kartu fitur Beranda: sudut membulat besar dan
  * sudut kanan bawah dipotong takik (kelas `notch-cut`) dengan cakram panah biru gelap (NotchCorner).
- * Seluruh kartu adalah satu tautan (`native` untuk halaman Blade). Dipakai Dashboard (SCR-011) dan katalog Asesmen (SCR-012).
+ * Seluruh kartu adalah satu tautan (`native` untuk halaman Blade). Dipakai Dashboard dan katalog Asesmen.
  */
 export default function ActionTile({ icon: Icon, title, description, href, tone, children, native = false }: ActionTileProps) {
   const Anchor = native ? 'a' : Link;

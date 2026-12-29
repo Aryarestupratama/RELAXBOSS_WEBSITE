@@ -81,10 +81,7 @@ function Section({ id, title, intro, aside, children }: SectionProps) {
   );
 }
 
-/**
- * SCR-020: formulir Instrumen (API-017 membuat, API-018 mengubah). Admin hanya mengelola definisi Instrumen,
- * tidak pernah melihat jawaban atau hasil pengguna (RULE-042).
- */
+/** Formulir definisi instrumen. Admin tidak pernah melihat jawaban atau hasil pengguna. */
 export default function AssessmentForm({ definition }: AssessmentFormProps) {
   const form = useForm<AssessmentFormValues>(definition.values);
   const errors = form.errors as FormErrors;
@@ -92,7 +89,7 @@ export default function AssessmentForm({ definition }: AssessmentFormProps) {
   const isCreate = definition.mode === 'create';
   const { data } = form;
 
-  // Galat validasi: fokus pindah ke kolom pertama yang salah (Design bagian 5).
+  // Galat validasi: fokus pindah ke kolom pertama yang salah.
   useEffect(() => {
     if (errorCount > 0) {
       document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();

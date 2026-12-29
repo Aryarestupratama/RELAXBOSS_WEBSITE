@@ -8,7 +8,7 @@ use App\Enums\Intent;
 use App\Enums\SuggestionType;
 
 /**
- * Saran tindakan dari prioritas intent (FR-029, Architecture 6.4). Dihitung di kode; yang disimpan
+ * Saran tindakan dari prioritas intent. Dihitung di kode; yang disimpan
  * hanya `suggestion_type`.
  *
  *  1 Darurat -> escalate_crisis (tidak bisa ditutup; hanya bila `crisis_contacts` terisi)

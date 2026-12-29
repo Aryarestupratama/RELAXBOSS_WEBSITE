@@ -10,8 +10,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * API-M016: baca pesan satu Percakapan (hanya baca), urut lama ke baru, 30 per halaman berkursor.
- * Percakapan milik orang lain atau tidak ada: 404 (RULE-033). Isi pesan tidak pernah masuk log (RULE-040).
+ * Baca pesan satu Percakapan (hanya baca), urut lama ke baru, 30 per halaman berkursor.
+ * Percakapan milik orang lain atau tidak ada: 404. Isi pesan tidak pernah masuk log.
  */
 final class MessagesController extends Controller
 {

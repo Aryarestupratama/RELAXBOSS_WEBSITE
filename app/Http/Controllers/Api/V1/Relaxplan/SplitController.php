@@ -13,9 +13,8 @@ use App\Support\ApiError;
 use Illuminate\Http\JsonResponse;
 
 /**
- * API-P003: usulan pembagian tugas per hari (Architecture-P bagian 5.2 dan 6.2). Hanya menghitung dan menyusun teks;
- * tidak membuat tugas dan tidak menyimpan isi permintaan (RULE-P081, P083). Hasil diterapkan klien lewat sinkron.
- * Kuota harian ditolak 429 `daily_limit`; batas per menit dijawab limiter `relaxplan-split` dengan kode `busy`.
+ * Mengusulkan pembagian tugas per hari tanpa membuat tugas atau menyimpan isi permintaan; hasilnya diterapkan
+ * klien lewat sinkron. Kuota harian ditolak 429 `daily_limit`, batas per menit dijawab `busy`.
  */
 final class SplitController extends Controller
 {

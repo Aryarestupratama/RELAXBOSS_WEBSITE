@@ -6,7 +6,7 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Validation\Rule;
 
-/** API-022: buat artikel. Slug ditentukan sekali di sini (dipakai di URL Publik, tidak berubah lagi). */
+/** Buat artikel. Slug ditentukan sekali di sini (dipakai di URL Publik, tidak berubah lagi). */
 final class StoreArticleRequest extends ArticleFormRequest
 {
     /**

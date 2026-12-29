@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * ENT-014. Pengumuman pembaruan website yang ditulis admin dan dibaca semua pengguna di lonceng (FR-037).
- * Konten global: tidak punya relasi ke `users` dan tidak dienkripsi. `published_at` disimpan UTC (RULE-035).
+ * Pengumuman pembaruan website yang ditulis admin dan dibaca semua pengguna di lonceng.
+ * Konten global: tidak punya relasi ke `users` dan tidak dienkripsi. `published_at` disimpan UTC.
  * Memakai enum `ArticleStatus` (draft atau published).
  */
 class Announcement extends Model

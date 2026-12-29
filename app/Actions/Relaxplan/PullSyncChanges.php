@@ -11,11 +11,11 @@ use App\Support\Relaxplan\SyncTime;
 use Illuminate\Support\Facades\DB;
 
 /**
- * API-P001: perubahan milik pengguna sejak kursor, dari semua entitas, diurutkan `updated_at` naik lalu `id`.
+ * Perubahan milik pengguna sejak kursor, dari semua entitas, diurutkan `updated_at` naik lalu `id`.
  *
  * Setiap entitas dikueri sendiri (maksimal `limit + 1` baris, memakai indeks `(user_id, updated_at, id)`),
  * lalu digabung dan dipotong sebanyak `limit`. Baris yang dihapus dikirim sebagai tombstone (`deleted: true`,
- * `data: null`). `settings` berjumlah satu baris dan dikirim dengan `id` tetap `me` (OQ-P12).
+ * `data: null`). `settings` berjumlah satu baris dan dikirim dengan `id` tetap `me`.
  *
  * Perbandingan `id` memakai UUID huruf kecil, sehingga urutan basis data dan urutan PHP (`strcmp`) sama.
  */

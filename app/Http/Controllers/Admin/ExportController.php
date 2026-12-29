@@ -22,9 +22,9 @@ use Inertia\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
- * TASK-057 (FR-030): ekspor dataset chatbot dan Asesmen ke Excel dari Admin. Hanya pengguna yang menyetujui
- * pelatihan, tanpa identitas (RULE-070); data diambil lewat eksportir yang sama dengan perintah Artisan.
- * Setiap unduhan dicatat di `admin_access_logs` sebelum berkas dikirim (RULE-042). Berkas sementara dihapus
+ * Ekspor dataset chatbot dan Asesmen ke Excel dari Admin. Hanya pengguna yang menyetujui
+ * pelatihan, tanpa identitas; data diambil lewat eksportir yang sama dengan perintah Artisan.
+ * Setiap unduhan dicatat di `admin_access_logs` sebelum berkas dikirim. Berkas sementara dihapus
  * setelah dikirim. Tanpa jadwal dan tanpa penyimpanan permanen.
  */
 final class ExportController extends Controller
@@ -37,7 +37,7 @@ final class ExportController extends Controller
 
         return Inertia::render('Admin/Monitoring/Ekspor', [
             'datasets' => $registry->spreadsheetFeatures(),
-            // Angka agregat untuk admin disamarkan bila kelompok kecil (RULE-042).
+            // Angka agregat untuk admin disamarkan bila kelompok kecil.
             'consented_users' => Aggregate::count($consented),
             'today' => Wib::date(),
         ]);

@@ -14,12 +14,12 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Ekspor data fitur AI untuk pelatihan di masa depan (FR-030, RULE-070 s.d. RULE-073).
+ * Ekspor data fitur AI untuk pelatihan di masa depan.
  *
  * Hanya lewat Artisan (tanpa route web dan tanpa jadwal). Hanya pengguna `granted`, tanpa identitas,
  * ID record acak per ekspor, kontak krisis diganti penanda. Berkas JSONL non-publik, dibuat tanpa menimpa
- * berkas lain, dan tidak boleh masuk repo atau dipakai melatih sebelum ditinjau manual (RULE-073).
- * Log hanya berisi nama fitur, jumlah record, dan durasi (RULE-040).
+ * berkas lain, dan tidak boleh masuk repo atau dipakai melatih sebelum ditinjau manual.
+ * Log hanya berisi nama fitur, jumlah record, dan durasi.
  */
 final class ExportAiData extends Command
 {
@@ -118,7 +118,7 @@ final class ExportAiData extends Command
 
             fclose($handle);
         } catch (Throwable $e) {
-            // Berkas sebagian tidak dibiarkan ada. Hanya nama kelas galat yang dicatat (RULE-040).
+            // Berkas sebagian tidak dibiarkan ada. Hanya nama kelas galat yang dicatat.
             if (is_resource($handle)) {
                 fclose($handle);
             }
@@ -165,7 +165,7 @@ final class ExportAiData extends Command
         }
 
         try {
-            // Tanggal dibaca sebagai waktu WIB, lalu dikonversi ke UTC karena database menyimpan UTC (RULE-035).
+            // Tanggal dibaca sebagai waktu WIB, lalu dikonversi ke UTC karena database menyimpan UTC.
             return Wib::startOfDay(CarbonImmutable::parse((string) $value, Wib::TIMEZONE))->setTimezone('UTC');
         } catch (Throwable) {
             $this->error('--since tidak valid. Gunakan format tanggal, mis. 2026-10-01.');

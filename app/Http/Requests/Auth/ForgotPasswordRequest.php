@@ -21,7 +21,7 @@ class ForgotPasswordRequest extends FormRequest
     }
 
     /**
-     * Hanya format email yang divalidasi (API-004): tidak ada pemeriksaan keberadaan akun.
+     * Hanya format email yang divalidasi: tidak ada pemeriksaan keberadaan akun.
      *
      * @return array<string, array<int, string>>
      */

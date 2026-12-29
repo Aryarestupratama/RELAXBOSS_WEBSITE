@@ -10,7 +10,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Ubah Mood Entry dari Ruang tulis (TASK-053, FR-040). Catatan wajib terisi: mengosongkannya sama dengan menghapus entri
+ * Ubah Mood Entry dari Ruang tulis. Catatan wajib terisi: mengosongkannya sama dengan menghapus entri
  * dari buku harian, dan untuk itu ada aksi Hapus tersendiri. Tenaga boleh dikosongkan (`null`).
  */
 final class UpdateMoodEntryRequest extends FormRequest

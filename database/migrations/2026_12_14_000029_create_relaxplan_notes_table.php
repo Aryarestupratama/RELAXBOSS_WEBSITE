@@ -6,10 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * ENT-P08 (Relaxplan) Fase 3: catatan belajar (FR-P030). Isinya tidak boleh masuk log atau tampilan admin
- * (RULE-040). Tanggal mengambang. TASK-P090.
- */
+/** Catatan belajar. Isinya tidak boleh masuk log atau tampilan admin. */
 return new class extends Migration
 {
     public function up(): void

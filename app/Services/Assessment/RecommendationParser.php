@@ -8,7 +8,7 @@ use App\DTOs\AssessmentRecommendation;
 use App\Exceptions\AiUnavailableException;
 
 /**
- * Membaca keluaran model untuk Rekomendasi Asesmen: `{recommendation, summary}` (Architecture 6.5).
+ * Membaca keluaran model untuk Rekomendasi Asesmen: `{recommendation, summary}`.
  *
  * - JSON sah (boleh dibungkus ```json atau diberi teks di sekitarnya): dipakai. `recommendation`
  *   boleh berupa daftar langkah (digabung per baris).

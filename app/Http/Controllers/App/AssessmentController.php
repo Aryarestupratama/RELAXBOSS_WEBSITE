@@ -15,7 +15,7 @@ use Inertia\Response;
 
 final class AssessmentController extends Controller
 {
-    /** SCR-012: katalog Asesmen aktif (FR-006). Di produksi tanpa Instrumen contoh `demo-` (RULE-008). */
+    /** Katalog Asesmen aktif. Di produksi tanpa Instrumen contoh `demo-`. */
     public function index(): Response
     {
         $assessments = Assessment::query()
@@ -44,7 +44,7 @@ final class AssessmentController extends Controller
 
         $detail = $presenter->detail($activeAssessment);
 
-        // Pembuat dan tanggal validasi hanya bila terisi dan bukan Instrumen contoh (RULE-049).
+        // Pembuat dan tanggal validasi hanya bila terisi dan bukan Instrumen contoh.
         $demo = $activeAssessment->isDemo();
         $creator = implode(', ', array_filter([$activeAssessment->creator_name, $activeAssessment->creator_institution]));
 
@@ -56,7 +56,7 @@ final class AssessmentController extends Controller
         ]]);
     }
 
-    /** SCR-013: pengerjaan, satu butir per layar. Skor tidak pernah dikirim ke klien. */
+    /** Pengerjaan, satu butir per layar. Skor tidak pernah dikirim ke klien. */
     public function work(Assessment $activeAssessment): Response
     {
         $activeAssessment->load('questions');
@@ -82,7 +82,7 @@ final class AssessmentController extends Controller
         ]);
     }
 
-    /** API-008: simpan jawaban, hitung skor di server. */
+    /** Simpan jawaban, hitung skor di server. */
     public function store(
         SubmitAssessmentRequest $request,
         Assessment $activeAssessment,

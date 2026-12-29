@@ -6,7 +6,7 @@ namespace App\Http\Requests\App;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** FR-036. Validasi di server meskipun klien sudah membatasi pilihan jam (RULE-023). Batas jam dari config (RULE-026). */
+/** Validasi di server meskipun klien sudah membatasi pilihan jam. Batas jam dari config. */
 final class UpdateNotificationPreferencesRequest extends FormRequest
 {
     public function authorize(): bool

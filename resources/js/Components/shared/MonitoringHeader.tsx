@@ -10,7 +10,7 @@ const TABS = [
   { key: 'ekspor', label: 'Ekspor', href: '/admin/monitoring/ekspor' },
 ] as const;
 
-/** Judul, pengantar, catatan tanpa identitas, dan tab halaman daftar Monitoring (SCR-022). Satu-satunya `h1` halaman. */
+/** Judul, pengantar, catatan tanpa identitas, dan tab halaman daftar Monitoring. Satu-satunya `h1` halaman. */
 export default function MonitoringHeader({ current }: MonitoringHeaderProps) {
   return (
     <div data-load className="mb-6">

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
-/** Jenis saran tindakan pada pesan AI (ENT-008). Null di kolom berarti tidak ada saran. */
+/** Jenis saran tindakan pada pesan AI. Null di kolom berarti tidak ada saran. */
 enum SuggestionType: string
 {
     case EscalateCrisis = 'escalate_crisis';

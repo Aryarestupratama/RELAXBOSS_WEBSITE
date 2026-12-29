@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Sengaja tanpa user_id dan tanpa isi: hanya untuk hitungan (M-5, FR-025).
+        // Sengaja tanpa user_id dan tanpa isi: hanya untuk hitungan (M-5).
         Schema::create('crisis_events', function (Blueprint $table): void {
             $table->id();
             $table->string('layer', 20)->default('rule'); // rule (chat) | pfa_rule (jawaban PFA)

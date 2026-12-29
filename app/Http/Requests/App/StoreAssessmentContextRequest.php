@@ -9,7 +9,7 @@ use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * API-009. Jawaban PFA bersifat opsional: semua kolom boleh kosong (itu artinya "Lewati").
+ * Jawaban PFA bersifat opsional: semua kolom boleh kosong (itu artinya "Lewati").
  * Kunci hanya boleh subskala yang memicu PFA pada hasil ini. Hasil milik orang lain menghasilkan 404.
  */
 final class StoreAssessmentContextRequest extends FormRequest
@@ -23,7 +23,7 @@ final class StoreAssessmentContextRequest extends FormRequest
 
     public function attempt(): AssessmentAttempt
     {
-        // Lewat relasi pemilik (RULE-033); findOrFail memberi 404 untuk milik orang lain.
+        // Lewat relasi pemilik; findOrFail memberi 404 untuk milik orang lain.
         return $this->attempt ??= $this->user()->assessmentAttempts()->findOrFail($this->route('attempt'));
     }
 

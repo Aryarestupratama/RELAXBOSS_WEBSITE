@@ -6,7 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** ENT-P08: catatan yang disematkan (FR-P030, OQ-P66). TASK-P091. */
+/** Catatan yang disematkan. */
 return new class extends Migration
 {
     public function up(): void

@@ -6,12 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * ENT-P03 (Relaxplan) Fase 2: blok jam pada timeline Jadwal (hari blok = `due_date`). Jam mengambang
- * (ADR-P05), sama seperti `due_time`. Kolom kosong berarti tugas tidak punya blok. Aturan isi (butuh
- * `due_date`, `end_time` setelah `start_time`) divalidasi aplikasi (`RelaxplanEntity`, `ApplySyncMutations`).
- * TASK-P070.
- */
+/** Blok jam pada timeline; harinya mengikuti `due_date`. Kosong berarti tanpa blok. Aturan isi divalidasi aplikasi. */
 return new class extends Migration
 {
     public function up(): void

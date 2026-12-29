@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Services\Export;
 
 /**
- * Mengganti kontak bantuan krisis resmi (`config('relaxboss.crisis_contacts')`) di teks ekspor dengan
- * penanda `[KONTAK_BANTUAN]` (RULE-070). Hanya kontak yang dikonfigurasi (nama, telepon, URL) yang diganti;
- * teks bebas pengguna tidak dipindai untuk email atau nomor lain (dicatat sebagai Open Question OQ-11).
+ * Mengganti kontak bantuan resmi dengan `[KONTAK_BANTUAN]` pada teks ekspor. Teks bebas pengguna tidak dipindai
+ * untuk email atau nomor lain.
  */
 final class ContactScrubber
 {

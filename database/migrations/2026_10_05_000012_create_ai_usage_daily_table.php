@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Tanpa identitas pengguna dan tanpa timestamps. Dipakai memantau kuota (NFR-011).
+        // Tanpa identitas pengguna dan tanpa timestamps. Dipakai memantau kuota.
         Schema::create('ai_usage_daily', function (Blueprint $table): void {
             $table->id();
             $table->date('usage_date');                                // tanggal UTC

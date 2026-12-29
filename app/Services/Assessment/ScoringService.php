@@ -9,12 +9,10 @@ use App\Models\Assessment;
 use App\Models\AssessmentScoringRule;
 
 /**
- * FR-007: skor dihitung di server per subskala.
- * Urutan: nilai jawaban, pembalikan butir terbalik, jumlah per subskala, pengali Instrumen,
- * lalu pencocokan dengan aturan skor (rentang inklusif).
+ * Skor per subskala dihitung di server: balik butir terbalik, jumlahkan, kalikan pengali, lalu cocokkan dengan
+ * aturan skor (rentang inklusif).
  *
- * Pembalikan (A-3, divalidasi per Instrumen asli di TASK-030): nilai terbalik = (nilai maks + nilai min) - nilai,
- * dengan min dan maks diambil dari `assessments.options`.
+ * Nilai terbalik = (maks + min) - nilai, dengan maks dan min dari `assessments.options`.
  */
 final class ScoringService
 {

@@ -14,8 +14,8 @@ use App\Support\ApiError;
 use Illuminate\Http\JsonResponse;
 
 /**
- * API-M013: kirim pesan atau ulang balasan (`retry` = true, tanpa endpoint terpisah, OQ-MA6).
- * Logika giliran ada di `SendChatMessage` (sama dengan web). Di sini: kepemilikan (RULE-033),
+ * Kirim pesan atau ulang balasan (`retry` = true, tanpa endpoint terpisah).
+ * Logika giliran ada di `SendChatMessage` (sama dengan web). Di sini: kepemilikan,
  * pemeriksaan bahwa Percakapan masih hari ini, dan bentuk respons.
  */
 final class SendMessageController extends Controller
@@ -30,7 +30,7 @@ final class SendMessageController extends Controller
         $user = $request->user();
         $model = $user->conversations()->findOrFail($conversation);
 
-        // Riwayat hari lain hanya dibaca (FR-M005). Klien yang lupa berganti hari memuat ulang `today`.
+        // Riwayat hari lain hanya dibaca. Klien yang lupa berganti hari memuat ulang `today`.
         if (! $resolver->isCurrent($model)) {
             return ApiError::response(
                 'conversation_closed',

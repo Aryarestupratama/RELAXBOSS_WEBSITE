@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 /**
- * ID semu untuk tinjauan admin (Architecture bagian 8): HMAC(id, APP_KEY) dipotong 8 karakter.
+ * ID semu untuk tinjauan admin: HMAC(id, APP_KEY) dipotong 8 karakter.
  * Stabil untuk sumber daya yang sama, tidak bisa dibalik ke pemilik, dan tidak memuat ID pengguna.
  */
 final class PseudoId

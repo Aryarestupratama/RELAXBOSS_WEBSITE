@@ -6,7 +6,6 @@ namespace App\Http\Requests\App;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** API-022. */
 final class UploadAvatarRequest extends FormRequest
 {
     public function authorize(): bool

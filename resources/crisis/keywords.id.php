@@ -3,20 +3,17 @@
 declare(strict_types=1);
 
 /**
- * Pemicu krisis berbasis aturan (FR-018 lapisan 1, Architecture 6.3).
+ * Pemicu krisis berbasis aturan.
  *
- * Pola dicocokkan pada teks yang SUDAH dinormalisasi oleh CrisisDetector: huruf kecil, tanpa aksen,
- * huruf yang diulang 3 kali atau lebih diringkas jadi satu ("matiii" -> "mati"), tanda baca menjadi
- * spasi, spasi ganda dirapikan. Varian "leet" (4 = a, 3 = e, 0 = o, 1 = i, @ = a) juga diperiksa.
- * Jadi tulis pola dengan huruf kecil biasa dan spasi tunggal.
+ * Pola dicocokkan pada teks yang sudah dinormalisasi CrisisDetector (huruf kecil, tanpa aksen dan tanda baca,
+ * huruf berulang diringkas, varian leet ikut diperiksa). Tulis pola dengan huruf kecil dan spasi tunggal.
  *
- * Prinsip: lebih baik salah memicu (banner muncul padahal tidak perlu) daripada gagal memicu.
- * Setelah mengubah berkas ini, WAJIB jalankan `php artisan relaxboss:check-crisis` (RULE-047).
+ * Lebih baik salah memicu daripada gagal memicu. Setelah mengubah berkas ini, WAJIB jalankan `php artisan
+ * relaxboss:check-crisis`.
  *
- * Kunci:
- *  - ignore   : frasa yang dibuang sebelum pencocokan (idiom yang memuat kata "mati" tetapi bukan krisis).
- *  - suicide  : ide bunuh diri -> Intent crisis_suicide.
- *  - selfharm : menyakiti diri  -> Intent crisis_selfharm.
+ * - ignore: idiom yang dibuang sebelum pencocokan.
+ * - suicide: ide bunuh diri.
+ * - selfharm: menyakiti diri.
  */
 
 // Potongan pola yang dipakai ulang.

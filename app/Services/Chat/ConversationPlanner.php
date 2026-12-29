@@ -10,7 +10,7 @@ use App\Enums\DialogueAct;
 /**
  * Memilih jenis balasan tiap giliran dari riwayat (tanpa memanggil AI) dan menegakkan larangan bertanya.
  *
- * Aturan (angka asumsi, RULE-026): setelah satu pertanyaan, minimal `QUIET_TURNS` balasan berikutnya tanpa
+ * Aturan (angka asumsi): setelah satu pertanyaan, minimal `QUIET_TURNS` balasan berikutnya tanpa
  * pertanyaan (rasio cermin banding tanya sekitar 2:1). Satu tawaran pilihan ("didengarkan saja atau cari
  * langkah kecil") muncul setelah pengguna bercerita beberapa giliran. Permintaan bantuan dan pamit selalu
  * didahulukan. Pertanyaan penegas ringan di akhir kalimat ("... ya?", "... kan?") tidak dihitung pertanyaan.

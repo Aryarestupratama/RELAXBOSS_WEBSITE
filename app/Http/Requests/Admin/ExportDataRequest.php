@@ -12,7 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Ekspor Excel data AI (TASK-057). Hanya dua pilihan waktu: semua data atau rentang tanggal (WIB, termasuk
+ * Ekspor Excel data AI. Hanya dua pilihan waktu: semua data atau rentang tanggal (WIB, termasuk
  * tanggal akhir). Dataset `all` berarti semua fitur yang mendukung Excel.
  */
 final class ExportDataRequest extends FormRequest
@@ -71,7 +71,7 @@ final class ExportDataRequest extends FormRequest
             : [$dataset];
     }
 
-    /** Tanggal dibaca sebagai WIB lalu diubah ke UTC karena database menyimpan UTC (RULE-035). */
+    /** Tanggal dibaca sebagai WIB lalu diubah ke UTC karena database menyimpan UTC. */
     public function options(): ExportOptions
     {
         if ($this->input('range') !== self::RANGE_CUSTOM) {

@@ -7,7 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * ENT-011. Satu baris per pembukaan isi oleh admin (FR-031).
+ * Satu baris per pembukaan isi oleh admin.
  * Tidak berisi isi pesan atau identitas pemilik data. Hanya ditulis, tidak pernah diubah.
  */
 class AdminAccessLog extends Model
@@ -16,7 +16,7 @@ class AdminAccessLog extends Model
 
     public const RESOURCE_ATTEMPT = 'assessment_attempt';
 
-    /** Unduhan ekspor Excel data AI (TASK-057); `resource_id` berisi nama fitur, mis. `chat+assessment`. */
+    /** Unduhan ekspor Excel data AI; `resource_id` berisi nama fitur, mis. `chat+assessment`. */
     public const RESOURCE_EXPORT = 'ai_export';
 
     /** Tabel hanya punya created_at. */

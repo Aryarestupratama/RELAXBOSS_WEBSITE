@@ -8,7 +8,7 @@ use App\Models\Assessment;
 use Illuminate\Support\Str;
 
 /**
- * Menyusun data Asesmen untuk halaman Publik (SCR-002). Hanya metadata: butir pertanyaan, skor,
+ * Menyusun data Asesmen untuk halaman Publik. Hanya metadata: butir pertanyaan, skor,
  * aturan skor, dan pengali tidak pernah ditampilkan di halaman Publik.
  */
 final class PublicAssessmentPresenter
@@ -42,7 +42,7 @@ final class PublicAssessmentPresenter
                 ->map(static fn (array $option): string => (string) $option['label'])
                 ->values()
                 ->all(),
-            // Klaim sumber dan validasi hanya bila data terisi dan bukan Instrumen contoh (RULE-049).
+            // Klaim sumber dan validasi hanya bila data terisi dan bukan Instrumen contoh.
             'source' => $assessment->isDemo() ? null : $assessment->source_reference,
             'validated_by' => $assessment->isValidated() && ! $assessment->isDemo() && filled($assessment->validator_name)
                 ? trim($assessment->validator_name.(filled($assessment->validator_credential) ? ', '.$assessment->validator_credential : ''))

@@ -16,7 +16,7 @@ const shortDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'sho
 const TOP_LINK = 'inline-flex min-h-11 items-center gap-2 text-sm font-medium text-text-secondary hover:text-nav-hover';
 const PILL = 'inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-on-primary hover:bg-nav-hover md:px-6';
 
-/** SCR-030. Buku harian: daftar catatan per bulan, terbaru dulu; satu catatan dibuka untuk dibaca, diubah, atau dihapus. */
+/** Buku harian: daftar catatan per bulan, terbaru dulu; satu catatan dibuka untuk dibaca, diubah, atau dihapus. */
 export default function Journal({ entries: firstPage, next_before }: JournalProps) {
   const [entries, setEntries] = useState(firstPage);
   const [nextBefore, setNextBefore] = useState(next_before);

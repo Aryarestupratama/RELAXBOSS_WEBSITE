@@ -14,7 +14,6 @@ use Inertia\Response;
 
 class NewPasswordController extends Controller
 {
-    /** SCR-009 (kolom sandi baru) */
     public function create(Request $request, string $token): Response
     {
         return Inertia::render('Auth/ResetSandi', [
@@ -24,7 +23,7 @@ class NewPasswordController extends Controller
         ]);
     }
 
-    /** API-005: token salah, kedaluwarsa, dan email tidak dikenal digabung menjadi galat `reset`. */
+    /** Token salah, kedaluwarsa, dan email tidak dikenal digabung menjadi galat `reset`. */
     public function store(ResetPasswordRequest $request, ResetUserPassword $reset): RedirectResponse
     {
         $ok = $reset->handle([

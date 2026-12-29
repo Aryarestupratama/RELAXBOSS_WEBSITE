@@ -8,7 +8,7 @@ use App\Exceptions\SpreadsheetExportException;
 use ZipArchive;
 
 /**
- * Penulis berkas .xlsx minimal (TASK-057), tanpa paket Composer tambahan (hanya ekstensi `zip` dan `mbstring`).
+ * Penulis berkas .xlsx minimal, tanpa paket Composer tambahan (hanya ekstensi `zip` dan `mbstring`).
  *
  * Tiap lembar ditulis bertahap ke berkas sementara sehingga memori tetap kecil berapa pun jumlah barisnya;
  * `finish()` merangkai semuanya menjadi satu berkas zip. Semua teks ditulis sebagai inline string, jadi Excel tidak

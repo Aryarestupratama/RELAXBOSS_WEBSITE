@@ -1,6 +1,6 @@
 @props(['variant' => 'default', 'icon' => null, 'title' => null, 'compact' => false])
 @php
-    // Alert bergaya shadcn. `crisis` memakai token krisis; dipakai untuk kotak bantuan (RULE-052).
+    // Alert bergaya shadcn. `crisis` memakai token krisis; dipakai untuk kotak bantuan.
     $style = match ($variant) {
         'crisis' => 'border-crisis-text/30 bg-crisis-bg text-crisis-text',
         'info' => 'border-transparent bg-soft-lavender text-text',

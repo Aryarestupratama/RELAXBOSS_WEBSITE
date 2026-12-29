@@ -1,6 +1,6 @@
 @props(['name'])
 @php
-    // Ikon Lucide (satu library ikon, RULE-051). Tambahkan path baru di sini bila perlu.
+    // Ikon Lucide (satu library ikon). Tambahkan path baru di sini bila perlu.
     $paths = [
         'x' => '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
         'play' => '<polygon points="6 3 20 12 6 21 6 3"/>',

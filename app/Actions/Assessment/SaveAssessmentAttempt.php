@@ -10,7 +10,7 @@ use App\Models\User;
 use App\Services\Assessment\ScoringService;
 
 /**
- * API-008: hitung skor di server lalu simpan hasil yang selesai.
+ * Hitung skor di server lalu simpan hasil yang selesai.
  * `answers` disimpan mentah (terenkripsi oleh cast); `results` adalah salinan per subskala.
  */
 final class SaveAssessmentAttempt

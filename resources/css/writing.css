@@ -1,11 +1,9 @@
-/* Ruang tulis (TASK-052, revisi TASK-054, SCR-029): kertas bergaris bergaya mesin tik.
-   Kertas tidak punya batang gulir; lembarnya (.writing-sheet) naik lewat transform yang diatur JS.
-   Pencetak huruf (.writing-caret) ada DI BAWAH baris aktif, di tempat huruf berikutnya dicetak, dan lampunya
-   tanpa cahaya. Ruang sunyi (.quiet-room) gelap dengan lampu baca
-   di pojok kanan atas. Hanya token dari app.css (RULE-050); satu-satunya warna lepas adalah `#000` untuk menggelapkan
-   navy menjadi warna ruangan. Tinggi baris = tinggi garis (--writing-line), jadi tulisan selalu duduk di atas garis.
-   Posisi pencetak dan lampu datang dari JS lewat dua properti kustom (--writing-caret-x/y, dalam piksel pada lembar
-   yang sama dengan teks, jadi ikut naik bersama kertas) yang didaftarkan sebagai <length> agar dapat bertransisi. */
+/*
+ * Ruang tulis: kertas bergaris bergaya mesin tik.
+ * Kertas naik lewat transform dari JS, pencetak huruf berada di bawah baris aktif, dan mode ruang sunyi memakai
+ * lampu baca. Tinggi baris harus sama dengan --writing-line. Posisi pencetak diatur lewat --writing-caret-x/y,
+ * didaftarkan sebagai <length> agar bisa bertransisi.
+ */
 
 @property --writing-caret-x {
     syntax: '<length>';
@@ -305,7 +303,7 @@
     }
 }
 
-/* Halaman baca buku harian (SCR-030, TASK-053): kertas yang sama dengan Ruang tulis, tanpa mesin tik. Isi catatan
+/* Halaman baca buku harian: kertas yang sama dengan Ruang tulis, tanpa mesin tik. Isi catatan
    digulir di dalam halaman bila panjang; garisnya ikut bergulir (background-attachment: local). */
 .reading-paper {
     --writing-line: 2rem;

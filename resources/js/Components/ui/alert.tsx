@@ -3,12 +3,9 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from '@/lib/utils'
 
 /**
- * Alert RelaxBoss (Design CMP-016).
- * - Status memakai role="status"; galat (destructive) memakai role="alert".
- * - Teks destruktif tanpa opasitas (4,83:1 di atas --card; dengan opasitas gagal AA)
- *   dan hanya dipakai di atas --background atau --card.
- * - Warna ikon sukses atau peringatan: beri pengubah penting di pemakai,
- *   misalnya <CheckCircle className="text-success!" />.
+ * - Status memakai role="status"; galat memakai role="alert".
+ * - Teks destruktif tanpa opasitas (opasitas gagal kontras AA) dan hanya di atas --background atau --card.
+ * - Untuk warna ikon, pakai pengubah penting, misalnya `text-success!`.
  */
 const alertVariants = cva(
   "group/alert relative grid w-full gap-0.5 rounded-lg border px-4 py-3 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",

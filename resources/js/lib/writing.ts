@@ -1,7 +1,6 @@
 /**
- * Ruang tulis (TASK-052, revisi TASK-054): perhitungan murni dan pengukuran DOM untuk kertas yang menulis seperti mesin tik.
- * Posisi tempat huruf berikutnya dicetak diukur lewat salinan tak terlihat dari teks (`measureCaret`), dan kertas
- * "naik" sendiri tanpa batang gulir (`paperOffset`): baris aktif berhenti di jangkar, kertas yang bergeser.
+ * Perhitungan dan pengukuran DOM untuk efek mesin tik. Posisi huruf berikutnya diukur lewat salinan teks tak
+ * terlihat (`measureCaret`); kertas digeser tanpa scrollbar (`paperOffset`).
  */
 
 /** Letak baris aktif di dalam kertas yang terlihat, sebagai bagian tinggi (0 = atas, 1 = bawah). */

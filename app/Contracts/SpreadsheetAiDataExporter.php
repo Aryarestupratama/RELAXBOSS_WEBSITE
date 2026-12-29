@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Contracts;
 
 /**
- * Eksportir fitur AI yang juga bisa dituangkan ke lembar Excel (TASK-057). Datanya tetap berasal dari
+ * Eksportir fitur AI yang juga bisa dituangkan ke lembar Excel. Datanya tetap berasal dari
  * `query()` dan `toRecord()` (hanya pengguna `granted`, tanpa identitas); kontrak ini hanya menambah cara
  * meratakan satu record menjadi baris tabel. Fitur AI baru yang ingin tersedia di ekspor Excel cukup
- * mengimplementasikannya (RULE-072), tanpa mengubah halaman atau perintah.
+ * mengimplementasikannya, tanpa mengubah halaman atau perintah.
  */
 interface SpreadsheetAiDataExporter extends AiDataExporter
 {

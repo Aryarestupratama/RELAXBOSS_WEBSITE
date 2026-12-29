@@ -5,7 +5,7 @@
 
 @section('content')
     @php
-        // Pastel kartu mengikuti Beranda (Design SCR-001).
+        // Pastel kartu mengikuti Beranda.
         $tones = ['bg-soft-lavender', 'bg-soft-sky', 'bg-soft-mint', 'bg-soft-peach'];
     @endphp
 
@@ -109,7 +109,7 @@
         </div>
     </section>
 
-    {{-- 4. Tentang instrumen: hanya bila sumber atau validasi terisi dan bukan Instrumen contoh (RULE-049) --}}
+    {{-- 4. Tentang instrumen: hanya bila sumber atau validasi terisi dan bukan Instrumen contoh --}}
     @if (filled($assessment['source']) || filled($assessment['validated_by']))
         <section class="bg-background" aria-labelledby="sumber">
             <div class="mx-auto max-w-6xl px-4 pt-8 md:pt-12">

@@ -11,7 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
-/** API-M005. Maks. resend_per_hour kali per jam (batas ada di Action, sama dengan web). */
+/** Maks. resend_per_hour kali per jam (batas ada di Action, sama dengan web). */
 final class ResendVerificationController extends Controller
 {
     public function __invoke(Request $request, ResendVerificationEmail $resend): JsonResponse

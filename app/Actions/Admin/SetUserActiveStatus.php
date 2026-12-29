@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * API-019 (FR-024): aktifkan atau nonaktifkan akun.
+ * Aktifkan atau nonaktifkan akun.
  *
  * Penolakan dikembalikan sebagai galat form `user_status` (bukan 403), sejalan dengan pola
  * Auth, Mood, dan Akun: respons 403 tanpa JSON tampil sebagai modal galat di Inertia.

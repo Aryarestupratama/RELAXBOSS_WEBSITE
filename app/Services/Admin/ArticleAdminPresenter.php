@@ -11,7 +11,7 @@ use App\Models\Assessment;
 use App\Support\Wib;
 use Illuminate\Contracts\Pagination\Paginator;
 
-/** Menyusun data Admin Artikel (SCR-026). Konten publik; tidak ada data pengguna. */
+/** Menyusun data Admin Artikel. Konten publik; tidak ada data pengguna. */
 final class ArticleAdminPresenter
 {
     public function paginate(): Paginator

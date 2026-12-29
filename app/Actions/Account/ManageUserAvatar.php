@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
- * API-022 (FR-033): foto profil. Gambar diproses ulang dengan GD menjadi JPEG persegi kecil sehingga
+ * Foto profil. Gambar diproses ulang dengan GD menjadi JPEG persegi kecil sehingga
  * metadata (EXIF, lokasi) dan muatan tersembunyi tidak ikut tersimpan. Disimpan di disk privat
- * `avatars/{id}.jpg`; hanya pemilik yang bisa mengambilnya (RULE-042).
+ * `avatars/{id}.jpg`; hanya pemilik yang bisa mengambilnya.
  */
 final class ManageUserAvatar
 {

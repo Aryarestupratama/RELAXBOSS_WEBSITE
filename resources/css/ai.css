@@ -1,5 +1,5 @@
-/* Rekomendasi AI (TASK-056, SCR-014): animasi menunggu (kilau pada garis kerangka, tiga titik, kilau ikon) dan kursor
-   efek mengetik. Hanya token dari app.css (RULE-050). Pengurangan gerak: semuanya diam. */
+/* Rekomendasi AI: animasi menunggu (kilau pada garis kerangka, tiga titik, kilau ikon) dan kursor
+   efek mengetik. Hanya token dari app.css. Pengurangan gerak: semuanya diam. */
 
 .ai-shimmer {
     height: 0.75rem;

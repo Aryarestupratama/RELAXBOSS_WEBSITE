@@ -8,14 +8,9 @@ use App\Enums\Intent;
 use LogicException;
 
 /**
- * Deteksi krisis berbasis aturan (FR-018 lapisan 1, Architecture 6.3 dan 6.6).
- *
- * Dipakai oleh ChatbotService (pesan chat, sebelum AI dipanggil) dan, di TASK-021, oleh pemeriksaan
- * jawaban PFA (RULE-047A). Kelas ini murni: tidak menyentuh database, tidak mencatat log, dan tidak
- * pernah menyimpan teks yang diperiksa (RULE-040). Pencatatan `crisis_events` dilakukan pemanggil.
- *
- * Teks dinormalisasi lalu dicocokkan dengan pola di `resources/crisis/keywords.id.php`. Bila pencocokan
- * gagal karena galat regex, hasilnya dianggap krisis (gagal aman).
+ * Deteksi krisis berbasis aturan untuk pesan chat dan jawaban PFA, memakai pola di
+ * `resources/crisis/keywords.id.php`. Kelas murni: tidak menyimpan atau mencatat teks. Galat regex dianggap krisis
+ * (gagal aman).
  */
 final class CrisisDetector
 {

@@ -6,7 +6,7 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** API-024: isi Markdown yang akan dipratinjau. */
+/** Isi Markdown yang akan dipratinjau. */
 final class PreviewArticleRequest extends FormRequest
 {
     public function authorize(): bool

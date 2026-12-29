@@ -12,10 +12,7 @@ use App\Services\Article\ArticleSearch;
 use App\Services\Article\PublicArticlePresenter;
 use Illuminate\Contracts\View\View;
 
-/**
- * Artikel edukasi Publik (Blade, dirender di server). FR-021, SCR-024, SCR-025.
- * Hanya artikel `published()` yang boleh tampil; draf, terjadwal, dan tidak ada menghasilkan 404.
- */
+/** Artikel edukasi publik. Hanya artikel `published()` yang tampil; selain itu 404. */
 class PublicArticleController extends Controller
 {
     public function index(PublicArticleIndexRequest $request, PublicArticlePresenter $presenter, ArticleSearch $search, ArticleRenderer $renderer): View

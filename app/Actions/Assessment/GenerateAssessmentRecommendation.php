@@ -15,7 +15,7 @@ use App\Services\Assessment\RecommendationService;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * API-010: buat Rekomendasi AI untuk satu hasil dan simpan terenkripsi (`ai_recommendation`,
+ * Buat Rekomendasi AI untuk satu hasil dan simpan terenkripsi (`ai_recommendation`,
  * `ai_summary`). Hanya sekali per hasil: bila sudah ada, dikembalikan tanpa memanggil AI.
  *
  * Urutan penjagaan: sudah ada, langkah PFA belum diputuskan, krisis, kunci per hasil, batas harian.

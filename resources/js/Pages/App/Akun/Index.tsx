@@ -48,7 +48,6 @@ function statusText(choice: Choice | null, answered: boolean): string {
   return choice === 'granted' ? 'Pilihanmu saat ini: Ya, boleh.' : 'Pilihanmu saat ini: Tidak, terima kasih.';
 }
 
-/** SCR-018 */
 export default function Index({ profile, avatar_url, is_only_admin, notification_preferences }: IndexProps) {
   const { consent } = usePage<SharedConsentProps>().props;
   const [saving, setSaving] = useState(false);

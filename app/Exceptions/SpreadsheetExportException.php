@@ -9,7 +9,7 @@ use RuntimeException;
 /**
  * Berkas Excel tidak bisa dibuat. `code` adalah penanda untuk klien:
  * `zip_missing` (ekstensi PHP zip tidak aktif), `too_many_rows` (melebihi batas Excel), `write_failed`.
- * Pesan berisi teks aman untuk ditampilkan; tidak pernah memuat isi data (RULE-040).
+ * Pesan berisi teks aman untuk ditampilkan; tidak pernah memuat isi data.
  */
 final class SpreadsheetExportException extends RuntimeException
 {

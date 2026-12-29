@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * Kategori artikel edukasi (ENT-012). Daftar awal ini SEMENTARA dan ditentukan founder
- * (isi konten, bukan keputusan teknis). Menambah atau mengganti kategori cukup mengubah enum
- * ini; tanpa migration karena kolom `category` berupa string.
+ * Kategori artikel edukasi. Daftar ini masih sementara; kolomnya berupa string, jadi perubahan tidak butuh
+ * migration.
  */
 enum ArticleCategory: string
 {

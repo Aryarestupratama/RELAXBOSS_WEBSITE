@@ -18,7 +18,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Pengaman produksi (RULE-048, Architecture bagian 12).
+ * Pengaman produksi.
  *
  * - `bootChecks()`: hanya membaca config, tanpa database. Dipakai `EnsureProductionSafe` pada setiap
  *   permintaan saat `APP_ENV=production` (gagal = 503) dan oleh `relaxboss:preflight`.
@@ -186,7 +186,7 @@ final class ProductionReadiness
         return strtolower((string) config("logging.channels.{$channel}.level", 'debug'));
     }
 
-    /** Halaman Privasi berjanji ada cadangan harian (RULE-049), jadi cadangan terbaru wajib ada. */
+    /** Halaman Privasi berjanji ada cadangan harian, jadi cadangan terbaru wajib ada. */
     private function backupCheck(): PreflightCheck
     {
         $maxAge = (float) config('relaxboss.backup.max_age_hours');
@@ -219,7 +219,7 @@ final class ProductionReadiness
     }
 
     /**
-     * Petunjuk pemeriksaan klaim artikel (RULE-049). Hanya slug dan jenis temuan, tidak ada isi artikel.
+     * Petunjuk pemeriksaan klaim artikel. Hanya slug dan jenis temuan, tidak ada isi artikel.
      *
      * @param  array<string, list<string>>  $flagged  slug => jenis temuan
      */

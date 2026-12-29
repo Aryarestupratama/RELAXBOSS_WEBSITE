@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Menentukan aplikasi mobile pemanggil dari header `X-App-Id` (ADR-P02) untuk rute yang menerbitkan token.
+ * Menentukan aplikasi mobile pemanggil dari header `X-App-Id` untuk rute yang menerbitkan token.
  * Tanpa header = aplikasi bawaan (RelaxMate lama tidak mengirimnya). Nilai tak dikenal ditolak 422 sebelum
  * akun dibuat atau token diterbitkan.
  */

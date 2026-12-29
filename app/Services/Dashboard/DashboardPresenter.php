@@ -12,8 +12,8 @@ use App\Support\Wib;
 use Illuminate\Support\Str;
 
 /**
- * Menyusun data Dashboard (SCR-011): wajah mood minggu ini, Asesmen terakhir, dan satu bacaan.
- * Data pengguna lewat relasi pemilik (RULE-033). Catatan mood tidak ditampilkan di sini.
+ * Menyusun data Dashboard: wajah mood minggu ini, Asesmen terakhir, dan satu bacaan.
+ * Data pengguna lewat relasi pemilik. Catatan mood tidak ditampilkan di sini.
  */
 final class DashboardPresenter
 {

@@ -11,13 +11,11 @@ use App\Services\Chat\CrisisDetector;
 use Illuminate\Support\Facades\DB;
 
 /**
- * API-009: simpan jawaban PFA (terenkripsi oleh cast `user_context`) dan periksa krisis (RULE-047A,
- * Architecture 6.6). Array kosong berarti pengguna melewati langkah ini; `null` berarti belum memutuskan.
+ * Menyimpan jawaban PFA (terenkripsi) dan memeriksa indikasi krisis. Array kosong berarti langkah dilewati; `null`
+ * berarti belum memutuskan.
  *
- * Bila ada jawaban yang terindikasi krisis: jawaban tetap tersimpan, `crisis_events` dicatat dengan
- * layer `pfa_rule` (hanya hitungan, tanpa isi dan tanpa pengguna), dan fungsi mengembalikan true.
- * Banner di halaman hasil dihitung ulang dari `user_context` setiap dibuka, dan Rekomendasi AI
- * tidak akan dibuat (jawaban tidak pernah dikirim ke AI). Isi jawaban tidak boleh masuk log (RULE-040).
+ * Bila terindikasi krisis: jawaban tetap disimpan, kejadian dicatat sebagai hitungan saja, dan mengembalikan true.
+ * Jawaban tersebut tidak pernah dikirim ke AI. Isi jawaban tidak boleh masuk log.
  */
 final class SaveAssessmentContext
 {

@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
 
 /**
- * Mengubah `body_markdown` menjadi HTML aman untuk halaman Publik (FR-021).
+ * Mengubah `body_markdown` menjadi HTML aman untuk halaman Publik.
  * HTML mentah di Markdown dibuang (`html_input` = `strip`), tautan berskema berbahaya
  * (`javascript:` dan sejenisnya) tidak dirender, tautan keluar diberi `nofollow noopener`
  * dan dibuka di tab baru. `# H1` diturunkan menjadi `h2` karena judul artikel adalah satu-satunya `h1`.

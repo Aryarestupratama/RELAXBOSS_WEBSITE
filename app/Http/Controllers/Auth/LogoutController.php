@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
 class LogoutController extends Controller
 {
     /**
-     * API-003. Kunjungan penuh ke Beranda (Inertia::location): redirect biasa
+     * Kunjungan penuh ke Beranda (Inertia::location): redirect biasa
      * ke halaman Blade akan tampil sebagai modal pada permintaan Inertia.
      */
     public function __invoke(Request $request): Response

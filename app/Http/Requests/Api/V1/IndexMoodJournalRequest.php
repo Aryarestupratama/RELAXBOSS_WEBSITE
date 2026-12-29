@@ -6,7 +6,7 @@ namespace App\Http\Requests\Api\V1;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** API-M020. `before` = `id` entri terakhir yang sudah diterima klien (kursor); kosong = halaman pertama. */
+/** `before` adalah `id` entri terakhir yang diterima klien; kosong berarti halaman pertama. */
 final class IndexMoodJournalRequest extends FormRequest
 {
     public function authorize(): bool

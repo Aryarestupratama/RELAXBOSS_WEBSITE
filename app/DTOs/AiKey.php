@@ -8,7 +8,7 @@ use SensitiveParameter;
 
 /**
  * Satu API key dalam pool. `number` (mulai 1) adalah satu-satunya identitas yang boleh masuk log
- * atau kunci cache (RULE-040, RULE-045). Isi key tidak boleh tampil di dump, string, atau jejak galat.
+ * atau kunci cache. Isi key tidak boleh tampil di dump, string, atau jejak galat.
  */
 final readonly class AiKey
 {

@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Schedule;
 
-// Dijalankan cron `* * * * * php artisan schedule:run` (Architecture bagian 12, RULE-034).
+// Dijalankan cron `* * * * * php artisan schedule:run`.
 // Tanpa queue worker atau proses permanen.
 
 // Cadangan database harian, retensi dari `relaxboss.backup.retention_days`.

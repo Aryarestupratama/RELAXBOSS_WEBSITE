@@ -16,10 +16,10 @@ use Illuminate\Support\Collection;
 use LogicException;
 
 /**
- * Menyusun pesan yang dikirim ke AI: system prompt + jurusan + riwayat terpotong (FR-015, FR-026).
+ * Menyusun pesan yang dikirim ke AI: system prompt + jurusan + riwayat terpotong.
  *
  * Yang boleh dikirim hanya isi percakapan dan jurusan (bila diisi). Nama, email, ID, dan kampus
- * tidak pernah dibaca di sini (RULE-041). Jurusan adalah teks bebas dari pengguna, jadi
+ * tidak pernah dibaca di sini. Jurusan adalah teks bebas dari pengguna, jadi
  * dibersihkan, dipotong, dan diberi penanda sebagai data (bukan instruksi).
  */
 final class ContextBuilder

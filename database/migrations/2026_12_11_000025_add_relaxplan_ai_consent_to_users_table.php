@@ -7,9 +7,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Catatan persetujuan consent AI Relaxplan (FR-P002, ADR-P16, TASK-P022). Terpisah dari consent RelaxMate:
+ * Catatan persetujuan consent AI Relaxplan. Terpisah dari consent RelaxMate:
  * kolom `ai_consent_*` milik RelaxMate tidak disentuh. Hanya waktu dan versi teks; tanpa pilihan pelatihan
- * (OQ-P13: Relaxplan tidak mengekspor data untuk pelatihan). Kolom ikut terhapus bersama baris pengguna.
+ * (Relaxplan tidak mengekspor data untuk pelatihan). Kolom ikut terhapus bersama baris pengguna.
  */
 return new class extends Migration
 {

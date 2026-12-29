@@ -9,7 +9,7 @@ use App\Support\Wib;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/** Aturan buat dan ubah pengumuman (FR-038). Akses dijaga middleware `admin` pada route. */
+/** Aturan buat dan ubah pengumuman. Akses dijaga middleware `admin` pada route. */
 final class AnnouncementRequest extends FormRequest
 {
     public function authorize(): bool
@@ -47,7 +47,7 @@ final class AnnouncementRequest extends FormRequest
     }
 
     /**
-     * Data siap simpan. `published_at` dari isian WIB diubah ke UTC (RULE-035).
+     * Data siap simpan. `published_at` dari isian WIB diubah ke UTC.
      *
      * @return array<string, mixed>
      */

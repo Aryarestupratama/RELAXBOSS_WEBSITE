@@ -1,7 +1,7 @@
 /**
  * Tautan ke Beranda memakai <a> biasa, bukan <Link> Inertia: Beranda adalah
- * halaman Blade, dan kunjungan Inertia ke halaman Blade tampil sebagai modal
- * (Architecture bagian 11). Gambar logo sama dengan Navbar Beranda.
+ * halaman Blade, dan kunjungan Inertia ke halaman Blade tampil sebagai modal.
+ * Gambar logo sama dengan Navbar Beranda.
  */
 type LogoProps = {
   /** Di layar sempit (< 26rem) tulisan disembunyikan secara visual; nama tetap terbaca pembaca layar. */

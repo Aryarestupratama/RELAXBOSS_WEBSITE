@@ -9,7 +9,7 @@ use App\Services\Admin\AdminStatsService;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** SCR-019: angka agregat tanpa identitas (FR-024, FR-025). */
+/** Angka agregat tanpa identitas. */
 final class DashboardController extends Controller
 {
     public function __invoke(AdminStatsService $stats): Response

@@ -86,7 +86,7 @@ function NewButton() {
   );
 }
 
-/** SCR-026: daftar artikel. Konten publik; tidak ada data pengguna. */
+/** Daftar artikel. Konten publik; tidak ada data pengguna. */
 export default function Index({ articles, prev_page_url, next_page_url }: IndexProps) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['value']>('all');
   const [query, setQuery] = useState('');

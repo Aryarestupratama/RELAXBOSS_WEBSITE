@@ -1,6 +1,6 @@
 export type SeverityLevel = 'normal' | 'mild' | 'moderate' | 'severe';
 
-/** Penjelasan awam per tingkat (FR-008). Nada mengajak, tidak mengancam (Design SCR-014). */
+/** Penjelasan awam per tingkat. Nada mengajak, tidak mengancam. */
 export const SEVERITY_EXPLANATION: Record<SeverityLevel, string> = {
   normal: 'Kondisimu berada di rentang yang umum. Tetap perhatikan dirimu, ya.',
   mild: 'Ada tanda ringan yang layak diperhatikan. Memberi ruang untuk istirahat bisa membantu.',
@@ -10,7 +10,7 @@ export const SEVERITY_EXPLANATION: Record<SeverityLevel, string> = {
     'Tandanya cukup berat. Kamu tidak harus menghadapinya sendirian; berbicara dengan tenaga profesional bisa sangat membantu.',
 };
 
-/** Bank teks Design: "Disclaimer Asesmen" (satu kalimat). `LEAD` dipakai bila kalimat diakhiri tautan. */
+/** Disclaimer asesmen. `LEAD` dipakai bila kalimat diakhiri tautan. */
 export const ASSESSMENT_DISCLAIMER_LEAD = 'Hasil ini bukan diagnosis; untuk penilaian yang tepat, ';
 export const ASSESSMENT_DISCLAIMER = `${ASSESSMENT_DISCLAIMER_LEAD}bicarakan dengan psikolog atau tenaga profesional.`;
 
@@ -18,7 +18,7 @@ export function severityOf(value: string): SeverityLevel {
   return value === 'mild' || value === 'moderate' || value === 'severe' ? value : 'normal';
 }
 
-/** Bank teks Design: Rekomendasi AI (SCR-014, FR-010). */
+/** Teks Rekomendasi AI. */
 export const AI_REC_TITLE = 'Saran untukmu';
 export const AI_REC_LABEL = 'Disusun oleh AI';
 export const AI_REC_SUMMARY_TITLE = 'Ringkasan';

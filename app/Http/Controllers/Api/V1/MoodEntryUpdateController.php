@@ -11,7 +11,7 @@ use App\Services\Mood\MoodJournal;
 use Illuminate\Http\JsonResponse;
 
 /**
- * API-M021: ubah Mood Entry milik sendiri. Entri milik orang lain atau tidak ada: 404 (RULE-033).
+ * Ubah Mood Entry milik sendiri. Entri milik orang lain atau tidak ada: 404.
  */
 final class MoodEntryUpdateController extends Controller
 {

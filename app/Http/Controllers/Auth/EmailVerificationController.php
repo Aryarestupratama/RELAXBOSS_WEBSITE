@@ -15,7 +15,6 @@ use Inertia\Response;
 
 class EmailVerificationController extends Controller
 {
-    /** SCR-010 */
     public function notice(Request $request): Response|RedirectResponse
     {
         /** @var User $user */
@@ -33,7 +32,7 @@ class EmailVerificationController extends Controller
         ]);
     }
 
-    /** API-006: tautan bertanda tangan; id/hash tidak cocok = 403. */
+    /** Tautan bertanda tangan; id/hash tidak cocok = 403. */
     public function verify(EmailVerificationRequest $request): RedirectResponse
     {
         $request->fulfill();
@@ -41,7 +40,6 @@ class EmailVerificationController extends Controller
         return redirect('/dashboard');
     }
 
-    /** API-007 */
     public function send(Request $request, ResendVerificationEmail $resend): RedirectResponse
     {
         /** @var User $user */

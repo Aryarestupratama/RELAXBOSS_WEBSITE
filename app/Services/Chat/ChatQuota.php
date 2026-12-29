@@ -8,7 +8,7 @@ use App\Enums\MessageRole;
 use App\Models\User;
 use App\Support\Wib;
 
-/** Batas pesan RelaxMate per hari WIB (FR-016). Batas per menit ada di limiter `chat`. */
+/** Batas pesan RelaxMate per hari WIB. Batas per menit ada di limiter `chat`. */
 final class ChatQuota
 {
     public function limit(): int
@@ -16,7 +16,7 @@ final class ChatQuota
         return (int) config('relaxboss.limits.chat_per_day');
     }
 
-    /** Jumlah pesan pengguna hari ini (WIB), lintas Percakapan, lewat relasi pemilik (RULE-033). */
+    /** Jumlah pesan pengguna hari ini (WIB), lintas Percakapan, lewat relasi pemilik. */
     public function usedToday(User $user): int
     {
         $startUtc = Wib::startOfDay()->utc();

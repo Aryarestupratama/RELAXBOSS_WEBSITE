@@ -21,7 +21,6 @@ const pillButton = 'rounded-full! px-5 text-sm';
 /** "24 November 2026, 14.11 WIB" -> "November 2026". */
 const monthOf = (completedAt: string): string => completedAt.split(',')[0].split(' ').slice(1).join(' ');
 
-/** SCR-015 */
 export default function Index({ attempts, prev_page_url, next_page_url }: IndexProps) {
   // Server sudah mengurutkan dari yang terbaru, jadi urutan bulan ikut terjaga.
   const months = new Map<string, SummaryItem[]>();

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  * - `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`: tab ARIA sungguhan (Radix) untuk berganti isi di satu halaman.
  * - `NavTabsList`, `NavTabsTrigger`: tautan antarhalaman (Masuk, Daftar), bukan tab ARIA;
  *   `NavTabsTrigger asChild` dengan `Link`, aktif lewat `active` (`data-state="active"`, `aria-current="page"`).
- * Warna hanya dari token (RULE-050). Area sentuh 44px lewat `after:`.
+ * Warna hanya dari token. Area sentuh 44px lewat `after:`.
  */
 const LIST_CLASS = 'inline-flex items-center gap-1 rounded-full border border-border bg-card p-1';
 

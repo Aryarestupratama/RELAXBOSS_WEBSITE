@@ -72,8 +72,8 @@ function isActive(currentUrl: string, href: string): boolean {
 }
 
 /**
- * Kerangka area admin (SCR-019 dst.). Bukan pengganti pemeriksaan server: middleware `admin` menjaga route.
- * Bar atas di semua layar; menu di tengah (>= 1024px) atau baris gulir di bawahnya (layar lebih sempit).
+ * Kerangka area admin. Akses tetap dijaga middleware `admin` di server. Menu di tengah bar atas (>= 1024px) atau
+ * baris gulir di bawahnya.
  */
 export default function AdminShell({ title, staggered = false, children }: AdminShellProps) {
   const { url, props } = usePage();

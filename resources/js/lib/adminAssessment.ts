@@ -1,4 +1,4 @@
-/** Tipe dan pembantu formulir Instrumen admin (SCR-020, FR-023). Tidak berisi data pengguna. */
+/** Tipe dan pembantu formulir Instrumen admin. Tidak berisi data pengguna. */
 
 export type OptionRow = { value: number | ''; label: string };
 

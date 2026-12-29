@@ -5,12 +5,8 @@ declare(strict_types=1);
 namespace App\Services\Assessment;
 
 /**
- * FR-023, Schema ENT-004: aturan skor per subskala tidak boleh tumpang tindih dan harus menutup
- * seluruh kemungkinan skor. Kelas murni (tanpa database), dipakai FormRequest admin.
- *
- * Rentang skor mengikuti `ScoringService`: jumlah nilai butir per subskala (pembalikan tidak mengubah
- * rentang, karena `maks + min - nilai` tetap di antara min dan maks), dikali pengali, dibulatkan.
- * Rentang aturan wajib bersambung tanpa celah (min berikutnya = maks sebelumnya + 1).
+ * Aturan skor per subskala tidak boleh tumpang tindih dan harus mencakup seluruh rentang skor tanpa celah (min
+ * berikutnya = maks sebelumnya + 1). Kelas murni tanpa database.
  */
 final class ScoringRangeValidator
 {

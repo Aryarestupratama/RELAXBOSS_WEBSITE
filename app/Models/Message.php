@@ -10,9 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * ENT-008. Satu pesan dalam Percakapan. `content` terenkripsi (RULE-032).
- * Tidak ada `user_id`: pemilik dicapai lewat `conversation` (RULE-033).
- * `detected_intent` menyimpan kode enum `Intent` (dibuat di TASK-017), jadi berupa string di sini.
+ * Satu pesan dalam percakapan; `content` terenkripsi. Tanpa `user_id`: pemilik dicapai lewat `conversation`.
+ * `detected_intent` menyimpan nilai enum `Intent`.
  */
 class Message extends Model
 {

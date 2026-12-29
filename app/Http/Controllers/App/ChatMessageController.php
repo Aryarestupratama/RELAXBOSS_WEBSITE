@@ -12,9 +12,9 @@ use App\Services\Chat\ChatPresenter;
 use Illuminate\Http\JsonResponse;
 
 /**
- * API-015: kirim pesan, terima balasan (JSON). Consent dan batas per menit dipasang di route.
- * Logika giliran chat ada di `SendChatMessage` (RULE-022); di sini hanya kepemilikan (RULE-033)
- * dan bentuk respons. Isi pesan tidak pernah masuk log (RULE-040).
+ * Kirim pesan, terima balasan (JSON). Consent dan batas per menit dipasang di route.
+ * Logika giliran chat ada di `SendChatMessage`; di sini hanya kepemilikan
+ * dan bentuk respons. Isi pesan tidak pernah masuk log.
  */
 final class ChatMessageController extends Controller
 {

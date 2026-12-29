@@ -6,9 +6,7 @@ namespace App\Http\Requests\Api\V1\Relaxplan;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/**
- * API-P001. `cursor` kosong berarti tarik penuh. Keabsahan isi kursor diperiksa di controller.
- */
+/** `cursor` kosong berarti tarik penuh. Keabsahan kursor diperiksa di controller. */
 final class PullSyncRequest extends FormRequest
 {
     public function authorize(): bool

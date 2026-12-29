@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Mencatat pemakaian ke `ai_usage_daily` per (tanggal UTC, model, fitur) (ENT-010, NFR-011).
+ * Mencatat pemakaian ke `ai_usage_daily` per (tanggal UTC, model, fitur).
  * Atomik lewat upsert dengan penambahan. Kegagalan mencatat tidak boleh menggagalkan permintaan pengguna.
  */
 final class AiUsageRecorder

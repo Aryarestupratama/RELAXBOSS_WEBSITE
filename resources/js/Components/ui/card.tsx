@@ -2,10 +2,8 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Card bergaya shadcn. Warna hanya dari token (RULE-050/052); bayangan memakai --shadow-lift.
- * Keputusan founder (TASK-028AB): SEMUA kartu putih (--card) dengan bayangan. Warna di dalam kartu hanya ungu muda
- * (--soft-lavender) pada kotak ikon, lencana, dan hiasan. Prop `tone` dipertahankan agar pemanggil lama tidak berubah,
- * tetapi tidak lagi mengubah latar.
+ * Semua kartu berwarna putih dengan bayangan. Prop `tone` dipertahankan untuk pemanggil lama, tetapi tidak
+ * mengubah latar.
  */
 type CardTone = 'default' | 'lavender' | 'sky' | 'mint' | 'peach' | 'muted';
 

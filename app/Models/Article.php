@@ -11,9 +11,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * ENT-012. Artikel edukasi untuk halaman Publik (SEO). Konten publik, jadi tidak dienkripsi
+ * Artikel edukasi untuk halaman Publik (SEO). Konten publik, jadi tidak dienkripsi
  * dan tidak punya relasi ke `users`: penulis hanyalah teks (`author_name`).
- * `published_at` disimpan UTC (RULE-035).
+ * `published_at` disimpan UTC.
  * `related_assessment_slug` merujuk slug Instrumen tanpa foreign key (slug Asesmen tetap sejak dibuat).
  */
 class Article extends Model
@@ -47,7 +47,7 @@ class Article extends Model
 
     /**
      * Artikel yang boleh tampil di halaman Publik: berstatus terbit, tanggal terbit sudah lewat,
-     * dan di produksi bukan artikel contoh berslug `demo-` (RULE-008, RULE-048).
+     * dan di produksi bukan artikel contoh berslug `demo-`.
      *
      * @param  Builder<Article>  $query
      */

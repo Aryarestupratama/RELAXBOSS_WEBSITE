@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * ENT-013. Pengaturan notifikasi dalam aplikasi milik satu pengguna (FR-036). Tidak dienkripsi karena tidak memuat isi
- * sensitif. Dibuat saat pertama disimpan; tanpa baris dianggap semua mati. Akses selalu lewat relasi pemilik
- * (RULE-033): $user->notificationPreference().
+ * Pengaturan notifikasi dalam aplikasi milik satu pengguna. Tidak dienkripsi karena tidak memuat isi
+ * sensitif. Dibuat saat pertama disimpan; tanpa baris dianggap semua mati. Akses selalu lewat relasi pemilik:
+ * $user->notificationPreference().
  *
- * `announcements_seen_at` disimpan UTC (RULE-035). `nudge_dismissals` berbentuk {kunci enum: tanggal WIB}.
+ * `announcements_seen_at` disimpan UTC. `nudge_dismissals` berbentuk {kunci enum: tanggal WIB}.
  */
 class NotificationPreference extends Model
 {
@@ -39,7 +39,7 @@ class NotificationPreference extends Model
         ];
     }
 
-    /** Nilai awal baris baru. Jam bawaan dibaca dari config agar sama dengan yang ditampilkan di Akun (RULE-026). */
+    /** Nilai awal baris baru. Jam bawaan dibaca dari config agar sama dengan yang ditampilkan di Akun. */
     public static function defaults(): array
     {
         return [

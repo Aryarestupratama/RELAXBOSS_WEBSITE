@@ -8,9 +8,7 @@ use App\Models\Article;
 use App\Models\Assessment;
 use Illuminate\Http\Response;
 
-/**
- * API-020 (sitemap.xml) dan API-021 (robots.txt).
- */
+/** `sitemap.xml` dan `robots.txt`. */
 class SeoController extends Controller
 {
     /** Halaman Publik tetap. Info Asesmen dan Artikel (daftar dan tiap detail) ditambahkan dinamis di `sitemap()`. */

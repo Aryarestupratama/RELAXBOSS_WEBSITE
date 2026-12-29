@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * ENT-002. Instrumen Asesmen. Nonaktif, bukan dihapus, bila sudah punya hasil.
+ * Instrumen Asesmen. Nonaktif, bukan dihapus, bila sudah punya hasil.
  */
 class Assessment extends Model
 {
@@ -55,8 +55,8 @@ class Assessment extends Model
     }
 
     /**
-     * Asesmen yang boleh tampil di halaman Publik (FR-020, SCR-002): aktif, dan di produksi
-     * bukan Instrumen contoh berslug `demo-` (RULE-008, RULE-048).
+     * Asesmen yang boleh tampil di halaman Publik: aktif, dan di produksi
+     * bukan Instrumen contoh berslug `demo-`.
      *
      * @param  Builder<Assessment>  $query
      */

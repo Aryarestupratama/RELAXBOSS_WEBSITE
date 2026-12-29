@@ -7,11 +7,7 @@ namespace App\Http\Requests;
 use App\Enums\ArticleCategory;
 use Illuminate\Foundation\Http\FormRequest;
 
-/**
- * Parameter daftar artikel Publik (`/artikel?kategori=&q=`). FR-021, SCR-024.
- * Halaman GET publik: nilai tidak valid (array, kategori tidak dikenal, terlalu panjang) tidak
- * menggagalkan permintaan, melainkan dinormalkan atau diabaikan di server (RULE-023).
- */
+/** Parameter daftar artikel publik. Nilai tidak valid dinormalkan atau diabaikan, bukan ditolak. */
 class PublicArticleIndexRequest extends FormRequest
 {
     public function authorize(): bool
@@ -43,7 +39,7 @@ class PublicArticleIndexRequest extends FormRequest
             return '';
         }
 
-        // Karakter kontrol menjadi spasi, spasi berulang dipadatkan, lalu dipotong sesuai batas config (RULE-026).
+        // Karakter kontrol menjadi spasi, spasi berulang dipadatkan, lalu dipotong sesuai batas config.
         $clean = preg_replace('/[\p{C}\s]+/u', ' ', $value) ?? '';
 
         return mb_substr(trim($clean), 0, (int) config('relaxboss.limits.articles_search_max_chars'));

@@ -7,12 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ENT-P13 (Relaxplan): pengingat acara (FR-P055; ADR-P19 mobile). Terpisah dari tugas: tanpa status selesai dan
- * tidak ikut progres, statistik, Eisenhower, Kanban, atau Bagi dengan AI. Judul dan catatan adalah isi pengguna dan
- * tidak boleh masuk log, tampilan admin, atau masukan AI (RULE-040). `starts_on` dan `starts_at` adalah tanggal dan
- * jam mengambang tanpa zona waktu; `starts_at` kosong berarti acara seharian. `reminder_offsets` berisi menit
- * sebelum acara dipisah koma (format sama dengan tugas). `repeat_rule` berisi aturan pengulangan sebagai teks JSON;
- * bentuk isinya diputuskan di TASK-P161. TASK-P158.
+ * Pengingat acara, terpisah dari tugas. Judul dan catatan tidak boleh masuk log, tampilan admin, atau masukan AI.
+ * Tanggal dan jam tanpa zona waktu; `starts_at` kosong berarti seharian. `repeat_rule` berupa teks JSON.
  */
 return new class extends Migration
 {

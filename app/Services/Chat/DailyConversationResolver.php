@@ -13,10 +13,8 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * FR-M004: "satu aliran per hari" untuk API mobile, tanpa mengubah skema (Architecture-M 6.1).
- * Hari percakapan berganti pukul `relaxboss.mobile.day_cutoff_hour` WIB (awal 4), bukan 00.00.
- * Kuota harian (`ChatQuota`) tetap 00.00 WIB; selisihnya didokumentasikan (OQ-MA7).
- * Selalu lewat relasi pemilik (RULE-033). Percakapan dari web di jendela yang sama ikut dipakai.
+ * Satu percakapan per hari untuk API mobile. Hari berganti pada jam `relaxboss.mobile.day_cutoff_hour` WIB,
+ * sedangkan kuota harian tetap berganti pukul 00.00. Percakapan dari web pada jendela yang sama ikut dipakai.
  */
 final class DailyConversationResolver
 {

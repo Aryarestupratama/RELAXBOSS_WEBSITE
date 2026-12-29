@@ -8,7 +8,7 @@ use App\Enums\TrainingConsentChoice;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/** API-M010. Hanya `granted` atau `denied`; tanpa nilai awal (RULE-071). */
+/** Hanya `granted` atau `denied`; tanpa nilai awal. */
 final class StoreTrainingConsentRequest extends FormRequest
 {
     public function authorize(): bool

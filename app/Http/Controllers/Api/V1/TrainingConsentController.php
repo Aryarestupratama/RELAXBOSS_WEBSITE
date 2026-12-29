@@ -11,7 +11,7 @@ use App\Http\Requests\Api\V1\StoreTrainingConsentRequest;
 use App\Services\Consent\ConsentInfo;
 use Illuminate\Http\JsonResponse;
 
-/** API-M010. Catat pilihan persetujuan pelatihan; boleh diubah kapan saja (RULE-071). */
+/** Catat pilihan persetujuan pelatihan; boleh diubah kapan saja. */
 final class TrainingConsentController extends Controller
 {
     public function __invoke(

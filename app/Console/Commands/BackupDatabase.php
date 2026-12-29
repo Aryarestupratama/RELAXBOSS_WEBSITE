@@ -10,8 +10,8 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
 /**
- * `php artisan relaxboss:backup-db` (TASK-031). Dijadwalkan harian di `routes/console.php`
- * dan boleh dijalankan manual. Log hanya memuat ukuran, durasi, dan jumlah yang dihapus (RULE-040).
+ * `php artisan relaxboss:backup-db`. Dijadwalkan harian di `routes/console.php`
+ * dan boleh dijalankan manual. Log hanya memuat ukuran, durasi, dan jumlah yang dihapus.
  */
 final class BackupDatabase extends Command
 {

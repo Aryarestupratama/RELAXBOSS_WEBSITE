@@ -10,7 +10,7 @@ use App\Support\Wib;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/** Aturan bersama API-022 (buat) dan API-023 (ubah) artikel. Akses dijaga middleware `admin` pada route. */
+/** Aturan bersama untuk membuat dan mengubah artikel. Akses dijaga middleware `admin`. */
 abstract class ArticleFormRequest extends FormRequest
 {
     public function authorize(): bool
@@ -63,7 +63,7 @@ abstract class ArticleFormRequest extends FormRequest
     }
 
     /**
-     * Data siap simpan. `published_at` dari isian WIB diubah ke UTC (RULE-035).
+     * Data siap simpan. `published_at` dari isian WIB diubah ke UTC.
      *
      * @return array<string, mixed>
      */

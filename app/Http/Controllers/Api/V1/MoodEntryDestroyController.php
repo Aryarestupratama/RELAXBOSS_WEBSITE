@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * API-M022: hapus Mood Entry milik sendiri (permanen). Entri milik orang lain atau tidak ada: 404 (RULE-033).
+ * Hapus Mood Entry milik sendiri (permanen). Entri milik orang lain atau tidak ada: 404.
  * Menghapus entri mengurangi hitungan batas harian dan menggeser "catatan terakhir" di grafik.
  */
 final class MoodEntryDestroyController extends Controller

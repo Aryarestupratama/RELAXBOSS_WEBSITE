@@ -7,9 +7,9 @@ namespace App\Services\Relaxplan;
 use App\Models\User;
 
 /**
- * Sumber tunggal teks dan versi consent AI Relaxplan (ADR-P16, TASK-P022). Teks ada di `config/relaxboss.php`
+ * Sumber tunggal teks dan versi consent AI Relaxplan. Teks ada di `config/relaxboss.php`
  * bagian `relaxplan_consent`; versinya `relaxplan_ai_consent_version`. Terpisah dari `ConsentInfo` milik RelaxMate:
- * tanpa pilihan pelatihan (OQ-P13), karena data Relaxplan tidak diekspor untuk pelatihan.
+ * tanpa pilihan pelatihan, karena data Relaxplan tidak diekspor untuk pelatihan.
  */
 final class RelaxplanConsentInfo
 {

@@ -11,8 +11,8 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * API-017 dan API-018 (FR-023): validasi bersama pembuatan dan perubahan Instrumen beserta
- * pilihan jawaban, butir, dan aturan skor. Semua divalidasi di server (RULE-023).
+ * Validasi bersama pembuatan dan perubahan Instrumen beserta
+ * pilihan jawaban, butir, dan aturan skor. Semua divalidasi di server.
  */
 abstract class AssessmentFormRequest extends FormRequest
 {
@@ -241,7 +241,7 @@ abstract class AssessmentFormRequest extends FormRequest
         }
     }
 
-    /** Pertanyaan PFA wajib terisi bila aturan memicu PFA (Schema ENT-004). */
+    /** Pertanyaan PFA wajib terisi bila aturan memicu PFA. */
     private function checkPfaQuestions(Validator $validator): void
     {
         foreach ((array) $this->input('rules') as $index => $rule) {

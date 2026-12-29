@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * Jenis notifikasi dalam aplikasi (FR-036, FR-037). Dihitung saat pengguna membuka aplikasi, tidak disimpan
- * (ADR-019). Teks dibuat lembut dan tanpa rasa bersalah (Design bagian 8): jangan menulis "kamu lupa",
+ * Jenis notifikasi dalam aplikasi. Dihitung saat pengguna membuka aplikasi, tidak disimpan.
+ * Teks dibuat lembut dan tanpa rasa bersalah: jangan menulis "kamu lupa",
  * "menunggumu", atau streak. Kunci nudge juga dipakai sebagai kunci `nudge_dismissals`.
  */
 enum NotificationKind: string
@@ -39,7 +39,7 @@ enum NotificationKind: string
         };
     }
 
-    /** Tujuan tautan. `/artikel` adalah halaman Blade sehingga klien memakai tautan native (Architecture bagian 11). */
+    /** Tujuan tautan. `/artikel` adalah halaman Blade sehingga klien memakai tautan native. */
     public function href(): string
     {
         return match ($this) {

@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
  * Potongannya dibuat oleh kelas `notch-cut` pada kartu (masker SVG data URI di app.css, 74px): lekuk dengan sudut
  * dalam sepusat dengan cakram (cakram 44px, jari-jari lekuk 36px, jarak seragam 14px) dan dua ujung luar membulat 16px.
  * Komponen ini hanya menggaris kontur potongan dengan --border/60 (sama seperti tepi kartu) dan memasang cakram panah
- * biru gelap (--primary, hover --nav-hover sesuai RULE-052) yang rapat ke pojok.
+ * biru gelap (--primary, hover --nav-hover) yang rapat ke pojok.
  * Pasang di pembungkus `relative group` yang sisi luarnya sama dengan sisi luar kartu, bungkus kartu saja (bukan
  * cakram) dengan `drop-lift group-hover:drop-lift-hover`, dan kartunya `notch-cut shadow-none!`.
  */

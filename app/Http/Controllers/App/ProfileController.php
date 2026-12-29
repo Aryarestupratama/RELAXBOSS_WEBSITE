@@ -11,7 +11,7 @@ use App\Http\Requests\App\ChangePasswordRequest;
 use App\Http\Requests\App\UpdateProfileRequest;
 use Illuminate\Http\RedirectResponse;
 
-/** SCR-018: ubah profil (API-020) dan ganti kata sandi (API-021). Selalu milik pengguna yang masuk. */
+/** Ubah profil dan ganti kata sandi. Selalu milik pengguna yang masuk. */
 final class ProfileController extends Controller
 {
     public function update(UpdateProfileRequest $request, UpdateUserProfile $action): RedirectResponse

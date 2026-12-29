@@ -7,18 +7,10 @@ namespace App\Enums;
 use Carbon\CarbonImmutable;
 
 /**
- * Entitas Relaxplan yang disinkron (API-P001, API-P002; Schema Relaxplan ENT-P01 s.d. ENT-P05 dan ENT-P07).
+ * Entitas yang disinkron: tabel, kolom yang boleh ditulis klien, tipe kolom, kolom induk, dan aturan validasi
+ * mutasi. Nama kolom sama dengan kunci JSON.
  *
- * Satu tempat untuk: tabel, kolom yang boleh ditulis klien, tipe kolom (untuk normalisasi dan keluaran pull),
- * kolom yang menunjuk induk, dan aturan validasi `data` mutasi. Fase 2 (TASK-P070) menambah entitas
- * `focus_session`, kolom `start_time` dan `end_time` pada tugas, dan kolom Pomodoro pada pengaturan; kolom
- * Fase 3 dan 4 sengaja belum ada. Nama kolom sama dengan kunci JSON.
- *
- * Fase 4 (TASK-P130) menambah `is_important` dan `is_urgent` (boolean nullable, penilaian Eisenhower, FR-P040a)
- * pada tugas; kosong berarti belum dinilai. `settings.priority_method` sudah ada sejak Fase 1.
- *
- * TASK-P158 menambah entitas `event_reminder` (pengingat acara, ENT-P13; FR-P055) dan kolom `repeat_rule` pada tugas
- * (FR-P056). `repeat_rule` disimpan sebagai teks JSON objek; bentuk isinya diputuskan di TASK-P161.
+ * `repeat_rule` disimpan sebagai teks JSON; bentuk isinya belum diputuskan.
  */
 enum RelaxplanEntity: string
 {
@@ -34,7 +26,7 @@ enum RelaxplanEntity: string
     case SleepLog = 'sleep_log';
     case EventReminder = 'event_reminder';
 
-    /** ID tetap baris `settings` (satu baris per pengguna; OQ-P12 pilihan B). */
+    /** ID tetap untuk baris `settings` (satu baris per pengguna). */
     public const SETTINGS_ID = 'me';
 
     public function table(): string
@@ -55,8 +47,8 @@ enum RelaxplanEntity: string
     }
 
     /**
-     * `attachment` hanya dibaca lewat pull: berkasnya masuk dan keluar lewat API-P004 sampai API-P006, jadi
-     * mutasi `attachment` di API-P002 ditolak.
+     * `attachment` hanya bisa dibaca lewat pull. Unggah dan unduh berkas memakai endpoint tersendiri, sehingga
+     * mutasinya ditolak.
      */
     public function isReadOnly(): bool
     {
@@ -171,13 +163,13 @@ enum RelaxplanEntity: string
                 'mime' => 'string',
                 'size_bytes' => 'int',
             ],
-            // Catatan tidur manual (TASK-P121): tanggal bangun dan dua jam mengambang.
+            // Catatan tidur manual: tanggal bangun dan dua jam mengambang.
             self::SleepLog => [
                 'sleep_date' => 'date',
                 'bedtime' => 'time',
                 'wake_time' => 'time',
             ],
-            // Pengingat acara (TASK-P158): tanggal dan jam mengambang; `starts_at` kosong = seharian.
+            // Pengingat acara: tanggal dan jam mengambang; `starts_at` kosong = seharian.
             self::EventReminder => [
                 'title' => 'string',
                 'note' => 'string',
@@ -208,7 +200,7 @@ enum RelaxplanEntity: string
 
     /**
      * Aturan validasi `data` untuk op `upsert`. Kunci yang tidak tercantum di sini diabaikan (tidak pernah
-     * ditulis). `client_updated_at` hanya informasi (ADR-P03) dan tidak disimpan.
+     * ditulis). `client_updated_at` hanya informasi dan tidak disimpan.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, list<mixed>>
@@ -281,9 +273,9 @@ enum RelaxplanEntity: string
                 'estimate_minutes' => ['sometimes', 'nullable', 'integer', 'between:1,1440'],
                 // Pengingat per tugas: format sama dengan `settings.reminder_offsets`; null mengikuti pengaturan pengguna.
                 'reminder_offsets' => ['sometimes', 'nullable', 'string', 'max:40', 'regex:/^\d{1,4}(,\d{1,4}){0,9}$/'],
-                // Aturan pengulangan (FR-P056): teks JSON objek; bentuk isinya diputuskan di TASK-P161.
+                // Aturan pengulangan berupa objek JSON; bentuk isinya belum diputuskan.
                 'repeat_rule' => $repeatRule,
-                // Penilaian Eisenhower (Fase 4): kosong = belum dinilai. Prioritas level diturunkan klien (OQ-P130a).
+                // Penilaian Eisenhower (Fase 4): kosong = belum dinilai. Prioritas level diturunkan klien.
                 'is_important' => ['sometimes', 'nullable', 'boolean'],
                 'is_urgent' => ['sometimes', 'nullable', 'boolean'],
                 'completed_at' => ['sometimes', 'nullable', 'date'],

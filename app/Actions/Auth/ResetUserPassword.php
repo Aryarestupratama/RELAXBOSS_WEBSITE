@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
 /**
- * API-005. Token 60 menit dan sekali pakai (password broker Laravel).
+ * Token 60 menit dan sekali pakai (password broker Laravel).
  * Setelah berhasil: ganti remember_token dan hapus semua sesi pengguna.
  */
 final class ResetUserPassword

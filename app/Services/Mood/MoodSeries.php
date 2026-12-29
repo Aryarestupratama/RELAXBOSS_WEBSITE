@@ -10,10 +10,10 @@ use App\Support\Wib;
 use Carbon\CarbonImmutable;
 
 /**
- * API-M019 (TASK-M077): deret mood untuk grafik di aplikasi mobile.
+ * Deret mood untuk grafik di aplikasi mobile.
  *
- * Satu elemen per tanggal WIB (`entry_date`, RULE-035) berisi catatan TERAKHIR hari itu; hari tanpa
- * catatan tidak dikirim. Query lewat relasi pemilik (RULE-033). Kolom `note` (terenkripsi, RULE-032)
+ * Satu elemen per tanggal WIB (`entry_date`) berisi catatan TERAKHIR hari itu; hari tanpa
+ * catatan tidak dikirim. Query lewat relasi pemilik. Kolom `note` (terenkripsi)
  * tidak pernah dipilih, jadi tidak didekripsi dan tidak mungkin ikut terkirim.
  */
 final class MoodSeries

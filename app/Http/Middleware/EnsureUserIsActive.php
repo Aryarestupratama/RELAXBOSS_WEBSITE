@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Memutus sesi akun yang dinonaktifkan (Architecture bagian 7).
+ * Memutus sesi akun yang dinonaktifkan.
  * Tidak dipasang pada /keluar agar akun nonaktif tetap bisa keluar.
  */
 final class EnsureUserIsActive

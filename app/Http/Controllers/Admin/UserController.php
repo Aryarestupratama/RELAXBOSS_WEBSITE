@@ -17,9 +17,9 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * SCR-021 (FR-024, API-019): daftar Pengguna terbatas dan nonaktifkan akun.
- * Tambah admin baru (API-023, FR-035). Tidak ada hapus, ubah profil orang lain, atau halaman detail:
- * admin tidak melihat data pribadi (RULE-042).
+ * Daftar Pengguna terbatas dan nonaktifkan akun.
+ * Tambah admin baru. Tidak ada hapus, ubah profil orang lain, atau halaman detail:
+ * admin tidak melihat data pribadi.
  */
 final class UserController extends Controller
 {

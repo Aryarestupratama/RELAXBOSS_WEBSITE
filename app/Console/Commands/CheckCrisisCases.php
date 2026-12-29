@@ -9,11 +9,9 @@ use App\Services\Chat\CrisisDetector;
 use Illuminate\Console\Command;
 
 /**
- * Alat bantu pemeriksaan manual RULE-047: jalankan sebelum push setiap kali prompt AI atau
- * `resources/crisis/keywords.id.php` berubah. Membaca `resources/crisis/cases.json` dan memastikan
- * semua kasus positif memicu Crisis Response (chat dan PFA) serta kasus negatif tidak.
- *
- * Tidak menyentuh database dan tidak menulis log. Dengan argumen teks, hanya memeriksa satu teks.
+ * Memeriksa bahwa semua kasus di `resources/crisis/cases.json` ditangani dengan benar. Jalankan sebelum push
+ * setiap kali prompt AI atau kata kunci krisis berubah. Dengan argumen teks, hanya memeriksa satu teks. Tidak
+ * menyentuh database atau log.
  */
 final class CheckCrisisCases extends Command
 {

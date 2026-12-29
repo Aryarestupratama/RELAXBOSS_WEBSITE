@@ -8,7 +8,7 @@ use RuntimeException;
 
 /**
  * Pencadangan database gagal. `detail` hanya untuk ditampilkan di konsol saat perintah dijalankan
- * manual; jangan pernah dicatat di log (RULE-040).
+ * manual; jangan pernah dicatat di log.
  */
 final class BackupFailedException extends RuntimeException
 {

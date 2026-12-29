@@ -11,9 +11,8 @@ use App\Support\Relaxplan\SyncTime;
 use Illuminate\Http\JsonResponse;
 
 /**
- * API-P002: kirim antrean mutasi Relaxplan (Architecture-P bagian 5.1). Idempoten lewat `mutation_id`.
- * Hasil dikembalikan per mutasi (`applied`, `duplicate`, `rejected`). `device_id` hanya divalidasi: tidak ada
- * kolom perangkat di server (RULE-042). Isi tugas tidak masuk log (RULE-040).
+ * Menerima antrean mutasi, idempoten lewat `mutation_id`. Hasil dikembalikan per mutasi (`applied`, `duplicate`,
+ * `rejected`). `device_id` hanya divalidasi. Isi tugas tidak masuk log.
  */
 final class SyncPushController extends Controller
 {

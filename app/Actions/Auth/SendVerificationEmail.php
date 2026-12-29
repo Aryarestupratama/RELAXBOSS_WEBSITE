@@ -10,7 +10,7 @@ use Throwable;
 
 /**
  * Kirim email verifikasi (sinkron). Kegagalan kirim tidak melempar galat:
- * dicatat tanpa email (RULE-040) dan dikembalikan sebagai false.
+ * dicatat tanpa email dan dikembalikan sebagai false.
  */
 final class SendVerificationEmail
 {

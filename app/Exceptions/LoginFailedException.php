@@ -8,7 +8,7 @@ use RuntimeException;
 
 /**
  * Login gagal. Pesan aman ditampilkan (Bahasa Indonesia). Web mengubahnya menjadi galat form `login`,
- * API mengubahnya menjadi amplop galat dengan `errorCode` dan `status` ini (API-M002).
+ * API mengubahnya menjadi amplop galat dengan `errorCode` dan `status` ini.
  */
 final class LoginFailedException extends RuntimeException
 {

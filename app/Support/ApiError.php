@@ -7,7 +7,7 @@ namespace App\Support;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Bentuk galat tunggal untuk API mobile (Architecture-M bagian 5):
+ * Bentuk galat tunggal untuk API mobile:
  * `{ "error": { "code": "...", "message": "..." } }`, pesan Bahasa Indonesia yang aman ditampilkan.
  */
 final class ApiError

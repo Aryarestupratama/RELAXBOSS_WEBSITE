@@ -10,7 +10,7 @@ use App\Support\Wib;
 use Illuminate\Support\Str;
 
 /**
- * Menyusun data Artikel untuk halaman Publik (SCR-024, SCR-025). Tanggal selalu dalam WIB (RULE-035).
+ * Menyusun data Artikel untuk halaman Publik. Tanggal selalu dalam WIB.
  */
 final class PublicArticlePresenter
 {

@@ -97,7 +97,7 @@ function HelpBox() {
   );
 }
 
-/** SCR-014. `key` memastikan state Rekomendasi AI tidak terbawa antar hasil. */
+/** `key` mencegah state Rekomendasi AI terbawa antar hasil. */
 export default function Show(props: ShowProps) {
   return <ShowContent key={props.attempt.id} {...props} />;
 }
@@ -145,7 +145,7 @@ function ShowContent({ attempt, max_answer_chars }: ShowProps) {
   const showForm = pfaItems.length > 0 && attempt.context === null;
   const recommendations = attempt.sub_scales.filter((item) => item.recommendation);
 
-  // Rekomendasi AI (FR-010): hanya bila tidak terindikasi krisis, consent lengkap, dan langkah PFA sudah diputuskan.
+  // Rekomendasi AI: hanya bila tidak terindikasi krisis, consent lengkap, dan langkah PFA sudah diputuskan.
   const consentDone = consent?.complete ?? false;
   const pfaPending = pfaItems.length > 0 && attempt.context === null;
   const saved = attempt.ai_recommendation
@@ -157,7 +157,7 @@ function ShowContent({ attempt, max_answer_chars }: ShowProps) {
     !attempt.crisis && consentDone && !pfaPending,
   );
 
-  // Kotak Rekomendasi AI selalu di tempat yang sama selama AI relevan; hanya isinya yang berganti (TASK-056).
+  // Kotak Rekomendasi AI selalu di tempat yang sama selama AI relevan; hanya isinya yang berganti.
   const aiPhase = attempt.crisis
     ? null
     : ai.status === 'ready'

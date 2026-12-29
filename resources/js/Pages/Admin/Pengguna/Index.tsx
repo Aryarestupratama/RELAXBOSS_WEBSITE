@@ -201,7 +201,7 @@ function PageLink({ href, label }: { href: string | null; label: string }) {
   );
 }
 
-/** SCR-021: daftar Pengguna terbatas (email, tanggal daftar, verifikasi, aktif) dan nonaktifkan akun. */
+/** Daftar Pengguna terbatas (email, tanggal daftar, verifikasi, aktif) dan nonaktifkan akun. */
 export default function Index({ users, search, prev_page_url, next_page_url }: IndexProps) {
   const { errors } = usePage().props as { errors: Partial<Record<string, string>> };
   const [query, setQuery] = useState(search);

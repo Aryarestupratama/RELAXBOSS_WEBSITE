@@ -8,7 +8,7 @@ use App\Enums\TrainingConsentChoice;
 use App\Models\User;
 
 /**
- * API-013: catat pilihan persetujuan pelatihan. Boleh diubah kapan saja (RULE-071),
+ * Catat pilihan persetujuan pelatihan. Boleh diubah kapan saja,
  * jadi pilihan, waktu, dan versi teks selalu menimpa yang lama.
  */
 final class RecordTrainingConsent

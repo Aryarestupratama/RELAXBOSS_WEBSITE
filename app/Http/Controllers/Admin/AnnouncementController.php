@@ -17,7 +17,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * SCR-028 (FR-038): kelola pengumuman pembaruan website. Konten global tanpa data pengguna.
+ * Kelola pengumuman pembaruan website. Konten global tanpa data pengguna.
  * Tanpa hapus: pengumuman dikembalikan ke draf bila tidak ingin terbaca lagi.
  */
 final class AnnouncementController extends Controller

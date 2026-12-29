@@ -7,7 +7,7 @@ namespace App\Actions\Notification;
 use App\Models\NotificationPreference;
 use App\Models\User;
 
-/** Tandai semua pengumuman yang sudah terbit sebagai dibaca: `announcements_seen_at` diisi sekarang (UTC, RULE-035). */
+/** Tandai semua pengumuman yang sudah terbit sebagai dibaca: `announcements_seen_at` diisi sekarang (UTC). */
 final class MarkAnnouncementsRead
 {
     public function handle(User $user): void

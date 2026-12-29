@@ -20,10 +20,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
- * Statistik agregat untuk Admin Dashboard (FR-024, FR-025, SCR-019).
+ * Statistik agregat untuk Admin Dashboard.
  *
  * Hanya hitungan: tanpa nama, email, ID, isi, atau catatan siapa pun. Setiap angka yang berasal dari
- * kelompok pengguna 1 sampai 4 disamarkan lewat `Aggregate` (RULE-042). Akun admin tidak dihitung.
+ * kelompok pengguna 1 sampai 4 disamarkan lewat `Aggregate`. Akun admin tidak dihitung.
  * Pemakaian AI (`ai_usage_daily`) tidak berisi identitas sehingga tampil apa adanya.
  *
  * KPI dihitung di PHP dari kohort kecil agar sama di SQLite dan MySQL (tanpa fungsi tanggal khusus basis data).
@@ -98,7 +98,7 @@ final class AdminStatsService
                 ->values()
                 ->all(),
             'mood_entries' => Aggregate::count(MoodEntry::query()->whereIn('user_id', $members())->count()),
-            // Hanya Percakapan yang sudah berisi pesan (Percakapan kosong dipakai ulang, TASK-020).
+            // Hanya Percakapan yang sudah berisi pesan (Percakapan kosong dipakai ulang).
             'conversations' => Aggregate::count(
                 Conversation::query()->whereIn('user_id', $members())->whereHas('messages')->count(),
             ),
@@ -121,7 +121,7 @@ final class AdminStatsService
     }
 
     /**
-     * KPI M-1 sampai M-3 (PRD bagian 3). Definisi kohort dicatat di Architecture.
+     * Menghitung KPI aktivasi, retensi, dan adopsi.
      *
      * @return list<array{code: string, title: string, description: string, target: string, value: ?string, cohort: string}>
      */

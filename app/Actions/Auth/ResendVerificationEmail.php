@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Kirim ulang verifikasi, maks. resend_per_hour kali per jam (FR-002).
- * Batas dikembalikan sebagai galat form `resend` (bukan 429; Architecture bagian 11).
+ * Kirim ulang verifikasi, maks. resend_per_hour kali per jam.
+ * Batas dikembalikan sebagai galat form `resend` (bukan 429).
  */
 final class ResendVerificationEmail
 {

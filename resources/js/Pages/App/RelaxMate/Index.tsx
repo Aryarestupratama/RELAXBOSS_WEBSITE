@@ -16,7 +16,7 @@ type IndexProps = {
 
 const TOPICS = ['Soal kuliah', 'Susah tidur', 'Cuma pengen cerita'];
 
-/** SCR-017 (awal). Maskot setengah badan, satu kolom cerita, dan riwayat di laci kiri. */
+/** Halaman awal RelaxMate: maskot, kolom cerita, dan riwayat di laci kiri. */
 export default function Index({ conversations, prev_page_url, next_page_url }: IndexProps) {
   const consent = usePage<SharedConsentProps>().props.consent ?? null;
   const [consentOpen, setConsentOpen] = useState(needsConsent(consent));

@@ -33,7 +33,7 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisterController;
 use Illuminate\Support\Facades\Route;
 
-// Dashboard (SCR-011). Path tetap /dashboard (redirect login dan verifikasi memakainya).
+// Dashboard. Path tetap /dashboard (redirect login dan verifikasi memakainya).
 Route::get('/dashboard', DashboardController::class)
     ->middleware(['auth', 'verified', 'active'])
     ->name('dashboard');
@@ -44,7 +44,7 @@ Route::middleware(['auth', 'verified', 'active'])->prefix('app')->name('app.')->
     Route::get('/asesmen/{activeAssessment}', [AssessmentController::class, 'show'])->name('assessments.show');
     Route::get('/asesmen/{activeAssessment}/kerjakan', [AssessmentController::class, 'work'])->name('assessments.work');
     Route::post('/asesmen/{activeAssessment}/hasil', [AssessmentController::class, 'store'])->name('assessments.store');
-    // Hasil dan riwayat (SCR-014, SCR-015). Selalu lewat relasi pemilik (RULE-033).
+    // Hasil dan riwayat. Selalu lewat relasi pemilik.
     Route::get('/riwayat', [AttemptController::class, 'index'])->name('attempts.index');
     Route::get('/riwayat/{attempt}', [AttemptController::class, 'show'])
         ->whereNumber('attempt')
@@ -52,16 +52,16 @@ Route::middleware(['auth', 'verified', 'active'])->prefix('app')->name('app.')->
     Route::post('/riwayat/{attempt}/konteks', [AttemptController::class, 'storeContext'])
         ->whereNumber('attempt')
         ->name('attempts.context');
-    // Rekomendasi AI (API-010): butuh consent AI; JSON; hasil milik sendiri.
+    // Rekomendasi AI: butuh consent AI; JSON; hasil milik sendiri.
     Route::post('/riwayat/{attempt}/rekomendasi', [AttemptRecommendationController::class, 'store'])
         ->whereNumber('attempt')
         ->middleware('ai.consent')
         ->name('attempts.recommendation');
-    // Mood Tracker (SCR-016, API-011). Entri selalu lewat relasi pemilik (RULE-033).
+    // Mood Tracker. Entri selalu lewat relasi pemilik.
     Route::get('/mood', [MoodController::class, 'index'])->name('mood.index');
-    // Ruang tulis (SCR-029, TASK-052): halaman menulis catatan; menyimpan lewat POST /mood yang sama.
+    // Ruang tulis: halaman menulis catatan; menyimpan lewat POST /mood yang sama.
     Route::get('/mood/tulis', [MoodController::class, 'write'])->name('mood.write');
-    // Buku harian (SCR-030, TASK-053): baca, ubah (Ruang tulis mode ubah), dan hapus catatan. Entri dicari lewat relasi pemilik.
+    // Buku harian: baca, ubah (Ruang tulis mode ubah), dan hapus catatan. Entri dicari lewat relasi pemilik.
     Route::get('/mood/buku', [MoodJournalController::class, 'index'])->name('mood.journal');
     Route::get('/mood/{entry}/ubah', [MoodJournalController::class, 'edit'])->whereNumber('entry')->name('mood.entries.edit');
     Route::patch('/mood/{entry}', [MoodJournalController::class, 'update'])
@@ -72,10 +72,10 @@ Route::middleware(['auth', 'verified', 'active'])->prefix('app')->name('app.')->
     Route::post('/mood', [MoodController::class, 'store'])
         ->middleware('throttle:mood')
         ->name('mood.store');
-    // Consent (FR-013). API-012 mencatat consent AI; API-013 mencatat pilihan pelatihan (juga dipakai halaman Akun, TASK-022).
+    // Persetujuan AI dan persetujuan pelatihan (juga dipakai halaman Akun).
     Route::post('/relaxmate/consent', AiConsentController::class)->name('relaxmate.consent');
-    // RelaxMate (SCR-017). Halaman GET terbuka tanpa consent agar ConsentDialog tampil; aksi AI butuh `ai.consent`.
-    // Percakapan selalu dicari lewat relasi pemilik (RULE-033); {conversation} adalah UUID.
+    // RelaxMate. Halaman GET terbuka tanpa consent agar ConsentDialog tampil; aksi AI butuh `ai.consent`.
+    // Percakapan selalu dicari lewat relasi pemilik; {conversation} adalah UUID.
     Route::get('/relaxmate', [RelaxMateController::class, 'index'])->name('relaxmate.index');
     Route::post('/relaxmate/percakapan', [RelaxMateController::class, 'store'])
         ->middleware('ai.consent')
@@ -87,7 +87,7 @@ Route::middleware(['auth', 'verified', 'active'])->prefix('app')->name('app.')->
         ->whereUuid('conversation')
         ->middleware(['ai.consent', 'throttle:chat'])
         ->name('relaxmate.messages.store');
-    // Notifikasi dalam aplikasi (SCR-027, FR-036, FR-037). Dihitung saat dibuka, tanpa tabel notifikasi (ADR-019).
+    // Notifikasi dalam aplikasi. Dihitung saat dibuka, tanpa tabel notifikasi.
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifikasi/tutup', [NotificationController::class, 'dismiss'])
         ->middleware('throttle:30,1')
@@ -99,10 +99,10 @@ Route::middleware(['auth', 'verified', 'active'])->prefix('app')->name('app.')->
         ->middleware('throttle:30,1')
         ->name('account.notifications.update');
     Route::post('/akun/persetujuan-pelatihan', TrainingConsentController::class)->name('account.training-consent');
-    // Akun (SCR-018). Hapus akun (API-016) meminta kata sandi; Action membatasi percobaan dan menolak admin terakhir.
+    // Akun. Hapus akun meminta kata sandi; Action membatasi percobaan dan menolak admin terakhir.
     Route::get('/akun', [AccountController::class, 'show'])->name('account.show');
     Route::delete('/akun', [AccountController::class, 'destroy'])->name('account.destroy');
-    // Ubah profil, ganti kata sandi, dan foto profil (API-020 s.d. API-022). Selalu milik pengguna yang masuk.
+    // Ubah profil, ganti kata sandi, dan foto profil. Selalu milik pengguna yang masuk.
     Route::patch('/akun/profil', [ProfileController::class, 'update'])->name('account.profile.update');
     Route::put('/akun/sandi', [ProfileController::class, 'updatePassword'])->name('account.password.update');
     Route::get('/akun/foto', [AvatarController::class, 'show'])->name('account.avatar.show');
@@ -110,10 +110,10 @@ Route::middleware(['auth', 'verified', 'active'])->prefix('app')->name('app.')->
     Route::delete('/akun/foto', [AvatarController::class, 'destroy'])->name('account.avatar.destroy');
 });
 
-// Area admin (SCR-019 dst.). Middleware `admin` menolak non-admin dengan 403 di sisi server.
+// Area admin. Middleware `admin` menolak non-admin dengan 403.
 Route::middleware(['auth', 'verified', 'active', 'admin'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/', AdminDashboardController::class)->name('dashboard');
-    // Kelola Instrumen (SCR-020, API-017, API-018). Tanpa hapus: Instrumen dinonaktifkan, bukan dihapus.
+    // Kelola Instrumen. Tanpa hapus: Instrumen dinonaktifkan, bukan dihapus.
     Route::get('/asesmen', [AdminAssessmentController::class, 'index'])->name('assessments.index');
     Route::get('/asesmen/baru', [AdminAssessmentController::class, 'create'])->name('assessments.create');
     Route::post('/asesmen', [AdminAssessmentController::class, 'store'])->name('assessments.store');
@@ -123,7 +123,7 @@ Route::middleware(['auth', 'verified', 'active', 'admin'])->prefix('admin')->nam
     Route::put('/asesmen/{assessment}', [AdminAssessmentController::class, 'update'])
         ->whereNumber('assessment')
         ->name('assessments.update');
-    // Kelola artikel edukasi (SCR-026, API-022 sampai API-024). Konten publik; tanpa hapus (kembalikan ke draf).
+    // Kelola artikel edukasi. Konten publik; tanpa hapus (kembalikan ke draf).
     Route::get('/artikel', [AdminArticleController::class, 'index'])->name('articles.index');
     Route::get('/artikel/baru', [AdminArticleController::class, 'create'])->name('articles.create');
     Route::post('/artikel', [AdminArticleController::class, 'store'])->name('articles.store');
@@ -136,7 +136,7 @@ Route::middleware(['auth', 'verified', 'active', 'admin'])->prefix('admin')->nam
     Route::put('/artikel/{article}', [AdminArticleController::class, 'update'])
         ->whereNumber('article')
         ->name('articles.update');
-    // Kelola pengumuman pembaruan website (SCR-028, FR-038). Konten global tanpa data pengguna; tanpa hapus (kembalikan ke draf).
+    // Kelola pengumuman pembaruan website. Konten global tanpa data pengguna; tanpa hapus (kembalikan ke draf).
     Route::get('/pengumuman', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
     Route::get('/pengumuman/baru', [AdminAnnouncementController::class, 'create'])->name('announcements.create');
     Route::post('/pengumuman', [AdminAnnouncementController::class, 'store'])->name('announcements.store');
@@ -149,7 +149,7 @@ Route::middleware(['auth', 'verified', 'active', 'admin'])->prefix('admin')->nam
     Route::put('/pengumuman/{announcement}', [AdminAnnouncementController::class, 'update'])
         ->whereNumber('announcement')
         ->name('announcements.update');
-    // Daftar Pengguna terbatas dan nonaktifkan akun (SCR-021, API-019). Tanpa hapus dan tanpa detail pengguna.
+    // Daftar Pengguna terbatas dan nonaktifkan akun. Tanpa hapus dan tanpa detail pengguna.
     Route::get('/pengguna', [AdminUserController::class, 'index'])->name('users.index');
     Route::post('/pengguna/admin', [AdminUserController::class, 'storeAdmin'])
         ->middleware('throttle:10,1')
@@ -157,7 +157,7 @@ Route::middleware(['auth', 'verified', 'active', 'admin'])->prefix('admin')->nam
     Route::patch('/pengguna/{user}/status', [AdminUserController::class, 'updateStatus'])
         ->whereNumber('user')
         ->name('users.status');
-    // Monitoring tanpa identitas (SCR-022, FR-031). Hanya GET, kecuali unduhan ekspor. Halaman detail mencatat `admin_access_logs`.
+    // Monitoring tanpa identitas. Hanya GET, kecuali unduhan ekspor. Halaman detail mencatat `admin_access_logs`.
     Route::prefix('monitoring')->name('monitoring.')->group(function (): void {
         Route::get('/', [AdminMonitoringController::class, 'index'])->name('index');
         Route::get('/chat', [AdminMonitoringController::class, 'chatIndex'])->name('chat.index');
@@ -168,7 +168,7 @@ Route::middleware(['auth', 'verified', 'active', 'admin'])->prefix('admin')->nam
         Route::get('/asesmen/{attempt}', [AdminMonitoringController::class, 'attemptShow'])
             ->whereNumber('attempt')
             ->name('assessments.show');
-        // Ekspor Excel dataset AI (TASK-057, FR-030): hanya pengguna yang menyetujui, tanpa identitas, tercatat di `admin_access_logs`.
+        // Ekspor Excel dataset AI: hanya pengguna yang menyetujui, tanpa identitas, tercatat di `admin_access_logs`.
         Route::get('/ekspor', [AdminExportController::class, 'show'])->name('export.show');
         Route::post('/ekspor', [AdminExportController::class, 'download'])
             ->middleware('throttle:6,1')
@@ -206,7 +206,7 @@ Route::middleware('auth')->group(function (): void {
         ->name('verification.send');
 });
 
-// Tautan verifikasi dari email yang dipicu API mobile (OQ-MA2): bertanda tangan, tanpa sesi login.
+// Tautan verifikasi dari email yang dipicu API mobile: bertanda tangan, tanpa sesi login.
 // Tautan dari alur web tetap memakai `verification.verify` di atas (wajib login).
 Route::get('/verifikasi-email/tautan/{id}/{hash}', [GuestEmailVerificationController::class, 'verify'])
     ->middleware(['signed', 'throttle:20,1'])

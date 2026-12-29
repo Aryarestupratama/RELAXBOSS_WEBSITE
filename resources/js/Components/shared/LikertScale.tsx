@@ -22,7 +22,7 @@ type LikertScaleProps = {
  * CMP-003. Satu butir per layar; pilihan dari `assessments.options`; keyboard lewat tombol panah.
  * Kartu radio gaya shadcn: radio asli disembunyikan secara visual (tetap fokus dan terbaca pembaca layar).
  * Terpilih: garis `--primary`, latar `--soft-lavender`, teks tebal, dan centang di kanan (tidak hanya warna).
- * Teks selalu `--text` (RULE-052).
+ * Teks selalu `--text`.
  */
 export default function LikertScale({ name, legend, options, value, onChange, disabled = false }: LikertScaleProps) {
   return (

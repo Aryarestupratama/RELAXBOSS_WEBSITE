@@ -40,8 +40,8 @@ type ShowProps = {
 };
 
 /**
- * SCR-017 (Percakapan). Satu kolom obrolan di tengah; daftar Percakapan ada di laci kiri. Pesan dikirim lewat fetch JSON (API-015); riwayat dari server.
- * Selama balasan ditunggu tampil tiga titik berdenyut.
+ * Halaman percakapan. Pesan dikirim lewat fetch JSON; riwayat dari server. Tiga titik berdenyut tampil selama
+ * menunggu balasan.
  */
 export default function Show({
   conversations,
@@ -172,7 +172,7 @@ export default function Show({
     }
 
     if (result.code === 'ai_unavailable') {
-      // Pesan sudah tersimpan di server: tetap tampil, tawarkan kirim ulang (FR-017).
+      // Pesan sudah tersimpan di server: tetap tampil, tawarkan kirim ulang.
       setMessages((prev) => prev.map((m) => (m.id === tmpId ? { ...m, pending: false } : m)));
       setUnanswered(true);
       setError(result.message);

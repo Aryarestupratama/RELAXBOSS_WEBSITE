@@ -15,19 +15,16 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Mood Tracker. Semua data lewat relasi pemilik (RULE-033). */
+/** Mood Tracker. Semua data lewat relasi pemilik. */
 final class MoodController extends Controller
 {
-    /** SCR-016: input, entri hari ini, grafik 7 dan 30 hari (FR-011, FR-012). */
+    /** Input, entri hari ini, grafik 7 dan 30 hari. */
     public function index(Request $request, MoodPresenter $presenter): Response
     {
         return Inertia::render('App/Mood/Index', $presenter->page($request->user()));
     }
 
-    /**
-     * SCR-029 Ruang tulis (TASK-052): kertas untuk menulis catatan. Pilihan mood dan tenaga boleh dibawa dari
-     * SCR-016 lewat query (`mood`, `arousal_input`); nilai yang tidak valid diabaikan, bukan galat.
-     */
+    /** Halaman menulis catatan. Mood dan tenaga boleh dibawa lewat query; nilai tidak valid diabaikan. */
     public function write(Request $request, MoodPresenter $presenter): Response
     {
         $mood = $request->query('mood');
@@ -44,8 +41,8 @@ final class MoodController extends Controller
     }
 
     /**
-     * API-011: buat Mood Entry. Batas harian dikembalikan sebagai galat form `mood` ke halaman asal (SCR-016 atau
-     * SCR-029, supaya tulisan di Ruang tulis tidak hilang); sukses selalu kembali ke SCR-016.
+     * Membuat catatan mood. Bila batas harian tercapai, galat dikembalikan ke halaman asal agar tulisan tidak
+     * hilang.
      */
     public function store(StoreMoodEntryRequest $request, CreateMoodEntry $action): RedirectResponse
     {

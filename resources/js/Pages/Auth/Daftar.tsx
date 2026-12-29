@@ -14,7 +14,6 @@ type DaftarProps = {
   minPasswordLength: number;
 };
 
-/** SCR-007 */
 export default function Daftar({ minPasswordLength }: DaftarProps) {
   const form = useForm({
     name: '',
@@ -29,7 +28,7 @@ export default function Daftar({ minPasswordLength }: DaftarProps) {
   // Galat di kolom opsional membuka lipatannya supaya pesannya terlihat.
   const showOptional = open || Boolean(errors.major || errors.institution_name);
 
-  // Galat validasi: fokus pindah ke kolom pertama yang salah (Design bagian 5).
+  // Galat validasi: fokus pindah ke kolom pertama yang salah.
   useEffect(() => {
     if (Object.keys(form.errors).length > 0) {
       document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();

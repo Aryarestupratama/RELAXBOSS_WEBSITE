@@ -152,7 +152,6 @@ function Pattern({ days }: { days: MoodDay[] }) {
   );
 }
 
-/** SCR-016 */
 export default function Index({ limit, remaining, days }: IndexProps) {
   const form = useForm<FormData>({ mood: null, arousal_input: null });
   const errors = form.errors as Partial<Record<string, string>>;

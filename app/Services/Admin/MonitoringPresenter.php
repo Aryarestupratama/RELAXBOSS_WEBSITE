@@ -16,7 +16,7 @@ use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Pagination\Paginator;
 
 /**
- * Tinjauan admin tanpa identitas (FR-031, RULE-042, SCR-022).
+ * Tinjauan admin tanpa identitas.
  *
  * Aturan yang dijaga di sini:
  * - tidak ada join atau relasi ke `users`, dan kolom `user_id` tidak pernah dipilih;
@@ -254,7 +254,7 @@ final class MonitoringPresenter
             ->all();
     }
 
-    /** Hanya tanggal WIB, tanpa jam (RULE-042). */
+    /** Hanya tanggal WIB, tanpa jam. */
     private function dateOf(Conversation $conversation): string
     {
         return Wib::date($conversation->last_message_at ?? $conversation->created_at);

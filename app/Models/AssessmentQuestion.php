@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * ENT-003. Butir pertanyaan; tanpa timestamps (Schema).
+ * Butir pertanyaan; tanpa timestamps.
  */
 class AssessmentQuestion extends Model
 {

@@ -9,10 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Header keamanan global (Architecture bagian 8 dan 11).
- * Global, bukan grup `web`, agar halaman 404 ikut. HSTS diatur di hosting.
- */
+/** Header keamanan global, dipasang di luar grup `web` agar halaman 404 ikut. HSTS diatur di hosting. */
 final class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response

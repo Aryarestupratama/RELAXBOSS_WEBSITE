@@ -3,8 +3,8 @@ import { Switch as SwitchPrimitive } from 'radix-ui';
 import { cn } from '@/lib/utils';
 
 /**
- * Switch shadcn (Radix). Tidak menyuntik <style>, jadi aman untuk CSP bernonce. Warna hanya dari token
- * (RULE-050): jalur mati `--input-border` (3:1 di atas `--card`), hidup `--primary`, ibu jari `--card`.
+ * Switch shadcn (Radix). Tidak menyuntik <style>, jadi aman untuk CSP bernonce. Warna hanya dari token:
+ * jalur mati `--input-border` (3:1 di atas `--card`), hidup `--primary`, ibu jari `--card`.
  * Area sentuh diperluas lewat `after:` sampai 44px tanpa membesarkan tampilan. Wajib punya label
  * (pakai `SwitchField`).
  */

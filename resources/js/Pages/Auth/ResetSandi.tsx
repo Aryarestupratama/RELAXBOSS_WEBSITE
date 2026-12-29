@@ -13,7 +13,6 @@ type ResetSandiProps = {
   minPasswordLength: number;
 };
 
-/** SCR-009 (kolom sandi baru) */
 export default function ResetSandi({ token, email, minPasswordLength }: ResetSandiProps) {
   const form = useForm({ token, email, password: '' });
   const errors = form.errors as Partial<Record<string, string>>;

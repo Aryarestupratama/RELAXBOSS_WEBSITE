@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
-/** API-022: foto profil. Hanya milik pengguna yang masuk; tidak ada route untuk foto orang lain (RULE-042). */
+/** Foto profil. Hanya milik pengguna yang masuk; tidak ada route untuk foto orang lain. */
 final class AvatarController extends Controller
 {
     public function show(Request $request, ManageUserAvatar $avatar): Response

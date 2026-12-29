@@ -7,9 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ENT-P03 (Relaxplan): pengingat tenggat per tugas. `reminder_offsets` berisi menit sebelum tenggat, dipisah
- * koma (mis. `30` atau `1440,60,0`), format yang sama dengan `relaxplan_settings.reminder_offsets`. Kosong
- * (null) berarti tugas mengikuti pengaturan pengguna. Mengakhiri OQ-S2 (per tugas, bukan hanya global).
+ * Pengingat tenggat per tugas: menit sebelum tenggat dipisah koma (mis. `1440,60,0`). Null berarti mengikuti
+ * pengaturan pengguna.
  */
 return new class extends Migration
 {

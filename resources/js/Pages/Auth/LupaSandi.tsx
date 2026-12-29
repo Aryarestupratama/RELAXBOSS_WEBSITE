@@ -12,7 +12,6 @@ type LupaSandiProps = {
   expireMinutes: number;
 };
 
-/** SCR-009 (form email) */
 export default function LupaSandi({ status, expireMinutes }: LupaSandiProps) {
   const form = useForm({ email: '' });
   const errors = form.errors as Partial<Record<string, string>>;

@@ -7,10 +7,8 @@ namespace App\Support\Relaxplan;
 use Carbon\CarbonImmutable;
 
 /**
- * Format waktu sinkron Relaxplan. Semua cap waktu UTC dengan 6 digit pecahan (Schema Relaxplan bagian 1).
- *
- * Kolom `updated_at` dan sejenisnya ditulis lewat query builder, bukan Eloquent, karena format tanggal
- * bawaan Eloquent membuang pecahan detik dan urutan kursor sinkron bergantung padanya.
+ * Format waktu sinkron: UTC dengan 6 digit pecahan. `updated_at` ditulis lewat query builder karena Eloquent
+ * membuang pecahan detik yang menentukan urutan kursor.
  */
 final class SyncTime
 {

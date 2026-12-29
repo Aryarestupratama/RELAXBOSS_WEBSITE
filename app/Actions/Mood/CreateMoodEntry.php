@@ -12,10 +12,10 @@ use App\Support\Wib;
 use Illuminate\Support\Facades\DB;
 
 /**
- * API-011: buat Mood Entry. Mengembalikan null bila batas harian (WIB) sudah tercapai.
+ * Buat Mood Entry. Mengembalikan null bila batas harian (WIB) sudah tercapai.
  *
- * `logged_at` disimpan UTC, `entry_date` dihitung WIB hanya lewat `Wib` (RULE-035).
- * Catatan tidak boleh masuk log (RULE-040); `note` terenkripsi oleh cast model (RULE-032).
+ * `logged_at` disimpan UTC, `entry_date` dihitung WIB hanya lewat `Wib`.
+ * Catatan tidak boleh masuk log; `note` terenkripsi oleh cast model.
  */
 final class CreateMoodEntry
 {

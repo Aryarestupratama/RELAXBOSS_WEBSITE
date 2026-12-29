@@ -11,7 +11,7 @@ use App\Models\Conversation;
 use App\Models\Message;
 use App\Support\Wib;
 
-/** Bentuk data Percakapan untuk klien (SCR-017). Isi pesan hanya dikirim ke pemiliknya. */
+/** Bentuk data Percakapan untuk klien. Isi pesan hanya dikirim ke pemiliknya. */
 final class ChatPresenter
 {
     private const MONTHS = [
@@ -35,7 +35,7 @@ final class ChatPresenter
     }
 
     /**
-     * Pesan untuk API mobile (OQ-MA6): bentuk web ditambah `created_at` ISO-8601 UTC (RULE-M033).
+     * Pesan untuk API mobile: bentuk web ditambah `created_at` ISO-8601 UTC.
      * Web tidak memakai method ini, jadi payload Inertia tidak berubah.
      *
      * @return array{id: int, role: string, content: string, time: string, is_crisis: bool, suggestion: array{type: string, priority: int, dismissible: bool}|null, created_at: string}

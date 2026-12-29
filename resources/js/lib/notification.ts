@@ -1,4 +1,4 @@
-/** Prop bersama `notifications` (HandleInertiaRequests): hanya hitungan untuk lonceng, tanpa isi (ADR-019). */
+/** Prop bersama `notifications` (HandleInertiaRequests): hanya hitungan untuk lonceng, tanpa isi. */
 export type SharedNotificationProps = {
   notifications?: { unread: number } | null;
 };
@@ -42,6 +42,6 @@ export type NotificationPreferences = {
   hour_max: number;
 };
 
-/** Isi pengumuman di kartu: lebih kecil daripada ARTICLE_PROSE_CLASS (artikel). Hanya token (RULE-050). */
+/** Isi pengumuman di kartu: lebih kecil daripada ARTICLE_PROSE_CLASS (artikel). Hanya token. */
 export const ANNOUNCEMENT_PROSE_CLASS =
   'text-sm leading-relaxed text-text [&>*:first-child]:mt-0 [&_h2]:mt-4 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:mt-3 [&_h3]:text-sm [&_h3]:font-semibold [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:mt-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mt-1 [&_strong]:font-semibold [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:mt-3 [&_blockquote]:rounded-lg [&_blockquote]:border-l-4 [&_blockquote]:border-primary [&_blockquote]:bg-surface-alt [&_blockquote]:px-4 [&_blockquote]:py-2 [&_hr]:my-4 [&_hr]:border-border';

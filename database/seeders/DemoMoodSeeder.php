@@ -11,11 +11,8 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Catatan mood DUMMY (RULE-008) untuk akun `example.test`. Hanya lokal.
- * Dipakai menguji grafik 7 dan 30 hari di TASK-013, termasuk hari dengan beberapa entri.
- *
- * Idempotent: catatan mood akun demo dihapus lalu dibuat ulang setiap dijalankan
- * (catatan yang Anda buat sendiri di akun demo ikut terhapus).
+ * Catatan mood dummy untuk akun `example.test`, hanya lokal. Perhatian: semua catatan akun demo dihapus sebelum
+ * dibuat ulang.
  */
 class DemoMoodSeeder extends Seeder
 {
@@ -79,7 +76,7 @@ class DemoMoodSeeder extends Seeder
                     'note' => $varied
                         ? ($offset % 5 === 0 ? '[DEMO] Catatan contoh hari ke-'.$offset.'.' : null)
                         : '[DEMO B] Catatan akun B, tidak boleh terlihat oleh akun A.',
-                    // Simpan UTC: Eloquent memformat apa adanya, jadi konversi eksplisit (RULE-035).
+                    // Simpan UTC: Eloquent memformat apa adanya, jadi konversi eksplisit.
                     'logged_at' => $moment->utc(),
                     'entry_date' => Wib::date($moment),
                 ]);

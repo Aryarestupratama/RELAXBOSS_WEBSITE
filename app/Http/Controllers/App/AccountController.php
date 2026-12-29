@@ -16,7 +16,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
-/** SCR-018: info akun, persetujuan pelatihan (API-013 di controller lain), dan hapus akun (API-016). */
+/** Info akun, persetujuan pelatihan, dan hapus akun. */
 final class AccountController extends Controller
 {
     public function show(Request $request, DeleteUserAccount $deleteAccount, ManageUserAvatar $avatar): Response
@@ -39,7 +39,7 @@ final class AccountController extends Controller
     }
 
     /**
-     * Pengaturan notifikasi milik sendiri (FR-036). Tanpa baris tersimpan berarti semua mati.
+     * Pengaturan notifikasi milik sendiri. Tanpa baris tersimpan berarti semua mati.
      *
      * @return array{mood_reminder_enabled: bool, mood_reminder_hour: int, nudges_enabled: bool, hour_min: int, hour_max: int}
      */
@@ -57,7 +57,7 @@ final class AccountController extends Controller
     }
 
     /**
-     * API-016. Setelah akun terhapus, sesi diakhiri dan pengguna dibawa ke Beranda
+     * Setelah akun terhapus, sesi diakhiri dan pengguna dibawa ke Beranda
      * lewat kunjungan penuh (Beranda adalah halaman Blade), sama seperti logout.
      */
     public function destroy(DeleteAccountRequest $request, DeleteUserAccount $deleteAccount): SymfonyResponse

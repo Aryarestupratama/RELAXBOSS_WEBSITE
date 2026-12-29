@@ -10,11 +10,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * API-M007. Publik (tanpa token): dibaca aplikasi saat dibuka. Hanya konfigurasi, tanpa data pengguna.
- * Klien memeriksa `min_app_version` dengan gagal-terbuka (ADR-M13). `limits.mood_note_max_chars` memberi batas panjang
+ * Publik (tanpa token): dibaca aplikasi saat dibuka. Hanya konfigurasi, tanpa data pengguna.
+ * Klien memeriksa `min_app_version` dengan gagal-terbuka. `limits.mood_note_max_chars` memberi batas panjang
  * catatan buku harian ke klien; server tetap yang memvalidasi.
  *
- * `min_app_version` dipilih menurut header `X-App-Id` (TASK-P017). Berbeda dari rute penerbit token, ID tak dikenal
+ * `min_app_version` dipilih menurut header `X-App-Id`. Berbeda dari rute penerbit token, ID tak dikenal
  * tidak ditolak: pemeriksaan versi harus selalu terjawab, jadi dipakai nilai aplikasi bawaan.
  */
 final class ConfigController extends Controller
@@ -27,11 +27,11 @@ final class ConfigController extends Controller
             'features' => [
                 'overlay' => (bool) config('relaxboss.mobile.features.overlay'),
             ],
-            // Batas yang ikut menentukan isian di klien (TASK-055): klien tidak menggandakan angkanya (RULE-M026).
+            // Batas yang ikut menentukan isian di klien: klien tidak menggandakan angkanya.
             'limits' => [
                 'mood_note_max_chars' => (int) config('relaxboss.limits.mood_note_max_chars'),
-                // Relaxplan (TASK-P014). Dikirim ke semua klien (publik, hanya angka); klien memakai nilai ini dan
-                // menyimpan konstanta sendiri hanya sebagai cadangan (RULE-P026).
+                // Relaxplan. Dikirim ke semua klien (publik, hanya angka); klien memakai nilai ini dan
+                // menyimpan konstanta sendiri hanya sebagai cadangan.
                 'relaxplan' => [
                     'title_max_chars' => (int) config('relaxboss.relaxplan.title_max_chars'),
                     'description_max_chars' => (int) config('relaxboss.relaxplan.description_max_chars'),
@@ -39,7 +39,7 @@ final class ConfigController extends Controller
                     'split_max_days' => (int) config('relaxboss.relaxplan.split_max_days'),
                     'split_note_max_chars' => (int) config('relaxboss.relaxplan.split_note_max_chars'),
                     'split_per_day' => (int) config('relaxboss.relaxplan.split_per_day'),
-                    // Lampiran (TASK-P099).
+                    // Lampiran.
                     'attachment_max_bytes' => (int) config('relaxboss.relaxplan.attachment_max_bytes'),
                     'attachments_per_item' => (int) config('relaxboss.relaxplan.attachments_per_item'),
                     'attachments_quota_bytes' => (int) config('relaxboss.relaxplan.attachments_quota_bytes'),

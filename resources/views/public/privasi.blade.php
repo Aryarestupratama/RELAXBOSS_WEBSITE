@@ -4,7 +4,7 @@
 @section('description', 'Data apa yang disimpan RelaxBoss, bagaimana dilindungi, kapan dikirim ke penyedia AI, siapa yang dapat meninjau, dan cara menghapus akunmu.')
 
 @section('content')
-    {{-- Teks final untuk fitur yang berjalan. Telaah hukum (OQ-5) wajib selesai sebelum persetujuan pelatihan dipakai nyata (RULE-073). --}}
+    {{-- Teks final untuk fitur yang berjalan. Telaah hukum wajib selesai sebelum persetujuan pelatihan dipakai nyata. --}}
     @php
         $toc = [
             'data' => 'Data yang kami simpan',

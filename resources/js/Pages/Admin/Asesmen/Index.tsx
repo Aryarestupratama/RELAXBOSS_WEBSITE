@@ -53,7 +53,7 @@ function EditButton({ assessment }: { assessment: AssessmentRow }) {
   );
 }
 
-/** SCR-020: daftar Instrumen. Hanya definisi; tidak ada jawaban atau hasil pengguna. */
+/** Daftar Instrumen. Hanya definisi; tidak ada jawaban atau hasil pengguna. */
 export default function Index({ assessments }: IndexProps) {
   const total = assessments.length;
   const active = assessments.filter((assessment) => assessment.is_active).length;

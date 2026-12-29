@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** SCR-017: daftar Percakapan dan halaman Percakapan. Selalu lewat relasi pemilik (RULE-033). */
+/** Daftar Percakapan dan halaman Percakapan. Selalu lewat relasi pemilik. */
 final class RelaxMateController extends Controller
 {
     /** Daftar Percakapan yang sudah berisi pesan, terbaru dulu. Tanpa judul (hanya tanggal dan jam). */
@@ -22,7 +22,7 @@ final class RelaxMateController extends Controller
         return Inertia::render('App/RelaxMate/Index', $this->conversationList($request, $presenter));
     }
 
-    /** API-014: mulai Percakapan (butuh consent, dipasang di route). */
+    /** Mulai Percakapan (butuh consent, dipasang di route). */
     public function store(Request $request, StartConversation $action): RedirectResponse
     {
         $conversation = $action->handle($request->user());
@@ -53,7 +53,7 @@ final class RelaxMateController extends Controller
     }
 
     /**
-     * Panel Percakapanmu (dipakai halaman daftar dan halaman Percakapan). Hanya milik pengguna (RULE-033).
+     * Panel Percakapanmu (dipakai halaman daftar dan halaman Percakapan). Hanya milik pengguna.
      *
      * @return array{conversations: array<int, array{id: string, label: string, total_turns: int}>, prev_page_url: string|null, next_page_url: string|null}
      */

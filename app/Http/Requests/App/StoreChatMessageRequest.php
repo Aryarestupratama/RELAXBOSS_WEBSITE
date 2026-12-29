@@ -9,7 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
 /**
- * API-015. Dua bentuk: pesan baru (`content`) atau ulang balasan untuk pesan terakhir yang belum
+ * Dua bentuk: pesan baru (`content`) atau ulang balasan untuk pesan terakhir yang belum
  * dijawab (`retry` = true, tanpa `content`). Galat dikembalikan sebagai JSON `{error: {code, message}}`.
  */
 final class StoreChatMessageRequest extends FormRequest

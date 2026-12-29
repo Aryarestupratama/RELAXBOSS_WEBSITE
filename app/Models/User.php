@@ -75,7 +75,7 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Semua pesan RelaxMate milik pengguna (lewat Percakapan). Dipakai untuk batas harian (FR-016).
+     * Semua pesan RelaxMate milik pengguna (lewat Percakapan). Dipakai untuk batas harian.
      *
      * @return HasManyThrough<Message, Conversation, $this>
      */
@@ -96,7 +96,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(MoodEntry::class);
     }
 
-    /** Consent AI versi terbaru sudah disetujui (FR-013). Versi lama dianggap belum. */
+    /** Consent AI versi terbaru sudah disetujui. Versi lama dianggap belum. */
     public function hasAiConsent(): bool
     {
         return $this->ai_consent_at !== null
@@ -116,7 +116,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasAiConsent() && $this->hasTrainingChoice();
     }
 
-    /** Consent AI Relaxplan versi terbaru sudah disetujui (FR-P002, ADR-P16). Terpisah dari consent RelaxMate. */
+    /** Consent AI Relaxplan versi terbaru sudah disetujui. Terpisah dari consent RelaxMate. */
     public function hasRelaxplanAiConsent(): bool
     {
         return $this->relaxplan_ai_consent_at !== null

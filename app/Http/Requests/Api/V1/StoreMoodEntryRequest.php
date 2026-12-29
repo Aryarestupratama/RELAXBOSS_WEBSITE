@@ -10,9 +10,9 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * API-M018. Aturan sama dengan `App\Http\Requests\App\StoreMoodEntryRequest` (web, API-011); beda
+ * Aturan sama dengan `App\Http\Requests\App\StoreMoodEntryRequest` (web); beda
  * hanya pesan galat, karena aplikasi mobile tidak "memuat ulang halaman". Batas harian dicek di
- * Action `CreateMoodEntry` (RULE-023).
+ * Action `CreateMoodEntry`.
  */
 final class StoreMoodEntryRequest extends FormRequest
 {

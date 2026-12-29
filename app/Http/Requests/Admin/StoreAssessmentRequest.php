@@ -6,7 +6,7 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Validation\Rule;
 
-/** API-017: buat Asesmen. Slug ditentukan sekali di sini (dipakai di URL, tidak berubah lagi). */
+/** Buat Asesmen. Slug ditentukan sekali di sini (dipakai di URL, tidak berubah lagi). */
 final class StoreAssessmentRequest extends AssessmentFormRequest
 {
     /**

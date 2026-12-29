@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Varian API dari `active` (Architecture-M bagian 7). Middleware web `active` memutus sesi
+ * Varian API dari `active`. Middleware web `active` memutus sesi
  * (`session()->invalidate()`), yang tidak berlaku untuk token. Di sini semua token pengguna dicabut
  * lalu dijawab 403 `account_inactive` dalam amplop galat seragam; klien menghapus sesinya.
  * Dipasang setelah `auth:sanctum`. Tidak dipasang pada logout agar akun nonaktif tetap bisa keluar.

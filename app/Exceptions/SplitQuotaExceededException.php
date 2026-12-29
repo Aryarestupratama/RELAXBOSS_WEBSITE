@@ -7,7 +7,7 @@ namespace App\Exceptions;
 use RuntimeException;
 
 /**
- * Kuota harian Bagi dengan AI habis (API-P003, 429 `daily_limit`). Hanya angka batas; tanpa isi permintaan.
+ * Kuota harian Bagi dengan AI habis (429 `daily_limit`). Hanya angka batas; tanpa isi permintaan.
  */
 final class SplitQuotaExceededException extends RuntimeException
 {

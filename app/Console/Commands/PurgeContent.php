@@ -9,9 +9,9 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
 /**
- * `php artisan relaxboss:purge-content` (TASK-031). Mengosongkan konten dan data aktivitas dummy
+ * `php artisan relaxboss:purge-content`. Mengosongkan konten dan data aktivitas dummy
  * sebelum go-live; akun tidak disentuh. Tanpa `--force`, hanya menampilkan jumlah (dry run) lalu
- * meminta konfirmasi. Log hanya memuat jumlah baris (RULE-040).
+ * meminta konfirmasi. Log hanya memuat jumlah baris.
  */
 final class PurgeContent extends Command
 {

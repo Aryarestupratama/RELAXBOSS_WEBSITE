@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Info } from 'lucide-react';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 
-/** CMP-009. `Alert` varian default sebagai catatan (`role="note"`), garis kiri `--primary`; teks "bukan diagnosis" (RULE-046). */
+/** CMP-009. `Alert` varian default sebagai catatan (`role="note"`), garis kiri `--primary`; teks "bukan diagnosis". */
 export default function DisclaimerNote({ children }: { children: ReactNode }) {
   return (
     <Alert role="note" className="rounded-2xl border-transparent border-l-4 border-l-primary px-4 py-3 shadow-card">

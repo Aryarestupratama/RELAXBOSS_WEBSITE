@@ -9,7 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * API-M019. Parameter `days` hanya 7 atau 30 (sama dengan mode grafik di web); bila tidak dikirim, 7.
+ * Parameter `days` hanya 7 atau 30 (sama dengan mode grafik di web); bila tidak dikirim, 7.
  */
 final class IndexMoodEntriesRequest extends FormRequest
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
-/** Pilihan tenaga opsional pada Mood Entry (ENT-006, `arousal_input`). */
+/** Pilihan tenaga opsional pada Mood Entry (`arousal_input`). */
 enum ArousalInput: string
 {
     case Energized = 'energized';

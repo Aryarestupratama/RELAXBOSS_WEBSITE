@@ -40,7 +40,7 @@
                 <x-article-prose :html="$article['html']" class="mt-8 md:mt-10" />
             </article>
 
-            {{-- 3. Bantuan segera (RULE-049) --}}
+            {{-- 3. Bantuan segera --}}
             <aside class="mt-10 rounded-3xl bg-mood-3/20 p-5 md:mt-12 md:p-8" aria-labelledby="judul-bantuan">
                 <h2 id="judul-bantuan" class="text-h3 font-bold text-primary">Jika membutuhkan bantuan segera</h2>
                 <p class="mt-3 leading-7 text-text-secondary">Jika kamu atau orang lain berada dalam bahaya langsung, hubungi layanan darurat setempat atau pergi ke fasilitas kesehatan terdekat. Cari orang tepercaya yang dapat menemani dan membantu mengakses pertolongan.</p>

@@ -7,7 +7,7 @@ export type CrisisContact = {
   dummy: boolean;
 };
 
-/** Bank teks Design: "Crisis Response". Harus sama dengan `App\Support\CrisisResponse::TEXT`. */
+/** Harus sama dengan `App\Support\CrisisResponse::TEXT`. */
 export const CRISIS_RESPONSE_TEXT =
   'Aku mendengarmu, dan aku senang kamu mau bercerita. Kamu tidak harus menghadapi ini sendirian. Kalau kamu berpikir untuk menyakiti dirimu sendiri, tolong hubungi bantuan sekarang atau minta seseorang yang kamu percaya menemanimu.';
 
@@ -24,7 +24,7 @@ export function telHref(phone: string): string {
   return `tel:${dial.replace(/[^0-9+,]/g, '')}`;
 }
 
-/** Tautan hanya dirender bila diawali https:// (Architecture 8). */
+/** Tautan hanya dirender bila diawali https://. */
 export function isSafeUrl(url: string | null): url is string {
   return typeof url === 'string' && url.startsWith('https://');
 }

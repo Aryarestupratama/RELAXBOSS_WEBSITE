@@ -6,7 +6,7 @@ namespace App\Http\Requests\App;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** API-016. Kata sandi diperiksa di Action `DeleteUserAccount` (bersama pembatasan percobaan). */
+/** Kata sandi diperiksa di Action `DeleteUserAccount` (bersama pembatasan percobaan). */
 final class DeleteAccountRequest extends FormRequest
 {
     public function authorize(): bool

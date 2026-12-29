@@ -41,16 +41,16 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            // Kontak bantuan untuk CrisisBanner. Sumber tunggal: config (OQ-3); tautan hanya https.
+            // Kontak bantuan untuk CrisisBanner. Sumber tunggal: config; tautan hanya https.
             'crisisContacts' => fn (): array => $this->crisisContacts(),
-            // Status consent milik pengguna sendiri, untuk ConsentDialog dan halaman Akun (FR-013).
+            // Status consent milik pengguna sendiri, untuk ConsentDialog dan halaman Akun.
             'consent' => fn (): ?array => $this->consent($request),
             // Penanda peran (tautan "Panel Admin") dan satu huruf inisial (tombol menu akun) di AppShell.
             'auth' => fn (): ?array => $request->user() === null ? null : [
                 'is_admin' => $request->user()->isAdmin(),
                 'initial' => mb_strtoupper(mb_substr(trim((string) $request->user()->name), 0, 1)),
             ],
-            // Hitungan lonceng (CMP-045): satu angka, tanpa isi notifikasi (ADR-019). Hanya untuk pengguna yang sudah masuk.
+            // Hitungan lonceng (CMP-045): satu angka, tanpa isi notifikasi. Hanya untuk pengguna yang sudah masuk.
             'notifications' => fn (): ?array => $this->notifications($request),
             // Kode `->with('status', ...)` dari redirect, untuk toast (CMP-013). Teksnya ada di resources/js/lib/toastMessages.ts.
             'flash' => fn (): ?array => $this->flash($request),
@@ -103,7 +103,7 @@ class HandleInertiaRequests extends Middleware
             'training_choice' => $user->ai_training_consent_choice?->value,
             'training_answered' => $user->hasTrainingChoice(),
             'complete' => $user->hasCompletedAiConsent(),
-            // Teks dari config (sumber tunggal bersama API mobile, OQ-MA8).
+            // Teks dari config (sumber tunggal bersama API mobile).
             'texts' => app(ConsentInfo::class)->texts(),
         ];
     }

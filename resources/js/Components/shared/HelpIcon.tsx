@@ -1,10 +1,8 @@
 import type { SVGProps } from 'react';
 
 /**
- * Ikon "HELP" (tangan menengadah) milik RelaxBoss, hasil vektorisasi dari gambar bantuan founder.
- * Satu-satunya ikon di luar Lucide (disetujui founder, dicatat di Architecture bagian 13). Isian `currentColor`,
- * jadi warnanya mengikuti token teks di sekitarnya (mis. `text-crisis-text`), tanpa nilai warna langsung (RULE-050).
- * Kotak persegi 496x496 seperti ikon Lucide, sehingga `size-*` dan pemilih Alert bekerja sama. Dekoratif: beri label di pemakai.
+ * Ikon bantuan khusus RelaxBoss, satu-satunya ikon di luar Lucide. Warnanya mengikuti `currentColor`. Dekoratif:
+ * beri label di pemakai.
  */
 export default function HelpIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (

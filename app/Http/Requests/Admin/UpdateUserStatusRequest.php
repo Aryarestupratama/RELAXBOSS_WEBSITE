@@ -6,7 +6,7 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** API-019: nilai status baru. Akses dijaga middleware `admin` pada route. */
+/** Nilai status baru. Akses dijaga middleware `admin` pada route. */
 final class UpdateUserStatusRequest extends FormRequest
 {
     public function authorize(): bool

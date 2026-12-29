@@ -11,8 +11,8 @@ use App\Models\AssessmentScoringRule;
 use App\Support\Aggregate;
 
 /**
- * SCR-020: data tampilan untuk daftar dan form Instrumen. Hanya definisi Instrumen;
- * tidak ada jawaban atau hasil pengguna (RULE-042). Jumlah pengerjaan disamarkan bila < 5.
+ * Data tampilan untuk daftar dan form Instrumen. Hanya definisi Instrumen;
+ * tidak ada jawaban atau hasil pengguna. Jumlah pengerjaan disamarkan bila < 5.
  */
 final class AssessmentAdminPresenter
 {

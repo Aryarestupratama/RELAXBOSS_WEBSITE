@@ -2,9 +2,9 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Avatar gaya shadcn: `Avatar`, `AvatarImage` (foto profil same-origin, FR-033), dan `AvatarFallback` (inisial).
+ * Avatar gaya shadcn: `Avatar`, `AvatarImage` (foto profil same-origin), dan `AvatarFallback` (inisial).
  * Tanpa Radix Avatar; <img> biasa menutupi fallback.
- * Teks di atas pastel selalu `--text` (RULE-052).
+ * Teks di atas pastel selalu `--text`.
  */
 function Avatar({ className, ...props }: ComponentProps<'span'>) {
   return (

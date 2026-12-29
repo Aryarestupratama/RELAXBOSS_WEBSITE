@@ -12,9 +12,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * API-M015: riwayat, Percakapan yang sudah berisi pesan, terbaru dulu, halaman berkursor.
+ * Riwayat, Percakapan yang sudah berisi pesan, terbaru dulu, halaman berkursor.
  * Satu baris per Percakapan dengan kunci hari (`day`); klien mengelompokkan per hari.
- * Hanya milik pemilik token (RULE-033).
+ * Hanya milik pemilik token.
  */
 final class DaysController extends Controller
 {

@@ -7,9 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ENT-P03 (Relaxplan): tugas. Kolom Fase 2 (`start_time`, `end_time`) dan Fase 4 (`is_important`,
- * `is_urgent`) ditambahkan pada task fasenya (Schema mobile A-S3). `title` dan `description` disimpan polos
- * (keputusan OQ-S1). Tanggal dan jam tenggat mengambang (ADR-P05); `completed_at` UTC. TASK-P010.
+ * Tugas. `title` dan `description` disimpan tanpa enkripsi. Tanggal dan jam tenggat mengambang (tanpa zona waktu);
+ * `completed_at` UTC.
  */
 return new class extends Migration
 {

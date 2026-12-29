@@ -10,10 +10,8 @@ use App\Http\Requests\App\DeleteAccountRequest;
 use Illuminate\Http\Response;
 
 /**
- * API-M017 (FR-M003, API-016 web): hapus akun dan seluruh data setelah konfirmasi kata sandi.
- * Aturan, batas percobaan, dan penolakan admin terakhir ada di Action yang sama dengan web; galatnya
- * (`password`, `account`) keluar sebagai 422 `validation_failed` dengan `errors` per kolom.
- * Semua token pengguna dihapus di dalam Action. Balasan 204 tanpa isi.
+ * Menghapus akun dan seluruh data serta token setelah konfirmasi kata sandi. Aturannya sama dengan web; galat
+ * dikembalikan sebagai 422 `validation_failed`. Balasan 204.
  */
 final class DeleteAccountController extends Controller
 {

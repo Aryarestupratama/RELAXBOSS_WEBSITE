@@ -16,20 +16,20 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Global (bukan grup web) agar halaman 404 ikut mendapat header keamanan.
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
-        // Pengaman produksi (RULE-048): 503 bila konfigurasi produksi tidak aman. Setelah SecurityHeaders agar 503 tetap bersih.
+        // Pengaman produksi: 503 bila konfigurasi produksi tidak aman. Setelah SecurityHeaders agar 503 tetap bersih.
         $middleware->append(\App\Http\Middleware\EnsureProductionSafe::class);
 
         $middleware->alias([
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
             'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
             'ai.consent' => \App\Http\Middleware\EnsureAiConsent::class,
-            // Consent AI Relaxplan (ADR-P16, TASK-P022): hanya untuk rute `/relaxplan/*` yang memakai AI.
+            // Consent AI Relaxplan: hanya untuk rute `/relaxplan/*` yang memakai AI.
             'relaxplan.consent' => \App\Http\Middleware\EnsureRelaxplanAiConsent::class,
-            // Varian API dari `verified`: 403 `unverified` dalam amplop galat seragam (TASK-M014).
-            // Varian API dari `active`: mencabut token dan 403 `account_inactive` (TASK-M016).
+            // Varian API dari `verified`: 403 `unverified` dalam amplop galat seragam.
+            // Varian API dari `active`: mencabut token dan 403 `account_inactive`.
             'api.active' => \App\Http\Middleware\EnsureApiUserIsActive::class,
             'api.verified' => \App\Http\Middleware\EnsureEmailVerifiedApi::class,
-            // Aplikasi mobile pemanggil dari `X-App-Id` pada rute penerbit token (ADR-P02, TASK-P011).
+            // Aplikasi mobile pemanggil dari `X-App-Id` pada rute penerbit token.
             'mobile.app' => \App\Http\Middleware\ResolveMobileApp::class,
             // Kemampuan token Sanctum: `ability:a,b` lolos bila token punya salah satunya; selain itu 403 `forbidden`.
             'ability' => \Laravel\Sanctum\Http\Middleware\CheckForAnyAbility::class,
@@ -39,7 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\HandleInertiaRequests::class,
         ]);
 
-        // Path tertulis (bukan route()) karena /masuk baru dibuat di TASK-005.
+        // Path tertulis, bukan route().
         $middleware->redirectGuestsTo('/masuk');
         $middleware->redirectUsersTo('/dashboard');
     })
@@ -48,6 +48,6 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // Galat di bawah /api/* memakai amplop { "error": {...} } (Architecture-M bagian 5).
+        // Galat di bawah /api/* memakai amplop { "error": {...} }.
         ApiExceptionRenderer::register($exceptions);
     })->create();

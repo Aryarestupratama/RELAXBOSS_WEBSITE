@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * 17 kode maksud pesan pengguna (ADR-017, Architecture 6.4). Intent adalah enum, bukan tabel.
+ * 17 kode maksud pesan pengguna. Intent adalah enum, bukan tabel.
  * Intent yang pernah dipakai tidak dihapus dari enum, hanya ditandai usang.
  */
 enum Intent: string
@@ -46,7 +46,7 @@ enum Intent: string
         };
     }
 
-    /** Nama singkat berbahasa Indonesia untuk tinjauan admin (SCR-022). */
+    /** Nama singkat berbahasa Indonesia untuk tinjauan admin. */
     public function label(): string
     {
         return match ($this) {

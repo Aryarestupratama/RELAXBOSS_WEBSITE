@@ -7,10 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ENT-P07 (Relaxplan) Fase 2: sesi fokus dan jeda Pomodoro yang sudah selesai atau dihentikan. Hanya angka
- * dan cap waktu UTC; tanpa judul atau isi (RULE-P040). `task_id` opsional dan `ON DELETE SET NULL`: sesi tetap
- * menjadi riwayat walau tugasnya dibuang (penjaga di `PruneSyncData` menaikkan `updated_at` agar perubahan itu
- * ikut pull). TASK-P070.
+ * Sesi fokus dan jeda Pomodoro: hanya angka dan cap waktu UTC. `task_id` `ON DELETE SET NULL` agar riwayat tetap
+ * ada.
  */
 return new class extends Migration
 {

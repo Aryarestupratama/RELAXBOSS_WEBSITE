@@ -13,14 +13,13 @@ type IndexProps = {
   assessments: AssessmentCard[];
 };
 
-/** Warna kartu bergiliran; teks di atasnya `--text` (RULE-052). */
+/** Warna kartu bergiliran; teks di atasnya `--text`. */
 const TONES = ['bg-mood-2/35', 'bg-soft-lavender/70', 'bg-mood-4/30', 'bg-mood-3/25'];
 
 const PILL =
   'inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-on-primary transition-colors hover:bg-nav-hover';
 const TEXT_LINK = 'inline-flex min-h-11 items-center font-semibold text-text underline underline-offset-4 hover:text-nav-hover';
 
-/** SCR-012 */
 export default function Index({ assessments }: IndexProps) {
   const empty = assessments.length === 0;
 

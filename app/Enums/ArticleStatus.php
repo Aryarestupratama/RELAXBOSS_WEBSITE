@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
-/** Status artikel edukasi (ENT-012). Hanya `published` yang boleh tampil di halaman Publik. */
+/** Status artikel edukasi. Hanya `published` yang boleh tampil di halaman Publik. */
 enum ArticleStatus: string
 {
     case Draft = 'draft';

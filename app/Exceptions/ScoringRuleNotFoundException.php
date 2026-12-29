@@ -6,10 +6,7 @@ namespace App\Exceptions;
 
 use RuntimeException;
 
-/**
- * Tidak ada aturan skor yang menutup skor sebuah subskala (celah rentang, Schema ENT-004).
- * Pesan hanya memuat ID dan nama subskala, tanpa skor atau jawaban (RULE-040).
- */
+/** Tidak ada aturan skor yang mencakup skor subskala (ada celah rentang). Pesan hanya memuat ID dan nama subskala. */
 final class ScoringRuleNotFoundException extends RuntimeException
 {
     public static function forSubScale(int $assessmentId, string $subScale): self

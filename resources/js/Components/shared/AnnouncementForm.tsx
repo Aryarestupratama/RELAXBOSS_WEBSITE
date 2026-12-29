@@ -31,7 +31,7 @@ function dateLabel(value: string): string {
   return match ? `${match[3]}/${match[2]}/${match[1]} ${match[4]}` : 'Baru saja';
 }
 
-/** SCR-028: formulir pengumuman (FR-038). Konten global tanpa data pengguna. */
+/** Formulir pengumuman. Konten global tanpa data pengguna. */
 export default function AnnouncementForm({ definition }: AnnouncementFormProps) {
   const form = useForm<AnnouncementFormValues>(definition.values);
   const errors = form.errors as FormErrors;
@@ -46,7 +46,7 @@ export default function AnnouncementForm({ definition }: AnnouncementFormProps) 
   // Galat isi harus terlihat di kotak tulis.
   const mode = errors.body_markdown ? 'write' : tab;
 
-  // Galat validasi: fokus pindah ke kolom pertama yang salah (Design bagian 5).
+  // Galat validasi: fokus pindah ke kolom pertama yang salah.
   useEffect(() => {
     if (errorCount > 0) {
       document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();

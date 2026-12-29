@@ -18,7 +18,7 @@ use App\Models\MoodEntry;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Membersihkan konten dan data aktivitas sebelum hosting (TASK-031), tanpa menyentuh akun.
+ * Membersihkan konten dan data aktivitas sebelum hosting, tanpa menyentuh akun.
  *
  * Dihapus: Instrumen beserta butir dan aturan skornya, hasil Asesmen, artikel, percakapan dan pesan
  * RelaxMate, kejadian krisis, catatan mood, log akses admin, dan rekap pemakaian AI.

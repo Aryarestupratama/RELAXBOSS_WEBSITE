@@ -6,11 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * ENT-P05 (Relaxplan): pengaturan, satu baris per pengguna (PK = `user_id`; entitas sinkron `settings`
- * memakai `id = user_id`, lihat OQ-P12). Kolom Pomodoro (Fase 2) ditambahkan pada task fasenya.
- * Tanpa `deleted_at`. TASK-P010.
- */
+/** Pengaturan, satu baris per pengguna (PK `user_id`, `id` sinkron = `user_id`). Tanpa `deleted_at`. */
 return new class extends Migration
 {
     public function up(): void

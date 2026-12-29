@@ -10,7 +10,7 @@ use App\Http\Requests\Auth\ForgotPasswordRequest;
 use Illuminate\Http\JsonResponse;
 
 /**
- * API-M004. Respons selalu sama (email terdaftar atau tidak) agar email tidak bisa ditebak.
+ * Respons selalu sama (email terdaftar atau tidak) agar email tidak bisa ditebak.
  * Penggantian sandi diselesaikan di halaman web `/reset-sandi/{token}`.
  */
 final class ForgotPasswordController extends Controller

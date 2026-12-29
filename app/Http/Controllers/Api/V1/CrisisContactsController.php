@@ -8,10 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Chat\CrisisContactList;
 use Illuminate\Http\JsonResponse;
 
-/**
- * API-M011. Kontak bantuan untuk disimpan di perangkat (RULE-M034). `phone` dikirim apa adanya;
- * format `tel:` diputuskan di TASK-M025 (OQ-MA9).
- */
+/** Kontak bantuan untuk disimpan di perangkat. `phone` dikirim apa adanya. */
 final class CrisisContactsController extends Controller
 {
     public function __invoke(CrisisContactList $contacts): JsonResponse

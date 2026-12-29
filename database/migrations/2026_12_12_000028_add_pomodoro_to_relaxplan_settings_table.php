@@ -7,9 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ENT-P05 (Relaxplan) Fase 2: pengaturan Pomodoro. Bawaan 25, 5, 15 menit dan 4 sesi per siklus (FR-P023).
- * Baris pengaturan yang sudah ada mendapat nilai bawaan tanpa mengubah `updated_at`; klien memakai bawaan
- * yang sama, jadi tidak ada perbedaan yang perlu ditarik. Rentang nilai divalidasi aplikasi. TASK-P070.
+ * Pengaturan Pomodoro (bawaan 25/5/15 menit, 4 sesi). Baris lama mendapat nilai bawaan tanpa mengubah
+ * `updated_at`.
  */
 return new class extends Migration
 {

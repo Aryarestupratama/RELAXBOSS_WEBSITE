@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
 /**
- * Satu-satunya helper tanggal WIB (RULE-035).
+ * Satu-satunya helper tanggal WIB.
  * Waktu disimpan UTC; konversi ke WIB hanya lewat kelas ini.
  */
 final class Wib

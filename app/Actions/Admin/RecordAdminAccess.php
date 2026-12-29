@@ -8,7 +8,7 @@ use App\Models\AdminAccessLog;
 use App\Models\User;
 
 /**
- * Mencatat pembukaan isi oleh admin (FR-031, RULE-042). Dipanggil sebelum isi dikirim ke peramban:
+ * Mencatat pembukaan isi oleh admin. Dipanggil sebelum isi dikirim ke peramban:
  * bila pencatatan gagal, isi tidak tampil. Hanya menyimpan ID admin, jenis, dan ID sumber daya.
  */
 final class RecordAdminAccess

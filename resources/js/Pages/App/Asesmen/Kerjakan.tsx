@@ -25,7 +25,7 @@ type PendingVisit = {
   method: 'get' | 'post' | 'put' | 'patch' | 'delete';
 };
 
-/** SCR-013. Jawaban hanya di state lokal sampai "Lihat hasil"; skor dihitung di server (FR-007). */
+/** Jawaban hanya di state lokal sampai "Lihat hasil"; skor dihitung di server. */
 export default function Kerjakan({ assessment }: KerjakanProps) {
   const { questions, options } = assessment;
   const total = questions.length;

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * Breadcrumb gaya shadcn. Tautan memakai `asChild` dengan `Link` Inertia (atau `<a>` untuk halaman Blade).
- * Warna hanya dari token; target sentuh tautan minimal 44px (RULE-055).
+ * Warna hanya dari token; target sentuh tautan minimal 44px.
  */
 function Breadcrumb({ ...props }: ComponentProps<'nav'>) {
   return <nav aria-label="Jejak halaman" data-slot="breadcrumb" {...props} />;

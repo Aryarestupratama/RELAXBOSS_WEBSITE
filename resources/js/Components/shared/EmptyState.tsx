@@ -13,7 +13,7 @@ type EmptyStateProps = {
 /**
  * CMP-010. Empty state sederhana: gambar hiasan atau ikon Lucide di tengah lingkaran konsentris, judul opsional, pesan hangat, satu aksi.
  * Tanpa kartu sendiri: pemanggil membungkusnya dengan `Card` bila perlu.
- * Warna hanya dari token; lingkaran diturunkan dari `--primary` lewat opasitas (RULE-050).
+ * Warna hanya dari token; lingkaran diturunkan dari `--primary` lewat opasitas.
  */
 export default function EmptyState({ icon: Icon, image, title, message, action }: EmptyStateProps) {
   return (

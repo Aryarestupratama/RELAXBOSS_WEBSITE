@@ -16,10 +16,10 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * ADR-019: notifikasi dihitung saat pengguna membuka aplikasi, bukan dikirim. Tanpa tabel notifikasi, tanpa command,
- * tanpa cron, tanpa pemanggilan AI (RULE-034). Isinya generik: tidak memuat skor, hasil, atau isi catatan (FR-036).
+ * Notifikasi dihitung saat pengguna membuka aplikasi, bukan dikirim. Tanpa tabel notifikasi, tanpa command,
+ * tanpa cron, tanpa pemanggilan AI. Isinya generik: tidak memuat skor, hasil, atau isi catatan.
  *
- * Semua query data pengguna lewat relasi pemilik (RULE-033). Mood Entry hanya dicek ada atau tidaknya hari ini (WIB);
+ * Semua query data pengguna lewat relasi pemilik. Mood Entry hanya dicek ada atau tidaknya hari ini (WIB);
  * `note` tidak pernah dibaca. Hasil Asesmen hanya dibaca `completed_at` terbarunya.
  */
 final class NotificationFeed
@@ -45,7 +45,7 @@ final class NotificationFeed
     }
 
     /**
-     * Isi halaman Notifikasi (SCR-027): pengingat dan nudge lebih dulu, lalu pengumuman terbaru.
+     * Isi halaman Notifikasi: pengingat dan nudge lebih dulu, lalu pengumuman terbaru.
      *
      * @return list<array<string, mixed>>
      */
@@ -140,7 +140,7 @@ final class NotificationFeed
         $kinds = [];
 
         // Artikel: ada yang terbit dalam jendela terakhir. Setelah ditutup, tidak muncul lagi sampai ada artikel yang
-        // lebih baru dari hari penutupan (tanpa kolom `articles_seen_at`; OQ-16).
+        // lebih baru dari hari penutupan (tanpa kolom `articles_seen_at`).
         $newest = Article::query()
             ->published()
             ->where('published_at', '>=', now()->subDays((int) config('relaxboss.notifications.article_recent_days')))

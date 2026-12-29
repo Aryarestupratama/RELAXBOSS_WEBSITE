@@ -7,7 +7,7 @@ namespace App\Actions\Consent;
 use App\Models\User;
 
 /**
- * API-012: catat consent AI versi terbaru (RelaxMate dan Rekomendasi AI, A-5).
+ * Catat consent AI versi terbaru (RelaxMate dan Rekomendasi AI).
  * Idempoten: bila consent versi terbaru sudah ada, waktu aslinya dipertahankan.
  * Kolom consent tidak ada di `$fillable`, jadi diisi eksplisit lewat `forceFill`.
  */

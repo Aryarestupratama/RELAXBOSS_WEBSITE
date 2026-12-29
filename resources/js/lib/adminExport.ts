@@ -1,4 +1,4 @@
-/** Teks dan tipe untuk Ekspor Excel di Admin (TASK-057, SCR-022). */
+/** Teks dan tipe untuk Ekspor Excel di Admin. */
 
 export type ExportRange = 'all' | 'custom';
 

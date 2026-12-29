@@ -21,17 +21,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Satu giliran RelaxMate: simpan pesan pengguna, minta balasan AI, simpan balasan (FR-014, FR-029).
+ * Satu giliran RelaxMate: simpan pesan, minta balasan AI, simpan balasan. Pemanggil memeriksa kepemilikan,
+ * consent, batas, dan kunci.
  *
- * Pemanggil (ChatController, TASK-020) yang memeriksa kepemilikan Percakapan, consent, rate limit,
- * panjang pesan, dan kunci per pengguna. Pesan pengguna disimpan lebih dulu, jadi bila AI gagal
- * (AiUnavailableException) pesannya tetap tersimpan dan `total_turns` tidak bertambah.
- * `role` menentukan peran pesan; `turn_number` hanya pengurut (ganjil/genap tidak dijamin
- * setelah ada kegagalan AI).
+ * Pesan disimpan lebih dulu, jadi tetap ada bila AI gagal dan `total_turns` tidak bertambah. Karena itu
+ * `turn_number` hanya pengurut.
  *
- * Pesan pengguna diperiksa `CrisisDetector` lebih dulu (FR-018 lapisan 1). Bila terindikasi krisis,
- * AI tidak dipanggil: Crisis Response statis disimpan, `has_crisis` menyala, dan `crisis_events`
- * (hanya hitungan, tanpa isi dan tanpa pengguna) dicatat.
+ * Bila `CrisisDetector` mendeteksi krisis, AI tidak dipanggil: respons krisis statis disimpan dan kejadian dicatat
+ * sebagai hitungan saja.
  */
 final class ChatbotService
 {
@@ -118,7 +115,7 @@ final class ChatbotService
                     ? ($parsed->intent?->value ?? $conversation->initial_intent)
                     : $conversation->initial_intent,
                 'total_turns' => $conversation->total_turns + 1,
-                // Intent darurat dari AI menyalakan banner bantuan permanen (lapisan 2, FR-018).
+                // Intent darurat dari AI menyalakan banner bantuan permanen (lapisan 2).
                 'has_crisis' => $conversation->has_crisis || ($parsed->intent?->isCrisis() ?? false),
                 'last_message_at' => now('UTC'),
             ])->save();
@@ -201,7 +198,7 @@ final class ChatbotService
                 'last_message_at' => now('UTC'),
             ])->save();
 
-            // Hanya hitungan: tanpa isi, tanpa pengguna, tanpa pesan (ENT-009).
+            // Hanya hitungan: tanpa isi, tanpa pengguna, tanpa pesan.
             CrisisEvent::query()->create(['layer' => CrisisLayer::Rule]);
 
             return $message;

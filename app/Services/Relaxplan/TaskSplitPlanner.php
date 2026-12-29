@@ -8,25 +8,25 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 
 /**
- * Pembagian tugas per hari (API-P003, FR-P013, ADR-P04, ADR-P17): bagi rata per hari kerja, deterministik.
+ * Pembagian tugas per hari: bagi rata per hari kerja, deterministik.
  *
  * Hari tersedia = hari di antara tanggal mulai dan tenggat (keduanya ikut) dikurangi hari yang dilewati
  * (nomor hari ISO: 1 = Senin sampai 7 = Minggu). Porsi tiap hari = 100 dibagi jumlah hari; sisa pembagian
  * diberikan satu poin per hari mulai dari hari-hari awal, sehingga jumlahnya selalu tepat 100. Menit tiap hari
- * sama dengan waktu per hari yang diisi pengguna. AI tidak ikut menghitung apa pun di sini (RULE-P080).
+ * sama dengan waktu per hari yang diisi pengguna. AI tidak ikut menghitung apa pun di sini.
  *
- * Kelas murni: tanpa basis data, config, atau jam sistem. Tanggal mengambang (ADR-P05), jadi tanpa zona waktu.
+ * Kelas murni: tanpa basis data, config, atau jam sistem. Tanggal mengambang, jadi tanpa zona waktu.
  */
 final class TaskSplitPlanner
 {
-    /** Kunci metode yang dikirim ke klien (`method`) dan disimpan di rencana (`method_key`); OQ-P1. */
+    /** Kunci metode yang dikirim ke klien (`method`) dan disimpan di rencana (`method_key`). */
     public const METHOD = 'even_spread';
 
     public const SKIP_REASON = 'skip_weekday';
 
     /**
-     * Periode belajar favorit (OQ-P80a, `[Assumption]` usulan founder): jam mulai bawaan dan jendela [awal, akhir)
-     * dalam menit sejak 00.00. Kunci dikirim klien sebagai `preferred_period`.
+     * Periode belajar favorit: jam mulai bawaan dan jendela [awal, akhir) dalam menit sejak 00.00. Kuncinya
+     * dikirim klien sebagai `preferred_period`.
      *
      * @var array<string, array{start: int, window_start: int, window_end: int}>
      */
@@ -86,7 +86,7 @@ final class TaskSplitPlanner
     }
 
     /**
-     * Kekurangan estimasi (FR-P012a bagian 2): selisih menit bila total menit hasil pembagian lebih kecil dari
+     * Kekurangan estimasi: selisih menit bila total menit hasil pembagian lebih kecil dari
      * estimasi tugas; null bila estimasi kosong atau sudah tercukupi. Murni dan deterministik; tidak melibatkan AI.
      *
      * @param  list<array{minutes: int}>  $days
@@ -109,10 +109,10 @@ final class TaskSplitPlanner
     }
 
     /**
-     * Jam blok tiap hari untuk satu periode (FR-P013, OQ-P80). Blok mulai di jam mulai periode; bila tidak muat di
+     * Jam blok tiap hari untuk satu periode. Blok mulai di jam mulai periode; bila tidak muat di
      * jendela, digeser lebih awal agar selesai tepat di batas jendela. Blok yang lebih panjang dari jam sebelum batas
-     * jendela dimulai pukul 00.00. Blok tidak melewati tengah malam (paling akhir 23.59). Jam tidur ditangani klien
-     * (FR-P026); server tidak menerimanya (RULE-P082). Murni dan deterministik.
+     * jendela dimulai pukul 00.00. Blok tidak melewati tengah malam (paling akhir 23.59). Jam tidur ditangani klien;
+     * server tidak menerimanya. Murni dan deterministik.
      *
      * @param  string  $period  kunci di `PERIODS`
      * @return array{start_time: string, end_time: string} format `HH:MM`

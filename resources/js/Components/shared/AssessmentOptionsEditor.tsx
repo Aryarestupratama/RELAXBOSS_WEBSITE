@@ -12,7 +12,7 @@ type AssessmentOptionsEditorProps = {
 
 const GRID = 'grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-3 px-3 md:grid-cols-[6rem_minmax(0,1fr)_auto] md:gap-4';
 
-/** Pilihan jawaban satu skala untuk semua butir (Schema ENT-002 `options`). */
+/** Pilihan jawaban satu skala untuk semua butir. */
 export default function AssessmentOptionsEditor({ options, maxOptions, errors, onChange }: AssessmentOptionsEditorProps) {
   const update = (index: number, patch: Partial<OptionRow>) => {
     onChange(options.map((option, i) => (i === index ? { ...option, ...patch } : option)));
