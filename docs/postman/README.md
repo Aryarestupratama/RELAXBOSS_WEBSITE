@@ -41,5 +41,5 @@ Indeks berkas di folder ini. Semua uji manual (tanpa CI), memakai akun `@example
 ## Catatan
 
 - Koleksi dan skrip tidak memuat rahasia; token hanya di Variables (Current value) milik penguji.
-- Kontrak yang diuji ada di `docs/Architecture.md` bagian 5 (API mobile Relaxplan) dan bagian 10; skema di `docs/Schema.md`.
+- Kontrak yang diuji ada di [Routes & API Reference](../02-engineering/02-api-reference.md) dan [Operations](../02-engineering/06-operations.md); skema di [Database Schema](../02-engineering/04-database-schema.md).
 - Menambah task backend baru berarti menambah baris di tabel ini pada task yang sama (RULE-P005 mobile).

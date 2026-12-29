@@ -1,7 +1,14 @@
-# RelaxBoss - TODO-LATER
-Last updated: 2026-11-06
+# Backlog
 
-Ide dan fitur yang sengaja ditunda. Tidak dikerjakan sebelum masuk PRD dan Task Board (RULE-003). Fitur klien mobile dicatat di dokumen mobile; di sini hanya yang menyentuh backend web.
+> Ide yang sengaja ditunda sampai masuk PRD dan Task Board.
+
+[← Indeks dokumentasi](../README.md)
+
+## Daftar Isi
+
+- [Fitur dan produk](#fitur-dan-produk)
+- [SEO dan web app](#seo-dan-web-app)
+- [Komponen UI](#komponen-ui)
 
 ## Fitur dan produk
 

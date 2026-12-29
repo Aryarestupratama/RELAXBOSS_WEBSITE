@@ -1,14 +1,30 @@
-# RelaxBoss - PRD
-Version: 1.14 | Status: Draft | Last updated: 2026-11-27
-Owner: Founder (solo developer)
+# Product Requirements
 
-Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
+> Masalah yang diselesaikan, pengguna, ruang lingkup, kebutuhan fungsional dan non-fungsional, serta risiko produk.
 
----
+[← Indeks dokumentasi](../README.md)
 
-## 1. Overview
+## Daftar Isi
 
-**Masalah.** Mahasiswa di Indonesia mengalami stres, kecemasan, dan burnout akademik, tetapi layanan profesional dianggap mahal, menimbulkan stigma, atau sulit diakses. Mereka butuh cara ringan untuk mengenali kondisi sendiri sebelum memutuskan mencari bantuan. `[Inference]`
+- [Overview](#overview)
+- [Goals, Non-goals, Metrik](#goals-non-goals-metrik)
+- [Pengguna](#pengguna)
+- [Scope (MoSCoW)](#scope-moscow)
+- [User Stories](#user-stories)
+- [Functional Requirements](#functional-requirements)
+- [Non-Functional Requirements (ISO/IEC 25010)](#non-functional-requirements-isoiec-25010)
+- [Alur Utama dan Edge Case](#alur-utama-dan-edge-case)
+- [Constraint, Dependensi, dan Kepatuhan](#constraint-dependensi-dan-kepatuhan)
+- [Risiko dan Mitigasi](#risiko-dan-mitigasi)
+- [Release Plan dan KPI](#release-plan-dan-kpi)
+- [Glosarium](#glosarium)
+- [Referensi Pasar (ringkas)](#referensi-pasar-ringkas)
+- [Asumsi](#asumsi)
+- [Pertanyaan Terbuka](#pertanyaan-terbuka)
+
+## Overview
+
+**Masalah.** Mahasiswa di Indonesia mengalami stres, kecemasan, dan burnout akademik, tetapi layanan profesional dianggap mahal, menimbulkan stigma, atau sulit diakses. Mereka butuh cara ringan untuk mengenali kondisi sendiri sebelum memutuskan mencari bantuan. 
 
 **Visi.** "Kita yang mengendalikan stres, bukan sebaliknya." RelaxBoss membantu mahasiswa memahami kondisi mentalnya secara mandiri dan tetap menyediakan jalur ke profesional.
 
@@ -16,36 +32,32 @@ Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan da
 
 **Konteks proyek.** Satu produk untuk satu segmen (mahasiswa; siswa dan pekerja dihapus agar fokus), dibangun ulang dari nol oleh satu developer, berfungsi sebagai tugas akhir dan portofolio. Halaman Tentang juga menampilkan tim kolaborator dan pembimbing yang dikonfigurasi dengan izin. Backend yang sama dipakai aplikasi mobile Android lewat API `/api/v1` (FR-039); klien mobile dan kontrak API-nya dirinci di dokumen mobile terpisah (PRD-M, Architecture-M). Sisi portofolio tidak mengubah kewajiban keselamatan dan privasi.
 
----
-
-## 2. Goals, Non-goals, Metrik
+## Goals, Non-goals, Metrik
 
 **Goals**
 - G1: Mahasiswa dapat mengenali kondisinya lewat Asesmen yang hasilnya mudah dipahami.
 - G2: Mahasiswa dapat melacak mood (boleh beberapa kali sehari) dan melihat polanya dalam grafik 7 dan 30 hari.
 - G3: Mahasiswa punya teman bicara (RelaxMate) yang aman, dengan penanganan krisis yang jelas.
 - G4: Produk dapat ditemukan lewat pencarian Google (SEO) dan Instagram.
-- G5: Kode, README, dan case study layak dipamerkan sebagai portofolio (dokumen proyek internal disimpan di luar repo dan dapat dipublikasikan belakangan bila diinginkan).
+- G5: Kode, README, dan case study layak dipamerkan sebagai portofolio (dokumentasi proyek ada di `docs/`).
 
 **Non-goals (rilis ini)**
 - Tidak melatih atau fine-tune model dalam rilis ini. Data hanya dapat **diekspor** (FR-030) dari pengguna yang menyetujui, untuk keperluan pelatihan di masa depan.
 - Tidak memberi diagnosis atau menggantikan psikolog. Bukan perangkat medis.
 - Tidak ada: segmen siswa dan pekerja, To-Do/Pomodoro, Program Komunitas, realtime/WebSocket, ekspor PDF, pembayaran, login Google. Klien mobile bukan bagian dokumen ini; web hanya menyediakan API-nya (FR-039).
 
-**Metrik keberhasilan** (target `[Assumption]`, sesuaikan setelah ada baseline)
+**Metrik keberhasilan** (target (asumsi), sesuaikan setelah ada baseline)
 
 | ID | Metrik | Target | Cara ukur |
 |---|---|---|---|
 | M-1 | Aktivasi: akun baru menyelesaikan ≥1 Asesmen dalam 7 hari | ≥40% | Hitungan dari data (FR-025) |
 | M-2 | Retensi: pengguna yang selesai Asesmen mencatat mood di ≥3 hari berbeda dalam 14 hari | ≥25% | Hitungan dari data |
 | M-3 | Adopsi RelaxMate: pengguna aktif memulai Percakapan dalam 14 hari | ≥30% | Hitungan dari data |
-| M-4 | Halaman Publik terindeks Google 60 hari setelah launch | ≥30 halaman `[Assumption]` | Google Search Console |
+| M-4 | Halaman Publik terindeks Google 60 hari setelah launch | ≥30 halaman (asumsi) | Google Search Console |
 | M-5 | Keselamatan: pesan pada daftar uji krisis (≥30 kasus Bahasa Indonesia) yang memicu Crisis Response | 100% | Pemeriksaan manual sebelum push (RULE-047) |
 | M-6 | Portofolio: README dan case study terbit saat launch | Ya | Cek manual |
 
----
-
-## 3. Pengguna
+## Pengguna
 
 | Persona | Konteks | Kebutuhan utama | Catatan aksesibilitas |
 |---|---|---|---|
@@ -54,9 +66,7 @@ Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan da
 
 Jurusan dipakai sebagai konteks percakapan RelaxMate (FR-015); kampus hanya profil.
 
----
-
-## 4. Scope (MoSCoW)
+## Scope (MoSCoW)
 
 | Prioritas | Item |
 |---|---|
@@ -65,9 +75,7 @@ Jurusan dipakai sebagai konteks percakapan RelaxMate (FR-015); kampus hanya prof
 | **Could** | Mode gelap, ekspor data pribadi oleh pengguna, autentikasi dua langkah admin |
 | **Won't (rilis ini)** | Antarmuka mobile di repo web (hanya API-nya, FR-039), login Google, To-Do/Pomodoro, Program Komunitas, realtime, ekspor PDF, pelatihan model, segmen siswa dan pekerja |
 
----
-
-## 5. User Stories
+## User Stories
 
 | ID | Cerita | Acceptance Criteria |
 |---|---|---|
@@ -85,9 +93,7 @@ Jurusan dipakai sebagai konteks percakapan RelaxMate (FR-015); kampus hanya prof
 | US-012 | Sebagai pengguna, saya memilih apakah data saya boleh dipakai melatih model di masa depan. | **Given** alur consent **When** saya memilih "Ya" atau "Tidak" **Then** pilihan tersimpan, tidak memengaruhi akses fitur, dan dapat saya ubah kapan saja. |
 | US-013 | Sebagai calon pengguna, saya menemukan artikel edukasi lewat mesin pencari dan membacanya tanpa harus mendaftar. | **Given** artikel terbit **When** membuka `/artikel/{slug}` **Then** isi tampil lengkap dengan tanggal terbit, disclaimer edukasi, dan tautan ke Asesmen terkait bila ada; draf tidak dapat dibuka |
 
----
-
-## 6. Functional Requirements
+## Functional Requirements
 
 | ID | Requirement | Prioritas | Story |
 |---|---|---|---|
@@ -102,7 +108,7 @@ Jurusan dipakai sebagai konteks percakapan RelaxMate (FR-015); kampus hanya prof
 | FR-009 | Hasil MUST tersimpan dan riwayat dapat dilihat per tanggal. | Must | US-004 |
 | FR-010 | Sistem SHOULD menampilkan Rekomendasi AI berdasarkan hasil dan konteks PFA, hanya bila pengguna sudah memberi consent AI; bila AI gagal, tanpa consent, atau jawaban PFA terindikasi krisis MUST menampilkan rekomendasi statis dari aturan skoring. Rekomendasi AI memakai prompt tersendiri (bukan prompt RelaxMate). Kotak Rekomendasi AI di hasil Asesmen tampil tetap di tempat yang sama selama AI relevan (butuh consent, menunggu konteks, menyusun, siap, gagal): selagi menyusun ada animasi menunggu, begitu hasil tiba ringkasan dan rekomendasi diketik huruf demi huruf (hasil tersimpan dari riwayat langsung tampil; ada tombol "Tampilkan semua"); rekomendasi statis tampil di bawahnya sebagai cadangan bila AI tidak tampil, tidak selagi AI menyusun atau sudah siap (TASK-056). | Should | US-003 |
 | FR-011 | Pengguna MUST dapat mencatat Mood Entry (skala 1-5, tenaga "bertenaga" atau "lelah" opsional, catatan opsional maks. 1.500 karakter, ditulis di Ruang tulis (FR-040); di aplikasi mobile catatan dipakai sebagai buku harian, lihat PRD-Mobile FR-M032). Lebih dari satu entri per hari diperbolehkan, maks. 5 per hari (WIB). | Must | US-005 |
-| FR-012 | Sistem MUST menampilkan grafik mood 7 dan 30 hari (satu titik per hari berupa rata-rata; hari tanpa entri berupa celah) dan, untuk 7 hari terakhir, wajah mood per hari. Rincian semua entri satu hari berjam tidak ditampilkan (`TODO-LATER.md`). | Must | US-005 |
+| FR-012 | Sistem MUST menampilkan grafik mood 7 dan 30 hari (satu titik per hari berupa rata-rata; hari tanpa entri berupa celah) dan, untuk 7 hari terakhir, wajah mood per hari. Rincian semua entri satu hari berjam tidak ditampilkan ([Backlog](03-backlog.md)). | Must | US-005 |
 | FR-013 | Sebelum memakai fitur AI pertama kali, pengguna MUST menyetujui consent AI (pesan dan jurusan diproses penyedia AI pihak ketiga, RelaxMate bukan layanan medis, pesan dapat ditinjau pengelola tanpa identitas) dan MUST memilih ya atau tidak untuk persetujuan pelatihan (tanpa nilai awal, penolakan tidak mengurangi akses). Pilihan dapat diubah di pengaturan akun. | Must | US-006, US-012 |
 | FR-014 | Pengguna MUST dapat berbicara dengan RelaxMate; riwayat Percakapan tersimpan per pengguna. | Must | US-006 |
 | FR-015 | Sistem MUST NOT mengirim nama, email, ID, atau kampus ke penyedia AI. Hanya isi percakapan dan jurusan (bila diisi) yang boleh dikirim. | Must | US-006 |
@@ -135,9 +141,7 @@ Jurusan dipakai sebagai konteks percakapan RelaxMate (FR-015); kampus hanya prof
 
 Catatan: FR-021 dipakai untuk artikel edukasi. Nomor FR-033 sampai FR-039 mengikuti penanda di kode (FR-033 profil dan foto, FR-034 ganti sandi, FR-035 tambah admin, FR-036 s.d. FR-038 notifikasi dan pengumuman, FR-039 API mobile).
 
----
-
-## 7. Non-Functional Requirements (ISO/IEC 25010)
+## Non-Functional Requirements (ISO/IEC 25010)
 
 | ID | Kualitas | Requirement | Target | Cara verifikasi |
 |---|---|---|---|---|
@@ -153,9 +157,7 @@ Catatan: FR-021 dipakai untuk artikel edukasi. Nomor FR-033 sampai FR-039 mengik
 | NFR-010 | SEO | Halaman publik dapat diindeks | Lighthouse SEO ≥ 90 | Lighthouse manual |
 | NFR-011 | Biaya | Rilis pertama tanpa biaya AI (free plan Groq) dan tetap berfungsi saat kuota habis | Biaya AI Rp0; hari dengan kuota habis ≤ 2 per minggu | `ai_usage_daily` |
 
----
-
-## 8. Alur Utama dan Edge Case
+## Alur Utama dan Edge Case
 
 **Alur onboarding**
 
@@ -217,25 +219,21 @@ flowchart TD
 - Balasan AI tidak berformat JSON yang diharapkan (pakai teks mentah, intent kosong).
 - Jawaban PFA berisi isyarat krisis (jawaban disimpan terenkripsi, tidak dikirim ke AI, banner bantuan tampil).
 
----
-
-## 9. Constraint, Dependensi, dan Kepatuhan
+## Constraint, Dependensi, dan Kepatuhan
 
 | Area | Isi | Label |
 |---|---|---|
-| Stack | Laravel 13, Inertia 3, React 19, Vite 8, Tailwind 4, shadcn, TypeScript; satu repo; detail di `Architecture.md` | `[Verified]` |
-| Hosting | Shared hosting aktif di `https://relaxboss.my.id` (LiteSpeed, PHP 8.4 di server, lockfile dikunci 8.3, SSH tersedia); tanpa proses permanen. Sisa langkah go-live ada di `progress.md` (TASK-031) | Terverifikasi founder 2026-10-28 |
+| Stack | Laravel 13, Inertia 3, React 19, Vite 8, Tailwind 4, shadcn, TypeScript; satu repo; detail di [Architecture Overview](../02-engineering/01-architecture.md) |  |
+| Hosting | Shared hosting aktif di `https://relaxboss.my.id` (LiteSpeed, PHP 8.4 di server, lockfile dikunci 8.3, SSH tersedia); tanpa proses permanen. Sisa langkah go-live ada di [Status & Roadmap](02-roadmap.md) (TASK-031) | Terverifikasi founder 2026-10-28 |
 | Email | SMTP mail hosting; registrasi tidak batal bila email gagal, kirim ulang 3 per jam | Keputusan founder |
-| Penyedia AI | Groq API. Model utama `openai/gpt-oss-120b`, cadangan `openai/gpt-oss-20b` (batas dihitung per model). Llama 3.3 70B Versatile dihentikan Groq per 2026-08-16 | Penghentian `[Verified]`; pilihan model ADR-004 |
-| Kuota free plan | Contoh batas per model: 30 request/menit, 1.000 request/hari, 8.000 token/menit, 200.000 token/hari; berlaku per organisasi, bukan per key | `[Verified]` ringkasan pihak ketiga; halaman limits akun adalah acuan akhir |
-| Rotasi banyak akun | Keputusan founder (2026-10-04): beberapa akun Groq, semuanya milik founder, dipakai bergantian per fitur. Ringkasan pihak ketiga atas Acceptable Use Policy Groq melarang menghindari batas lewat banyak akun, sehingga ada risiko akun diblokir; belum ada pemblokiran sampai sekarang (pengalaman, bukan jaminan kebijakan). Risiko diterima dengan mitigasi (R-9, ADR-009) | `[Inference]` (OQ-10) |
-| Kepatuhan | Data kesehatan mental termasuk data sensitif. UU PDP (UU No. 27 Tahun 2022) kemungkinan mengatur data kesehatan sebagai data pribadi spesifik, persetujuan eksplisit, dan transfer lintas negara (server Groq di luar Indonesia). Pelatihan model dari data pengguna butuh persetujuan terpisah | `[Inference]`; verifikasi dengan ahli hukum atau komite etik kampus, bukan nasihat hukum |
+| Penyedia AI | Groq API. Model utama `openai/gpt-oss-120b`, cadangan `openai/gpt-oss-20b` (batas dihitung per model). Llama 3.3 70B Versatile dihentikan Groq per 2026-08-16 | Penghentian; pilihan model ADR-004 |
+| Kuota free plan | Contoh batas per model: 30 request/menit, 1.000 request/hari, 8.000 token/menit, 200.000 token/hari; berlaku per organisasi, bukan per key |  ringkasan pihak ketiga; halaman limits akun adalah acuan akhir |
+| Rotasi banyak akun | Keputusan founder (2026-10-04): beberapa akun Groq, semuanya milik founder, dipakai bergantian per fitur. Ringkasan pihak ketiga atas Acceptable Use Policy Groq melarang menghindari batas lewat banyak akun, sehingga ada risiko akun diblokir; belum ada pemblokiran sampai sekarang (pengalaman, bukan jaminan kebijakan). Risiko diterima dengan mitigasi (R-9, ADR-009) |  (OQ-10) |
+| Kepatuhan | Data kesehatan mental termasuk data sensitif. UU PDP (UU No. 27 Tahun 2022) kemungkinan mengatur data kesehatan sebagai data pribadi spesifik, persetujuan eksplisit, dan transfer lintas negara (server Groq di luar Indonesia). Pelatihan model dari data pengguna butuh persetujuan terpisah |; verifikasi dengan ahli hukum atau komite etik kampus, bukan nasihat hukum |
 | Kaitan akademik | Keterikatan dengan UMB dan Laboratorium Terapan Psikologi dipertahankan; klaim publik hanya yang sudah dikonfirmasi | OQ-2 |
 | Data | Instrumen asli dan 25 artikel sudah dimasukkan; data dummy (akun `example.test`, Instrumen dan artikel `demo-`) tidak boleh ada di produksi (`relaxboss:preflight`); data lama (SQL) tidak diimpor | Keputusan founder |
 
----
-
-## 10. Risiko dan Mitigasi
+## Risiko dan Mitigasi
 
 | ID | Risiko | Dampak | Mitigasi |
 |---|---|---|---|
@@ -245,17 +243,15 @@ flowchart TD
 | R-4 | Model AI dihentikan atau berubah | RelaxMate mati | `ChatCompletionClient` di balik interface; model dari `.env` |
 | R-5 | Kuota Groq habis | RelaxMate sering menolak | Rotasi key, model cadangan, respons statis, pantau `ai_usage_daily`; pemicu upgrade di OQ-6 |
 | R-6 | Batas shared hosting (timeout, email, versi PHP) | Fitur gagal di produksi | Request AI pendek dan ber-timeout; hosting diuji di TASK-031 |
-| R-7 | Pola rewrite berulang | Proyek tidak selesai | Doc Sync; `TODO-LATER.md` untuk ide baru; satu task per waktu |
+| R-7 | Pola rewrite berulang | Proyek tidak selesai | Doc Sync; [Backlog](03-backlog.md) untuk ide baru; satu task per waktu |
 | R-8 | Pengguna tidak kembali setelah rilis | Produk sepi | Metrik M-1 sampai M-3; konten SEO dan Instagram |
 | R-9 | Akun Groq diblokir karena rotasi banyak akun | Semua fitur AI mati | Aplikasi tetap hidup tanpa AI (respons statis); galat 401 dan 403 dicatat sebagai tanda dini; upgrade berbayar sebagai jalan keluar sah |
 | R-10 | Data ekspor untuk pelatihan bocor atau dipakai tanpa dasar persetujuan | Privasi, hukum | Hanya pengguna `granted`, tanpa identitas, berkas non-publik, dihapus setelah dipakai; tinjauan manual sebelum pelatihan |
 | R-11 | Akun admin adalah target bernilai | Akses ke isi tanpa identitas | Sandi kuat, rate limit login, admin baru memilih sandinya sendiri lewat tautan (FR-035); autentikasi dua langkah di daftar nanti |
 
----
+## Release Plan dan KPI
 
-## 11. Release Plan dan KPI
-
-Tanggal `[Assumption]`. Status per 2026-11-06: M0 sampai M5 selesai; M6 berjalan (hosting aktif, sisa langkah go-live ada di `progress.md`).
+Tanggal (asumsi). Status per 2026-11-06: M0 sampai M5 selesai; M6 berjalan (hosting aktif, sisa langkah go-live ada di [Status & Roadmap](02-roadmap.md)).
 
 | Milestone | Isi | Target | FR terkait |
 |---|---|---|---|
@@ -269,9 +265,7 @@ Tanggal `[Assumption]`. Status per 2026-11-06: M0 sampai M5 selesai; M6 berjalan
 
 **KPI yang diinstrumentasi:** akun terdaftar, akun terverifikasi, Asesmen selesai per jenis, Mood Entry dibuat, Percakapan dimulai, Crisis Response terpicu (hanya hitungan), pemakaian AI per fitur, klik dari Search Console.
 
----
-
-## 12. Glosarium
+## Glosarium
 
 | Istilah | Arti (dipakai persis sama di semua dokumen) |
 |---|---|
@@ -292,26 +286,23 @@ Tanggal `[Assumption]`. Status per 2026-11-06: M0 sampai M5 selesai; M6 berjalan
 | Admin | Peran pengelola panel admin (satu orang) |
 | UMB | Universitas Mercu Buana |
 
----
+## Referensi Pasar (ringkas)
 
-## 13. Referensi Pasar (ringkas)
-
-- **Riliv** `[Verified]`: berdiri 2015; konseling online dengan psikolog, meditasi, konten self-care, layanan perusahaan. Klaim jumlah pengguna berbeda antar sumber, jadi angka tidak dipakai.
+- **Riliv**: berdiri 2015; konseling online dengan psikolog, meditasi, konten self-care, layanan perusahaan. Klaim jumlah pengguna berbeda antar sumber, jadi angka tidak dipakai.
 - **Pemain lain** (Satu Persen, Mindtera, dan sejenisnya): belum diverifikasi. Tidak ada klaim fitur pesaing di dokumen ini.
-- **Diferensiasi** `[Inference]`: gratis dan ringan (tanpa unduh aplikasi), menggabungkan Asesmen, Mood Tracker, dan teman bicara AI dalam satu web untuk mahasiswa. Belum divalidasi ke pengguna; M-1 sampai M-3 menjadi cara memvalidasinya.
+- **Diferensiasi**: gratis dan ringan (tanpa unduh aplikasi), menggabungkan Asesmen, Mood Tracker, dan teman bicara AI dalam satu web untuk mahasiswa. Belum divalidasi ke pengguna; M-1 sampai M-3 menjadi cara memvalidasinya.
 
----
+## Asumsi
 
-## Assumptions
-- A-1: Pembaca dokumen adalah founder sebagai pengembang tunggal; dokumen disimpan di luar repo kode.
+- A-1: Pembaca dokumen adalah founder sebagai pengembang tunggal; dokumen disimpan di `docs/`.
 - A-2: Isi dokumen Bahasa Indonesia; ID, istilah teknis, dan kode tetap Inggris.
 - A-3: Skala mood 1-5 (`sangat_sedih` sampai `luar_biasa`), batas 5 entri mood per hari, batas 20 pesan per hari dan 5 per menit, batas pesan 2.000 karakter, keluaran 800 token, dan semua target metrik adalah nilai awal yang bisa disesuaikan.
 - A-4: Rilis pertama berisi Instrumen asli yang sumber dan izinnya jelas (OQ-1); Instrumen dapat dikelola admin tanpa kode (FR-023).
 - A-5: Consent AI juga mencakup Rekomendasi AI di Asesmen (isi yang dikirim: hasil per subskala, konteks PFA, jurusan; tanpa identitas).
 - A-6: Hosting mendukung PHP 8.3 dan SSH sesuai konfirmasi founder.
-- A-7: Deteksi anomali intent versus mood tidak dibangun di rilis ini (`TODO-LATER.md`).
+- A-7: Deteksi anomali intent versus mood tidak dibangun di rilis ini ([Backlog](03-backlog.md)).
 
-## Open Questions
+## Pertanyaan Terbuka
 
 | ID | Pertanyaan | Dibutuhkan sebelum | Status |
 |---|---|---|---|
@@ -324,21 +315,3 @@ Tanggal `[Assumption]`. Status per 2026-11-06: M0 sampai M5 selesai; M6 berjalan
 | OQ-A1 | Versi database di hosting | TASK-031 | Terbuka; asumsi MySQL 8 tanpa fitur khusus versi |
 
 **Ditutup:** OQ-4 (model AI, ADR-004), OQ-7 (skala mood 1-5), OQ-8 (batas email), OQ-9 (retensi cadangan 14 hari ditulis di halaman Privasi).
-
-## Change Log
-
-| Versi | Tanggal | Perubahan |
-|---|---|---|
-| 1.14 | 2026-11-27 | FR-030: ekspor Excel dari Admin (TASK-057) dengan pilihan semua data atau rentang tanggal; "ekspor Excel" dikeluarkan dari daftar tidak dikerjakan (ekspor PDF tetap tidak). |
-| 1.13 | 2026-11-24 | FR-010: kotak Rekomendasi AI tetap dengan animasi menunggu dan efek mengetik; kartu rekomendasi statis tidak lagi diganti kartu AI di tengah jalan (TASK-056, keputusan founder 2026-11-24). |
-| 1.12 | 2026-11-23 | FR-041 (Buku harian, TASK-053): membaca, mengubah, dan menghapus catatan di web; FR-040: kertas dapat digeser kembali dengan roda mouse dan jari. Keputusan founder 2026-11-23 (bentuk: kertas per halaman, satu keluarga dengan Ruang tulis). |
-| 1.11 | 2026-11-23 | FR-040 (Ruang tulis, TASK-052): kertas bergaris dengan kotak bercahaya yang mengikuti huruf, lampu pada baris aktif, kertas naik seperti mesin tik, dan mode Ruang sunyi; FR-011 menunjuk ke FR-040. Keputusan founder 2026-11-23. |
-| 1.10 | 2026-11-21 | FR-011: batas catatan Mood Entry naik dari 500 ke 1.500 karakter (`mood_note_max_chars`), mengikuti buku harian di aplikasi mobile (TASK-M078). Tampilan baca catatan di web belum ada. |
-| 1.9 | 2026-11-06 | Doc Sync dengan kode (HEAD `9afd27c`): FR-012 disesuaikan (tanpa rincian harian), FR-033 s.d. FR-035 (profil dan foto, ganti sandi, tambah admin), FR-036/037 (nudge), FR-038 (pengumuman), FR-039 (API mobile); admin tidak lagi "tunggal"; status hosting dan OQ-2/OQ-3. |
-| 1.8 | 2026-10-28 | FR-036–037: notifikasi dalam aplikasi, opt-in, jam mood 06–23 WIB, dan jumlah lonceng. |
-| 1.7 | 2026-10-28 | FR-021: pencarian judul/kategori `?q=`, paginasi bernomor, `noindex` hasil pencarian; FR-022: tim/pembimbing dan jejak acara Tentang dari konfigurasi dengan izin. |
-| 1.6 | 2026-10-27 | FR-021: tautan Artikel dari Dashboard; profil dan foto profil. |
-| 1.5 | 2026-10-20 | FR-032: Admin Artikel. |
-| 1.4 | 2026-10-20 | FR-021 dan US-013: artikel edukasi publik. |
-| 1.3 | 2026-10-10 | FR-001: persetujuan membaca Ketentuan dan Privasi saat daftar. |
-| 1.0–1.2 | 2026-10-04 | Reset PRD; fokus mahasiswa, alur inti, privasi, consent, AI, dan Doc Sync. |
